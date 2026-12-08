@@ -10,6 +10,29 @@ import type { Pomodoro } from "@/lib/habits/pomodoro"
 const endpoint = "/api/tracker/pomodoro"
 type Snapshot = { session: Pomodoro | null; remainingMs: number; serverTime: number }
 
+function playChime(context: AudioContext, focusEnded: boolean) {
+  const notes = focusEnded ? [523.25, 659.25, 783.99] : [783.99, 659.25, 523.25]
+  const start = context.currentTime
+  for (const phraseOffset of [0, 2.4]) {
+    notes.forEach((frequency, index) => {
+      const at = start + phraseOffset + index * 0.42
+      const tone = context.createOscillator()
+      const envelope = context.createGain()
+      tone.frequency.value = frequency
+      envelope.gain.setValueAtTime(0, at)
+      envelope.gain.linearRampToValueAtTime(0.16, at + 0.025)
+      envelope.gain.exponentialRampToValueAtTime(0.0001, at + 1.5)
+      tone.connect(envelope).connect(context.destination)
+      tone.onended = () => {
+        tone.disconnect()
+        envelope.disconnect()
+      }
+      tone.start(at)
+      tone.stop(at + 1.5)
+    })
+  }
+}
+
 export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeaders?: HeadersInit; alertsEnabled?: boolean }) {
   const t = useTranslations("pomodoro")
   const locale = useLocale()
@@ -22,6 +45,22 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
   const [cursor, setCursor] = useState<string | null>(null)
   const [tag, setTag] = useState("")
   const [appliedTag, setAppliedTag] = useState("")
+  const audio = useRef<AudioContext | null>(null)
+  useEffect(() => {
+    function unlockAudio() {
+      if (!window.AudioContext) return
+      audio.current ??= new AudioContext()
+      if (audio.current.state === "suspended") void audio.current.resume().catch(() => {})
+    }
+    window.addEventListener("click", unlockAudio)
+    window.addEventListener("keydown", unlockAudio)
+    return () => {
+      window.removeEventListener("click", unlockAudio)
+      window.removeEventListener("keydown", unlockAudio)
+      if (audio.current) void audio.current.close().catch(() => {})
+      audio.current = null
+    }
+  }, [])
   const revision = useRef(0)
   const timer = snapshot?.session
   const canEditBreak = !timer || timer.phase === "draft" || timer.phase === "focus"
@@ -64,7 +103,9 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
         alerted = true
         window.clearInterval(interval)
         if (alertsEnabled && timer.alerts && document.visibilityState === "visible") {
-          notify.success(t(timer.phase === "focus" ? "focusEnded" : "breakEnded"))
+          notify.success(t(timer.phase === "focus" ? "focusEnded" : "breakEnded"), undefined, 15_000)
+          const context = audio.current
+          if (context?.state === "running") playChime(context, timer.phase === "focus")
         }
         void refresh()
       }

@@ -26,6 +26,8 @@ export interface PushPayload {
   /** Extra strings for the service worker (e.g. an action token and the texts to show after it). */
   data?: Record<string, string>
   /** Replace an earlier notification without sound or vibration. */
+  requireInteraction?: boolean
+  vibrate?: number[]
   silent?: boolean
 }
 

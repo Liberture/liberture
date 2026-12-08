@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1
+
+Released 2026-12-08.
+
+- Keep Pomodoro completion alerts visible in the timer for 15 seconds. Play a rising chime when focus ends and a falling chime when the break ends.
+- Request a three-pulse vibration and keep Pomodoro push notifications visible until dismissed on supported devices.
+
 ## 0.9.0
 
 Released 2026-12-08.

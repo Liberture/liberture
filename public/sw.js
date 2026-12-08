@@ -152,6 +152,8 @@ self.addEventListener("push", (event) => {
   }
   // Browsers without buttons (Safari, Firefox) ignore `actions`; a tap still opens the url.
   if (Array.isArray(payload.actions) && payload.actions.length) options.actions = payload.actions.slice(0, 2)
+  if (payload.requireInteraction) options.requireInteraction = true
+  if (!payload.silent && Array.isArray(payload.vibrate)) options.vibrate = payload.vibrate
   if (payload.silent) options.silent = true
   event.waitUntil(self.registration.showNotification(title, options))
 })

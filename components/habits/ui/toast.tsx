@@ -24,8 +24,8 @@ export function AppToaster() {
 }
 
 export const notify = {
-  success(message: string, description?: string) {
-    toast.success(message, { description })
+  success(message: string, description?: string, duration?: number) {
+    toast.success(message, { description, duration })
   },
   error(message: string, description?: string) {
     toast.error(message, { description })

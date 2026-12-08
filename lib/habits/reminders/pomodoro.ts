@@ -48,6 +48,8 @@ registerTickHandler(async ({ sql, userId, data }) => {
       title: t.title,
       body: alert.phase === "focus" ? t.focusEnded : t.breakEnded,
       tag: `pomodoro-${alert.id}-${alert.phase}`,
+      requireInteraction: true,
+      vibrate: [220, 160, 220, 600, 320],
       url: "/tracker/todos",
     })
   }
