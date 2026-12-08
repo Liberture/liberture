@@ -17,6 +17,8 @@ export async function register() {
       await ensureDirectoryTranslationSchema()
       const { ensureDirectoryProfiles } = await import("./lib/directory/profile-migrations")
       await ensureDirectoryProfiles()
+      const { ensurePomodoroIndexes } = await import("./lib/habits/db-migrate")
+      await ensurePomodoroIndexes()
     }
 
     try {

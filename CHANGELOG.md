@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
+
+Released 2026-12-08.
+
+- Add a synced Pomodoro timer to Todos and MCP with configurable focus and break intervals, pause and resume, interval alerts, and tagged history.
+- Align Projects, Todos, and Pomodoro across the top on desktop. Place the timer above the task list on mobile.
+- Discover public challenges and track challenge-linked habits from the daily tracker.
+- Provision the Pomodoro table during database preparation and add its indexes on startup. Existing tracker data is preserved.
 
 - Automatically lock an existing creator advance once the opponent’s deposit is verified, without creating another invoice. Resume from the player’s device after reopening the challenge.
 - Treat selecting a result as payout approval. Matching votes automatically prepare, sign, and settle either winner’s payout or a draw, with device-side keys and persisted payout plans for safe retries.

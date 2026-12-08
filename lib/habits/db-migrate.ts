@@ -314,3 +314,14 @@ export async function runAllMigrations(): Promise<void> {
   await backfillOptimizedStorageTables()
   await createPushTables()
 }
+
+/** Prisma db push prepares the table. It cannot express these PostgreSQL indexes. */
+export async function ensurePomodoroIndexes(): Promise<void> {
+  await getDb().begin(async sql => {
+    await sql`SELECT pg_advisory_xact_lock(1347374415, 1)`
+    await sql`CREATE UNIQUE INDEX IF NOT EXISTS habit_pomodoros_active ON habit_pomodoros(user_id)
+      WHERE state->>'endedAt' IS NULL`
+    await sql`CREATE INDEX IF NOT EXISTS habit_pomodoros_history
+      ON habit_pomodoros(user_id, ((state->>'endedAt')::bigint) DESC, id DESC)`
+  })
+}
