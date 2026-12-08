@@ -2511,7 +2511,7 @@
           },
           "todos": {
             "label": "Todos and projects",
-            "hint": "Create, edit and complete"
+            "hint": "Create and edit todos, projects and Pomodoro sessions"
           },
           "calendar": {
             "label": "Calendar",

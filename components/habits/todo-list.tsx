@@ -6,6 +6,7 @@ import { ChevronDown, ChevronRight, Plus, Search, X } from "lucide-react"
 import { EditTodoDialog } from "@/components/habits/edit-todo-dialog"
 import { notify } from "@/components/habits/ui/toast"
 import { ConfirmDialog } from "@/components/habits/todos/confirm-dialog"
+import { PomodoroCard } from "@/components/habits/todos/pomodoro-card"
 import { ProjectSidebar } from "@/components/habits/todos/project-sidebar"
 import { ScheduleTodoDialog } from "@/components/habits/todos/schedule-todo-dialog"
 import { TodoRow } from "@/components/habits/todos/todo-row"
@@ -16,6 +17,8 @@ import { formatMessage } from "@/lib/i18n-format"
 type SortKey = "deadline" | "priority" | "created"
 
 interface TodoListProps {
+  authHeaders?: HeadersInit
+  alertsEnabled?: boolean
   todos: Todo[]
   projects: Project[]
   onToggleComplete: (id: string) => void
@@ -90,6 +93,8 @@ export const TodoList = memo(function TodoList({
   onDeleteProject,
   onEdit,
   onScheduleTodo,
+  authHeaders,
+  alertsEnabled,
 }: TodoListProps) {
   const t = useTranslations().habits.app.todoList
   const id = useId()
@@ -203,7 +208,7 @@ export const TodoList = memo(function TodoList({
   )
 
   return (
-    <div className="mx-auto grid w-full min-w-0 max-w-6xl gap-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="mx-auto grid w-full min-w-0 max-w-7xl items-start gap-4 md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[minmax(180px,220px)_minmax(0,1fr)_minmax(200px,245px)]">
       <ProjectSidebar
         projects={projects}
         filters={projectFilters}
@@ -216,7 +221,9 @@ export const TodoList = memo(function TodoList({
         onDeleteProject={onDeleteProject}
       />
 
-      <section className="min-w-0 rounded-lg border border-border bg-card shadow-sm">
+      <PomodoroCard authHeaders={authHeaders} alertsEnabled={alertsEnabled} />
+
+      <section className="min-w-0 md:col-start-2 md:row-start-2 lg:row-start-1 rounded-lg border border-border bg-card shadow-sm">
         <div className="space-y-3 border-b border-border p-3 sm:p-4">
           <div className="min-w-0">
             <h3 className="truncate text-lg font-semibold text-foreground">{selectedProjectName}</h3>

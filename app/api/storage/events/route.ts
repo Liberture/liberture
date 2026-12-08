@@ -64,7 +64,7 @@ export async function GET(request: Request) {
       send("retry: 3000\n\n")
       try {
         unsubscribe = await subscribeToChanges(userId, (event) => {
-          send(`event: change\ndata: ${JSON.stringify({ lastUpdated: event.lastUpdated })}\n\n`)
+          send(`event: change\ndata: ${JSON.stringify({ lastUpdated: event.lastUpdated, pomodoro: event.pomodoro })}\n\n`)
         })
         if (closed) return unsubscribe()
         send(`event: ready\ndata: {}\n\n`)

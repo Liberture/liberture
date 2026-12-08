@@ -67,7 +67,7 @@ export function scopeDeniedMessage(scope: ApiScope): string {
     case "log_completions":
       return "The user has turned off logging habit completions for assistants. Ask them to mark it in the app, or to enable \"Log completions\" in Settings → Voice assistants."
     case "todos":
-      return "The user has turned off todo and project changes for assistants. They can enable \"Todos and projects\" in Settings → Voice assistants."
+      return "The user has turned off todo, project and Pomodoro changes for assistants. They can enable \"Todos and projects\" in Settings → Voice assistants."
     case "calendar":
       return "The user has turned off calendar changes for assistants. They can enable \"Calendar\" in Settings → Voice assistants."
     case "add_habits":

@@ -426,7 +426,11 @@ export function useTrackerData({ apiKey, draftOwner, authHeaders, staleCopyMessa
     const source = new EventSource(url)
     const onChange = (event: MessageEvent<string>) => {
       try {
-        const { lastUpdated } = JSON.parse(event.data) as { lastUpdated?: string | null }
+        const { lastUpdated, pomodoro } = JSON.parse(event.data) as { lastUpdated?: string | null; pomodoro?: boolean }
+        if (pomodoro) {
+          window.dispatchEvent(new Event("liberture:tracker-change"))
+          return
+        }
         // Our own save echoing back: nothing new to fetch.
         if (lastUpdated && lastUpdated === lastUpdatedRef.current) return
       } catch {
@@ -436,6 +440,7 @@ export function useTrackerData({ apiKey, draftOwner, authHeaders, staleCopyMessa
     }
     const onReady = () => {
       liveReady.current = true
+      window.dispatchEvent(new Event("liberture:tracker-change"))
       refreshFromServer()
     }
     source.onerror = () => { liveReady.current = false }

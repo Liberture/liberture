@@ -1,3 +1,4 @@
+import { POMODORO_HANDLERS } from "./pomodoro-mcp"
 import { API_OPERATIONS, inputSchemaFor, type ApiOperation, type JsonSchema } from "@/lib/habits/api/operations"
 import { OAUTH_SCOPE } from "@/lib/habits/oauth/metadata"
 import { catalogWidgetToolMeta } from "@/lib/habits/api/mcp-widget"
@@ -47,6 +48,7 @@ import { POST as importHabitHistory } from "@/app/api/v1/import/habit-history/ro
 export type Handler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response> | Response
 
 export const HANDLERS: Record<string, Handler> = {
+  ...POMODORO_HANDLERS,
   get_today: getSummary as Handler,
   log_habit: toggleCompletion as Handler,
   log_habit_value: logCompletionValue as Handler,

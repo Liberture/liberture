@@ -490,8 +490,10 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
     }
     if (view === "todos") {
       return (
-        <div className="md:max-w-4xl">
+        <div className="w-full min-w-0">
           <TodoList
+            authHeaders={authHeaders}
+            alertsEnabled={preferences.notifications}
             todos={todos}
             projects={projects}
             onToggleComplete={actions.toggleTodoComplete}
