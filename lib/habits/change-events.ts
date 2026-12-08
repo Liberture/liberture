@@ -8,7 +8,8 @@ import { getDb } from "@/lib/habits/db"
  * turns that into a Postgres NOTIFY, one LISTEN connection per server process
  * fans it out to the SSE streams of that user's open tabs, and the tracker
  * reloads as soon as the event lands. Using the database as the bus means it
- * works whichever process or instance handled the write.
+ * works whichever process or instance handled the write. Pomodoro state is
+ * stored separately and emits an explicit change event on the same channel.
  */
 
 export const CHANGE_CHANNEL = "habit_changes"
@@ -16,6 +17,7 @@ export const CHANGE_CHANNEL = "habit_changes"
 export interface ChangeEvent {
   userId: number
   lastUpdated: string | null
+  pomodoro?: boolean
 }
 
 type Listener = (event: ChangeEvent) => void

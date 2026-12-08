@@ -2443,7 +2443,7 @@
           },
           "todos": {
             "label": "Tareas y proyectos",
-            "hint": "Crear, editar y completar"
+            "hint": "Crea y edita tareas, proyectos y sesiones Pomodoro"
           },
           "calendar": {
             "label": "Calendario",

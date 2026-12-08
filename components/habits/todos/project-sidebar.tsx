@@ -74,7 +74,7 @@ export function ProjectSidebar({
   }
 
   return (
-    <aside className="min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm lg:sticky lg:top-4 lg:self-start">
+    <aside className="min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm md:col-start-1 md:row-start-2 lg:row-start-1">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-semibold text-foreground">{t.title}</h2>

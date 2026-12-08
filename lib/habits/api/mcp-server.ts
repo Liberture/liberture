@@ -26,6 +26,7 @@ import { connectionKeyFor, recordToolSync } from "@/lib/habits/api/connector-syn
 const SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 
 const INSTRUCTIONS =
+  "Use the Pomodoro tools directly for focus timer requests. " +
   "Liberture, the user's habit tracker, often used by voice. Be fast: call get_today once at the start, " +
   "then act in one call — every write tool (log_habit, log_habit_value, update_habit, archive_habit, update_todo, " +
   "set_todo_status, update_event, schedule_todo…) takes names as the user said them, so never list first. Amounts " +

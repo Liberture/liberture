@@ -1,3 +1,4 @@
+import { POMODORO_OPERATIONS } from "./pomodoro-operations"
 import { createHash } from "node:crypto"
 import type { ApiScope } from "@/lib/habits/api-scopes"
 
@@ -164,6 +165,7 @@ const IMAGE_NOTE =
   "When presenting a recommendation, show that image if your interface can display images (e.g. markdown ![name](imageUrl)); never substitute an image from elsewhere."
 
 export const API_OPERATIONS: readonly ApiOperation[] = [
+  ...POMODORO_OPERATIONS,
   // ------------------------------------------------------------- start here
   {
     id: "get_today",

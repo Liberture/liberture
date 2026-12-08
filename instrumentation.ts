@@ -72,6 +72,7 @@ export async function register() {
     } catch {
       // Not present on this build.
     }
+    await import("./lib/habits/reminders/pomodoro")
     startReminderScheduler()
   } catch (error) {
     console.warn("[reminders] scheduler failed to start:", error instanceof Error ? error.message : error)
