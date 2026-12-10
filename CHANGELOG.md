@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.2
+
+Released 2026-12-10.
+
+- Send a push notification when a Pomodoro starts from the tracker or MCP, respecting notification preferences.
+- Open the details editor after adding a todo with Quick Add.
+- Open the linked habit or todo directly from its challenge.
+
 ## 0.9.1
 
 Released 2026-12-08.
