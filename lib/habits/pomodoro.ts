@@ -2,6 +2,10 @@ import { NextResponse } from "next/server"
 import { randomUUID } from "node:crypto"
 import { getDb } from "@/lib/habits/db"
 
+import en from "@/messages/ui/en.json"
+import es from "@/messages/ui/es.json"
+import { sendPush, type PushPayload } from "@/lib/habits/push"
+
 export type Pomodoro = {
   id: string
   phase: "draft" | "focus" | "break" | "completed" | "cancelled"
@@ -120,8 +124,9 @@ export async function pomodoroRequest(userId: number, request: Request, command?
     if ((input.id !== undefined && typeof input.id !== "string") ||
         (input.start !== undefined && typeof input.start !== "boolean")) throw new TimerError(400, "invalid_command")
     const query = new URL(request.url).searchParams
+    let startNotice: PushPayload | undefined
     const result = await getDb().begin(async sql => {
-      await sql`SELECT id FROM habit_users WHERE id = ${userId} FOR UPDATE`
+      const [account] = await sql`SELECT data->'preferences' AS preferences FROM habit_users WHERE id = ${userId} FOR UPDATE`
       const now = Date.now()
       const save = async (timer: Pomodoro) => {
         await sql`INSERT INTO habit_pomodoros (id, user_id, state)
@@ -151,6 +156,7 @@ export async function pomodoroRequest(userId: number, request: Request, command?
         if (!timer) throw new TimerError(404, "session_missing")
       }
       if (request.method !== "GET") {
+        const wasStarted = timer?.startedAt != null
         if (action === "create") {
           if (timer) throw new TimerError(409, "session_exists")
           timer = { id: randomUUID(), phase: "draft", focusMinutes: 25, breakMinutes: 5,
@@ -175,6 +181,15 @@ export async function pomodoroRequest(userId: number, request: Request, command?
           } else control(timer, action, now)
         }
         await save(timer)
+        if (!wasStarted && timer.phase === "focus" && timer.alerts && account?.preferences?.notifications !== false) {
+          const t = (account?.preferences?.language === "es" ? es : en).pomodoro
+          startNotice = {
+            title: t.title,
+            body: t.focusStarted.replace("{minutes}", String(timer.focusMinutes)),
+            tag: `pomodoro-${timer.id}-start`,
+            url: "/tracker/todos",
+          }
+        }
       }
       return {
         session: timer ?? null,
@@ -182,6 +197,9 @@ export async function pomodoroRequest(userId: number, request: Request, command?
         serverTime: now,
       }
     })
+    if (startNotice) {
+      await sendPush(userId, startNotice).catch(() => console.warn("[pomodoro] start notification failed", userId))
+    }
     return NextResponse.json(result)
   } catch (error) {
     if (error instanceof TimerError) return NextResponse.json({ error: error.message }, { status: error.status })

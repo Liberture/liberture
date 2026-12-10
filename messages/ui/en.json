@@ -25,6 +25,7 @@
     "more": "Load more",
     "emptyHistory": "No sessions found.",
     "focusTime": "{minutes} min {seconds} sec focused",
+    "focusStarted": "Focus session started · {minutes} min",
     "focusEnded": "Focus complete. Your break has started.",
     "breakEnded": "Break complete.",
     "error": "Couldn’t sync the timer. Try again.",

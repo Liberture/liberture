@@ -25,6 +25,7 @@
     "more": "Cargar más",
     "emptyHistory": "No se encontraron sesiones.",
     "focusTime": "{minutes} min {seconds} s de concentración",
+    "focusStarted": "Sesión de concentración iniciada · {minutes} min",
     "focusEnded": "Terminó la concentración. Empezó tu descanso.",
     "breakEnded": "Terminó el descanso.",
     "error": "No se pudo sincronizar el temporizador. Intenta de nuevo.",
