@@ -106,11 +106,23 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
 
   /** Whether this instance has a coach configured, even when disconnected. */
   const [coachConfigured, setCoachConfigured] = useState(false)
-  const { activeView, discoverTab, setDiscoverTab, switchActiveView, viewOrder, morningRequested } = useTrackerView(coachConfigured)
+  const { activeView, linkedItemId, discoverTab, setDiscoverTab, switchActiveView, viewOrder, morningRequested } = useTrackerView(coachConfigured)
 
   const [habitDialog, setHabitDialog] = useState<{ habitId?: string } | null>(null)
   const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null)
   const [editingTodoId, setEditingTodoId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!linkedItemId) return
+    if (activeView === "todos" && todos.some(todo => todo.id === linkedItemId)) {
+      setEditingTodoId(linkedItemId)
+    } else if (activeView === "habits" && habits.some(habit => habit.id === linkedItemId)) {
+      setHabitDialog({ habitId: linkedItemId })
+    } else return
+    const url = new URL(window.location.href)
+    url.searchParams.delete("item")
+    window.history.replaceState(null, "", url)
+  }, [activeView, linkedItemId, habits, todos])
+
   const [showArchived, setShowArchived] = useState(false)
   const [timeOfDayFilter, setTimeOfDayFilter] = useState<string | null>(null)
   const tourStartedOn = useRef("")

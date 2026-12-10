@@ -96,6 +96,7 @@ async function trackingFor(row: ChallengeRow, side: Player): Promise<ChallengeTr
     ? challengeDatesFromStart(habit.challenge.startDate, s.durationDays)
     : challengeDates(s.expiresAt!, s.durationDays, data?.preferences?.timeZone ?? "UTC")
   const today = formatDateInTimeZone(new Date(), data?.preferences?.timeZone ?? "UTC")
+  let itemId = habit?.id
   const completed = new Set<string>()
   if (owner === null) {
     for (const day of s.guestDays ?? []) if (dates[day - 1]) completed.add(dates[day - 1])
@@ -103,10 +104,12 @@ async function trackingFor(row: ChallengeRow, side: Player): Promise<ChallengeTr
     const rows = await getDb()`SELECT date::text FROM habit_completions WHERE user_id=${owner} AND habit_id=${habitIdFor(s.id)} AND completed=true AND date >= ${dates[0]}::date AND date <= ${dates[dates.length - 1]}::date`
     for (const record of rows) completed.add(record.date)
   } else {
-    const [todo] = await getDb()`SELECT status FROM habit_todos WHERE user_id=${owner} AND id=${`challenge-${s.id}-1`}`
+    const [todo] = await getDb()`SELECT id, status FROM habit_todos WHERE user_id=${owner} AND id=${`challenge-${s.id}-1`}`
+    itemId = todo?.id
     if (todo?.status === "completed") completed.add(dates[0])
   }
   return {
+    itemId,
     kind: s.durationDays > 1 ? "habit" : "todo",
     days: dates.map((date, index) => ({ day: index + 1, date, completed: date <= today && completed.has(date), available: date <= today && stageOf(s) === "active" })),
   }

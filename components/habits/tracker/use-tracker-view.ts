@@ -33,11 +33,12 @@ export function useTrackerView(coachConfigured: boolean) {
     const url = new URL(window.location.href)
     url.pathname = "/tracker/" + view
     url.searchParams.delete("morning")
+    url.searchParams.delete("item")
     if (view === "catalog" && tab === "coach") url.searchParams.set("tab","coach")
     else url.searchParams.delete("tab")
     router.push(url.pathname + url.search + url.hash, { scroll: false })
   }, [router])
   const setDiscoverTab = useCallback((tab: DiscoverTab) => switchActiveView("catalog",tab), [switchActiveView])
-  return { activeView, discoverTab: (coachConfigured && params.get("tab") === "coach" ? "coach" : "catalog") as DiscoverTab,
+  return { activeView, linkedItemId: params.get("item"), discoverTab: (coachConfigured && params.get("tab") === "coach" ? "coach" : "catalog") as DiscoverTab,
     setDiscoverTab, switchActiveView, viewOrder: VIEW_ORDER, morningRequested: activeView === "habits" && params.get("morning") === "1" }
 }

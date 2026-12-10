@@ -36,12 +36,12 @@ interface TodoListProps {
     energyLevel?: Todo["energyLevel"],
     tags?: string[],
     notes?: string,
-  ) => void
+  ) => Todo | void
   /**
    * Preferred create path when given: takes the dialog's whole Partial<Todo>
    * (including subtasks, which the positional `onAddTodo` can't carry).
    */
-  onCreateTodo?: (todo: Partial<Todo>) => void
+  onCreateTodo?: (todo: Partial<Todo>) => Todo | void
   onAddProject: (name: string) => Project
   onUpdateProject?: (id: string, updates: Pick<Project, "name" | "color">) => void
   onDeleteProject?: (id: string) => void
@@ -160,10 +160,9 @@ export const TodoList = memo(function TodoList({
   const createTodo = (updates: Partial<Todo>) => {
     const title = updates.title?.trim()
     if (!title) return
-    if (onCreateTodo) {
-      onCreateTodo({ ...updates, title })
-    } else {
-      onAddTodo(
+    const created = onCreateTodo
+      ? onCreateTodo({ ...updates, title })
+      : onAddTodo(
         title,
         updates.dueDate,
         updates.dueTime,
@@ -177,15 +176,16 @@ export const TodoList = memo(function TodoList({
         updates.tags,
         updates.notes,
       )
-    }
     notify.success(formatMessage(t.todoAdded, { title }))
+    return created
   }
 
   const quickAdd = () => {
     const title = quickTitle.trim()
     if (!title) return
-    createTodo({ title, priority: 3, status: "incomplete", projectId: projectForNewTodo })
+    const created = createTodo({ title, priority: 3, status: "incomplete", projectId: projectForNewTodo })
     setQuickTitle("")
+    if (created) onEdit?.(created)
   }
 
   const renderRow = (todo: Todo) => (

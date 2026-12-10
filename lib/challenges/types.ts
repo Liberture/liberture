@@ -22,6 +22,7 @@ export interface ChallengeTerms {
 export type RaceProgress = Record<Player, number>
 
 export interface ChallengeTracking {
+  itemId?: string
   kind: "habit" | "todo"
   days: Array<{ day: number; date: string; completed: boolean; available: boolean }>
 }

@@ -323,8 +323,9 @@ export function useTrackerActions(data: TrackerData) {
       completedAt: status === "completed" ? now : undefined,
       canTopolinoHelp: draft.canTopolinoHelp ?? false,
     }
-    setTodos([...todos, newTodo])
+    setTodos(current => [...current, newTodo])
     markDirty()
+    return newTodo
   }
 
   const addTodo = (
@@ -341,7 +342,7 @@ export function useTrackerActions(data: TrackerData) {
     tags?: string[],
     notes?: string,
   ) => {
-    createTodo({
+    return createTodo({
       title, dueDate, dueTime, priority, description, status, canTopolinoHelp,
       projectId, estimatedMinutes, energyLevel, tags, notes,
     })

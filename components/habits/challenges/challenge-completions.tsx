@@ -18,9 +18,9 @@ export function ChallengeCompletions({ tracking, busy, onToggle }: {
   return <section className="space-y-3" aria-label={t("completionHistory")}>
     <div className="flex flex-wrap items-baseline justify-between gap-2">
       <h2 className="text-sm font-semibold">{t(tracking.kind === "habit" ? "habitCompletions" : "todoCompletion")}</h2>
-      <Link className="text-sm text-primary underline" href={tracking.kind === "habit" ? "/tracker/habits" : "/tracker/todos"}>
+      {tracking.itemId && <Link className="text-sm text-primary underline" href={`/tracker/${tracking.kind === "habit" ? "habits" : "todos"}?item=${encodeURIComponent(tracking.itemId)}`}>
         {t(tracking.kind === "habit" ? "openRaceHabits" : "openRaceTasks")}
-      </Link>
+      </Link>}
     </div>
     <div className="grid grid-cols-4 gap-2 sm:grid-cols-7">
       {tracking.days.map(day => <CompletionCell key={day.date} completed={day.completed} disabled={busy || !day.available}
