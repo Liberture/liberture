@@ -9,7 +9,6 @@ import { adoptProtocol, catalogHabitToHabit } from "@/lib/habits/protocols/adopt
 import { customRecommendationToHabit, type CustomHabitSpec } from "@/lib/habits/agent/recommendation"
 import { inferTimeOfDay } from "@/lib/habits/habit-utils"
 import { carryResponses, markAccepted, respondInSet, suggestionKey, type SuggestionResponse } from "@/lib/habits/coach/suggestions"
-import { getCompletionCelebration } from "@/lib/habits/motivational-messages"
 import { mergeProjectTombstones } from "@/lib/habits/project-sync"
 import { mergeTodoTombstones } from "@/lib/habits/todo-sync"
 import { mergeCalendarEventTombstones } from "@/lib/habits/calendar-sync"
@@ -47,18 +46,6 @@ export function useTrackerActions(data: TrackerData) {
     snapshot, restore,
     updateStorageMeta,
   } = data
-
-  /** Completion toast. Polite, and out of the way of the bottom nav. */
-  const showCelebration = useCallback((message: string) => {
-    notify.success(message)
-  }, [])
-
-  const celebrate = (habitId: string) => {
-    const habit = habits.find((h) => h.id === habitId)
-    if (!habit) return
-    const streak = habit.streakData?.current || 0
-    showCelebration(getCompletionCelebration(habit, streak + 1))
-  }
 
   const handleOnboardingComplete = (selected: Habit[], onboarding: OnboardingState) => {
     // Add the habit created during onboarding. Append, never replace: an
@@ -248,10 +235,6 @@ export function useTrackerActions(data: TrackerData) {
       ])
     }
 
-    // Show celebration toast when marking complete
-    const wasAlreadyCompleted = existing?.completed || false
-    if (markComplete && !wasAlreadyCompleted) celebrate(habitId)
-
     markDirty()
   }
 
@@ -259,7 +242,6 @@ export function useTrackerActions(data: TrackerData) {
     const dateStr = format(date, "yyyy-MM-dd")
     const existing = completions.find((c) => c.habitId === habitId && c.date === dateStr)
 
-    let willBeCompleted = false
     if (existing) {
       if (entry !== undefined) {
         // Update existing entry with new data
@@ -272,7 +254,6 @@ export function useTrackerActions(data: TrackerData) {
         )
       } else {
         // Toggle completion status
-        willBeCompleted = !existing.completed
         setCompletions(
           completions.map((c) =>
             c.habitId === habitId && c.date === dateStr
@@ -286,7 +267,6 @@ export function useTrackerActions(data: TrackerData) {
         )
       }
     } else {
-      willBeCompleted = true
       // Create new entry
       setCompletions([
         ...completions,
@@ -299,9 +279,6 @@ export function useTrackerActions(data: TrackerData) {
         },
       ])
     }
-
-    // Show celebration toast when a habit is marked complete
-    if (willBeCompleted) celebrate(habitId)
 
     markDirty()
   }
@@ -693,7 +670,6 @@ export function useTrackerActions(data: TrackerData) {
   )
 
   return {
-    showCelebration,
     handleOnboardingComplete,
     handleOnboardingSkip,
     addHabit,

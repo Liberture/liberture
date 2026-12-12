@@ -30,7 +30,7 @@ import { DailyTracker } from "@/components/habits/daily-tracker"
 import { DiscoverView } from "@/components/habits/discover-view"
 import { SwipeViews } from "@/components/habits/swipe-views"
 import { TopographicBackground } from "@/components/habits/patterns/topographic-background"
-import { AppToaster, notify } from "@/components/habits/ui/toast"
+import { AppToaster } from "@/components/habits/ui/toast"
 import { defaultRange, type DateRange } from "@/components/habits/date-range-filter"
 import { HabitLogModals, type LogTarget } from "@/components/habits/tracker/habit-log-modals"
 import { StatsView } from "@/components/habits/tracker/stats-view"
@@ -130,7 +130,6 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
   const [tourIds, setTourIds] = useState<string[] | null>(null)
   const [showMorningDashboard, setShowMorningDashboard] = useState(false)
   const [dates, setDates] = useState<Date[]>([])
-  const welcomeShown = useRef(false)
   // Stats period, shared by the summary and the detailed charts. Last 7 days.
   const [statsRange, setStatsRange] = useState<DateRange>(() => defaultRange())
   const [logTarget, setLogTarget] = useState<LogTarget | null>(null)
@@ -229,15 +228,6 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
       markDirty()
     }
   }, [habits, completions, dates, isLoading, setHabits, markDirty])
-
-  useEffect(() => {
-    if (isLoading || !onboardingState.completed || welcomeShown.current || tourIds !== null || showMorningDashboard) return
-    const timer = window.setTimeout(() => {
-      welcomeShown.current = true
-      notify.info(t.welcomeMessage)
-    }, 250)
-    return () => window.clearTimeout(timer)
-  }, [isLoading, onboardingState.completed, tourIds, showMorningDashboard, t.welcomeMessage])
 
   // Morning dashboard: once per day between 05:00 and 11:00 unless turned off
   // in Preferences or already dismissed today (saved, so it follows the
