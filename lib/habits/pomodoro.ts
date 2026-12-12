@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server"
+import { after, NextResponse } from "next/server"
 import { randomUUID } from "node:crypto"
+import { isTimeZone } from "./api/time-zone"
 import { getDb } from "@/lib/habits/db"
 
 import en from "@/messages/ui/en.json"
@@ -8,6 +9,7 @@ import { sendPush, type PushPayload } from "@/lib/habits/push"
 
 export type Pomodoro = {
   id: string
+  todoId?: string
   phase: "draft" | "focus" | "break" | "completed" | "cancelled"
   focusMinutes: number
   breakMinutes: number
@@ -156,8 +158,13 @@ export async function pomodoroRequest(userId: number, request: Request, command?
         if (!timer) throw new TimerError(404, "session_missing")
       }
       if (request.method !== "GET") {
+        if (input.todoId !== undefined) {
+          if (typeof input.todoId !== "string" || !input.todoId.trim()) throw new TimerError(400, "invalid_todo")
+          const [linked] = await sql`SELECT id FROM habit_todos WHERE user_id = ${userId} AND id = ${input.todoId}`
+          if (!linked) throw new TimerError(404, "todo_missing")
+        }
         const wasStarted = timer?.startedAt != null
-        if (action === "create") {
+        if (action === "create" || (action === "start" && input.todoId && !timer && !input.id)) {
           if (timer) throw new TimerError(409, "session_exists")
           timer = { id: randomUUID(), phase: "draft", focusMinutes: 25, breakMinutes: 5,
             tags: [], alerts: true, deadline: null, pausedMs: null, focusMs: 0, focusSince: null,
@@ -180,6 +187,8 @@ export async function pomodoroRequest(userId: number, request: Request, command?
             if (!timer.alerts && timer.focusEndedAt !== null) timer.pushFocus = true
           } else control(timer, action, now)
         }
+        if (input.todoId && !wasStarted) timer.todoId = input.todoId
+        if (input.todoId && timer.todoId !== input.todoId) throw new TimerError(409, "session_exists")
         await save(timer)
         if (!wasStarted && timer.phase === "focus" && timer.alerts && account?.preferences?.notifications !== false) {
           const t = (account?.preferences?.language === "es" ? es : en).pomodoro
@@ -191,14 +200,26 @@ export async function pomodoroRequest(userId: number, request: Request, command?
           }
         }
       }
+      let today
+      if (request.method === "GET" && query.has("summary")) {
+        const zone = isTimeZone(account?.preferences?.timeZone) ? account.preferences.timeZone : "UTC"
+        const [totals] = await sql`SELECT count(*) FILTER (WHERE state->>'phase'='completed')::int AS count,
+          COALESCE(sum((state->>'focusMs')::bigint),0)::float8 AS ms FROM habit_pomodoros
+          WHERE user_id=${userId} AND state->>'endedAt' IS NOT NULL
+          AND (to_timestamp((state->>'endedAt')::double precision / 1000) AT TIME ZONE ${zone})::date =
+            (now() AT TIME ZONE ${zone})::date`
+        today = { count: totals.count, minutes: Math.floor(totals.ms / 60000) }
+      }
       return {
+        today,
         session: timer ?? null,
         remainingMs: timer ? timer.pausedMs ?? (timer.deadline === null ? 0 : timer.deadline - now) : 0,
         serverTime: now,
       }
     })
     if (startNotice) {
-      await sendPush(userId, startNotice).catch(() => console.warn("[pomodoro] start notification failed", userId))
+      const notice = startNotice
+      after(() => sendPush(userId, notice).then(() => {}, () => console.warn("[pomodoro] start notification failed", userId)))
     }
     return NextResponse.json(result)
   } catch (error) {

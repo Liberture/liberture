@@ -73,7 +73,7 @@ const DEFINITIONS: PromptDefinition[] = [
     description: "A simple plan: habits at their times, events fixed, top todos in the gaps.",
     arguments: [],
     text: () =>
-      "Plan my day. Call get_today, get_agenda with days=1, and list_todos with status=pending and sort=deadline. Propose a simple " +
+      "Plan my day. Call get_today, get_agenda with days=1, and plan_day. Propose a simple " +
       "plan: habits at their times, events where they are, and the two or three most important todos in the free time. When I agree, " +
       `block the todos with schedule_todo (local times are fine). ${KEEP_IT_SHORT}`,
   },

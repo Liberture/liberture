@@ -1,5 +1,6 @@
 "use client"
 
+import { useTranslations as useIntl } from "next-intl"
 import { FieldSelect, FieldOption } from "@/components/ui/select"
 import { useId, useMemo, useState } from "react"
 import { Trash2 } from "lucide-react"
@@ -21,6 +22,7 @@ type FieldError = "title" | "times" | "order" | null
 
 /** Create or edit a calendar event. Validation is inline, never `alert()`. */
 export function EventDialog({
+  onFocus, confirmSlot,
   event,
   start,
   end,
@@ -37,11 +39,14 @@ export function EventDialog({
   initialTitle?: string
   /** Open todos offered as the linked todo. */
   todos: Todo[]
+  onFocus?: () => void
+  confirmSlot?: (start: number, end: number, except?: string) => boolean
   onSave: (draft: EventDraft) => void
   onDelete?: (event: CalendarEvent) => void
   onClose: () => void
 }) {
   const t = useTranslations().habits.app.calendarView
+  const planner = useIntl("planner")
   const id = useId()
   const [title, setTitle] = useState(event?.title ?? initialTitle)
   const [startDate, setStartDate] = useState(toDateInputValue(start))
@@ -89,6 +94,7 @@ export function EventDialog({
     if (!startsAt || !endsAt) return setError("times")
     if (endsAt <= startsAt) return setError("order")
 
+    if (confirmSlot && !confirmSlot(+startsAt, +endsAt, event?.id)) return
     onSave({
       title: eventTitle,
       startsAt: startsAt.toISOString(),
@@ -128,6 +134,7 @@ export function EventDialog({
             <Button type="button" variant="ghost" onClick={onClose}>
               {t.cancel}
             </Button>
+            {onFocus && <Button variant="outline" onClick={onFocus}>{planner("focus")}</Button>}
             <Button type="submit" form={`${id}-form`}>
               {event ? t.saveEvent : t.addEventTitle}
             </Button>

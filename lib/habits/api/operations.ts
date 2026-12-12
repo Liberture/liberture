@@ -166,6 +166,20 @@ const IMAGE_NOTE =
 
 export const API_OPERATIONS: readonly ApiOperation[] = [
   ...POMODORO_OPERATIONS,
+  ...["find_free_slots", "plan_day"].map((id): ApiOperation => ({
+    id, method: "GET", path: "/calendar/" + id, scope: "read", mcpOnly: true,
+    summary: id === "plan_day" ? "Suggest a day plan" : "Find free calendar slots",
+    description: "Read-only working hours availability for a local date. plan_day also suggests unscheduled todos. Only schedule confirmed blocks with schedule_todo.",
+    params: [{ name: "date", in: "query", description: "YYYY-MM-DD, defaults to today", schema: { type: "string" } }],
+  })),
+  {
+    id: "reschedule_todo", method: "POST", path: "/calendar/reschedule", scope: "calendar", mcpOnly: true,
+    summary: "Move a scheduled todo",
+    description: "Move an existing todo block by todo name or ID. Supply eventId for multiple blocks. Preserves duration. Report conflicts.",
+    body: { type: "object", required: ["todo", "startsAt"], properties: {
+      todo: { type: "string" }, startsAt: { type: "string" }, eventId: { type: "string" },
+    } },
+  },
   // ------------------------------------------------------------- start here
   {
     id: "get_today",

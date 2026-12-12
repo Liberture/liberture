@@ -447,7 +447,7 @@ export function useTrackerActions(data: TrackerData) {
       createdAt: now,
       updatedAt: now,
     }
-    setCalendarEvents([...calendarEvents, newEvent])
+    setCalendarEvents(current => [...current, newEvent])
     markDirty()
   }
 

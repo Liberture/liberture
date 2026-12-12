@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "plan": "Plan my day",
+    "backlog": "Unscheduled",
+    "hours": "Working hours",
+    "from": "Start",
+    "until": "End",
+    "save": "Save",
+    "invalid": "Choose an end after the start.",
+    "full": "No open slot fits these tasks.",
+    "schedule": "Schedule",
+    "adjust": "Adjust",
+    "dismiss": "Dismiss",
+    "conflict": "This overlaps another event. Schedule anyway?",
+    "focus": "Start focus",
+    "busy": "A timer is already active.",
+    "today": "Today · {count} completed · {minutes} min focused",
+    "tagsError": "Use up to 20 tags, each up to 80 characters.",
+    "minutes": "{minutes} min",
+    "empty": "No unscheduled tasks",
+    "focusOn": "Focus on {title}"
+  },
   "pomodoro": {
     "title": "Pomodoro",
     "ready": "Ready to focus",

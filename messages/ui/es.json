@@ -1,4 +1,25 @@
 {
+  "planner": {
+    "plan": "Planificar mi día",
+    "backlog": "Sin programar",
+    "hours": "Horario de trabajo",
+    "from": "Inicio",
+    "until": "Fin",
+    "save": "Guardar",
+    "invalid": "Elegí un fin posterior al inicio.",
+    "full": "No hay espacio disponible para estas tareas.",
+    "schedule": "Programar",
+    "adjust": "Ajustar",
+    "dismiss": "Descartar",
+    "conflict": "Se superpone con otro evento. ¿Programar igual?",
+    "focus": "Iniciar concentración",
+    "busy": "Ya hay un temporizador activo.",
+    "today": "Hoy · {count} completados · {minutes} min de concentración",
+    "tagsError": "Usá hasta 20 etiquetas de 80 caracteres cada una.",
+    "minutes": "{minutes} min",
+    "empty": "No hay tareas sin programar",
+    "focusOn": "Concentrarse en {title}"
+  },
   "pomodoro": {
     "title": "Pomodoro",
     "ready": "Todo listo para concentrarte",

@@ -15,6 +15,7 @@ import { useHabitsSession } from "@/components/habits/session-provider"
 import { AccountHeader } from "@/components/habits/account-header"
 import { takePostLoginIntent } from "@/lib/habits/post-login-intent"
 import { TodoList } from "@/components/habits/todo-list"
+import { TimerProvider } from "./todos/pomodoro-card"
 import { CalendarView } from "@/components/habits/calendar-view"
 import { NotificationManager } from "@/components/habits/notification-manager"
 import { BackupReminder } from "@/components/habits/backup-reminder"
@@ -504,8 +505,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
       return (
         <div className="w-full min-w-0">
           <TodoList
-            authHeaders={authHeaders}
-            alertsEnabled={preferences.notifications}
+            events={calendarEvents}
             todos={todos}
             projects={projects}
             onToggleComplete={actions.toggleTodoComplete}
@@ -524,6 +524,9 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
     if (view === "calendar") {
       return (
         <CalendarView
+          hours={preferences}
+          saveHours={updatePreferences}
+          schedule={actions.scheduleTodo}
           events={calendarEvents}
           todos={todos}
           habits={calendarHabits}
@@ -561,6 +564,8 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
   }
 
   return (
+    <TimerProvider todos={todos} authHeaders={authHeaders} alertsEnabled={preferences.notifications}
+      compact={activeView !== "todos"} openTodos={() => switchActiveView("todos")}>
     <TrackerContentContext.Provider value={renderView}>
     <div style={activeView === "habits" ? { "--reminder-bottom": "5rem" } as React.CSSProperties : undefined} className="topo-pattern lb-see-through flex h-dvh flex-col overflow-hidden">
       <TopographicBackground />
@@ -707,5 +712,6 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
       <AppToaster />
     </div>
     </TrackerContentContext.Provider>
+    </TimerProvider>
   )
 }

@@ -25,10 +25,11 @@ function defaultStart(todo: Todo) {
 
 /** Blocks time for a todo on the calendar (creates a linked event). */
 export function ScheduleTodoDialog({
-  todo,
+  todo, initialStart,
   onSchedule,
   onClose,
 }: {
+  initialStart?: string
   todo: Todo
   onSchedule: (todoId: string, startsAt: string, durationMinutes: number) => void
   onClose: () => void
@@ -36,10 +37,10 @@ export function ScheduleTodoDialog({
   const t = useTranslations().habits.app.todoList.scheduleDialog
   const common = useTranslations().habits.app.common
   const id = useId()
-  const initial = defaultStart(todo)
+  const initial = initialStart ? { date: format(new Date(initialStart), "yyyy-MM-dd"), time: format(new Date(initialStart), "HH:mm") } : defaultStart(todo)
   const [date, setDate] = useState(initial.date)
   const [time, setTime] = useState(initial.time)
-  const estimate = todo.estimatedMinutes && todo.estimatedMinutes > 0 ? todo.estimatedMinutes : 30
+  const estimate = todo.estimatedMinutes && todo.estimatedMinutes > 0 ? todo.estimatedMinutes : initialStart ? 25 : 30
   const durations = DURATIONS.includes(estimate) ? DURATIONS : [...DURATIONS, estimate].sort((a, b) => a - b)
   const [duration, setDuration] = useState(estimate)
   const [error, setError] = useState(false)

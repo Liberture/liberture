@@ -2,7 +2,9 @@
 
 import Link from "next/link"
 import { HelpTooltip } from "@/components/ui/tooltip"
-import { CalendarPlus, Check, Clock, Edit2, Flag, Folder, ListChecks, Trash2 } from "lucide-react"
+import { useFocusTimer } from "./pomodoro-card"
+import { useTranslations as useIntl } from "next-intl"
+import { Timer, CalendarPlus, Check, Clock, Edit2, Flag, Folder, ListChecks, Trash2 } from "lucide-react"
 import { differenceInCalendarDays, format, isPast, isToday, isTomorrow, isValid, parseISO } from "date-fns"
 import { Button } from "@/components/habits/ui/button"
 import { LinkifiedText } from "@/components/habits/ui/linkified-text"
@@ -41,6 +43,8 @@ export function TodoRow({
   onSchedule?: (todo: Todo) => void
 }) {
   const t = useTranslations().habits.app.todoList
+  const focus = useFocusTimer()
+  const planner = useIntl("planner")
   const dateLocale = useDateLocale()
   const completed = todo.status === "completed"
   const notes = completed ? undefined : visibleNotes(todo)
@@ -179,6 +183,8 @@ export function TodoRow({
       {/* Always visible on touch screens (no hover there); revealed on hover
           or keyboard focus where a pointer can hover. */}
       <div className="col-start-2 flex justify-end gap-1 transition-opacity sm:col-start-auto sm:shrink-0 [@media(hover:hover)]:sm:opacity-0 [@media(hover:hover)]:sm:group-hover:opacity-100 [@media(hover:hover)]:sm:group-focus-within:opacity-100">
+        {!completed && <Button size="icon" variant="ghost" className="size-8" title={planner("focus")}
+          aria-label={planner("focusOn", { title: todo.title })} onClick={() => focus(todo.id)}><Timer className="size-4" /></Button>}
         {!completed && onSchedule && (
           <HelpTooltip label={formatMessage(t.schedule, { title: todo.title })}><Button
             variant="ghost"

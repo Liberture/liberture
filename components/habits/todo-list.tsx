@@ -10,15 +10,16 @@ import { PomodoroCard } from "@/components/habits/todos/pomodoro-card"
 import { ProjectSidebar } from "@/components/habits/todos/project-sidebar"
 import { ScheduleTodoDialog } from "@/components/habits/todos/schedule-todo-dialog"
 import { TodoRow } from "@/components/habits/todos/todo-row"
-import type { Project, Todo } from "@/lib/habits/types"
+import { overlaps } from "@/lib/habits/planner"
+import { useTranslations as useIntl } from "next-intl"
+import type { CalendarEvent, Project, Todo } from "@/lib/habits/types"
 import { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
 
 type SortKey = "deadline" | "priority" | "created"
 
 interface TodoListProps {
-  authHeaders?: HeadersInit
-  alertsEnabled?: boolean
+  events?: CalendarEvent[]
   todos: Todo[]
   projects: Project[]
   onToggleComplete: (id: string) => void
@@ -82,6 +83,7 @@ function matchesQuery(todo: Todo, query: string) {
  * waste — this component is one of the expensive ones to rebuild.
  */
 export const TodoList = memo(function TodoList({
+  events = [],
   todos,
   projects,
   onToggleComplete,
@@ -93,10 +95,9 @@ export const TodoList = memo(function TodoList({
   onDeleteProject,
   onEdit,
   onScheduleTodo,
-  authHeaders,
-  alertsEnabled,
 }: TodoListProps) {
   const t = useTranslations().habits.app.todoList
+  const planner = useIntl("planner")
   const id = useId()
   const [draftTodo, setDraftTodo] = useState<Todo | null>(null)
   const [showCompleted, setShowCompleted] = useState(false)
@@ -221,7 +222,7 @@ export const TodoList = memo(function TodoList({
         onDeleteProject={onDeleteProject}
       />
 
-      <PomodoroCard authHeaders={authHeaders} alertsEnabled={alertsEnabled} />
+      <PomodoroCard />
 
       <section className="min-w-0 md:col-start-2 md:row-start-2 lg:row-start-1 rounded-lg border border-border bg-card shadow-sm">
         <div className="space-y-3 border-b border-border p-3 sm:p-4">
@@ -368,6 +369,8 @@ export const TodoList = memo(function TodoList({
           todo={scheduling}
           onClose={() => setScheduling(null)}
           onSchedule={(todoId, startsAt, duration) => {
+            const start = Date.parse(startsAt)
+            if (overlaps(events, start, start + duration * 60000) && !window.confirm(planner("conflict"))) return
             onScheduleTodo(todoId, startsAt, duration)
             notify.success(formatMessage(t.scheduleDialog.scheduled, { title: scheduling.title }))
           }}

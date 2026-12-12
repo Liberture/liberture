@@ -1,3 +1,4 @@
+import { plannerRead, rescheduleTodo } from "./planner-mcp"
 import { POMODORO_HANDLERS } from "./pomodoro-mcp"
 import { API_OPERATIONS, inputSchemaFor, type ApiOperation, type JsonSchema } from "@/lib/habits/api/operations"
 import { OAUTH_SCOPE } from "@/lib/habits/oauth/metadata"
@@ -49,6 +50,9 @@ export type Handler = (request: Request, context: { params: Promise<Record<strin
 
 export const HANDLERS: Record<string, Handler> = {
   ...POMODORO_HANDLERS,
+  find_free_slots: plannerRead,
+  plan_day: plannerRead,
+  reschedule_todo: rescheduleTodo,
   get_today: getSummary as Handler,
   log_habit: toggleCompletion as Handler,
   log_habit_value: logCompletionValue as Handler,

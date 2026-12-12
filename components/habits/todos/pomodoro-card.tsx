@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { createContext, useContext, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { AppDialog } from "@/components/habits/ui/app-dialog"
 import { Button } from "@/components/habits/ui/button"
@@ -8,7 +8,7 @@ import { notify } from "@/components/habits/ui/toast"
 import type { Pomodoro } from "@/lib/habits/pomodoro"
 
 const endpoint = "/api/tracker/pomodoro"
-type Snapshot = { session: Pomodoro | null; remainingMs: number; serverTime: number }
+type Snapshot = { today?: { count: number; minutes: number }; session: Pomodoro | null; remainingMs: number; serverTime: number }
 
 function playChime(context: AudioContext, focusEnded: boolean) {
   const notes = focusEnded ? [523.25, 659.25, 783.99] : [783.99, 659.25, 523.25]
@@ -33,7 +33,22 @@ function playChime(context: AudioContext, focusEnded: boolean) {
   }
 }
 
-export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeaders?: HeadersInit; alertsEnabled?: boolean }) {
+const TimerCard = createContext<ReactNode>(null)
+const StartFocus = createContext<(id: string) => void>(() => {})
+export const useFocusTimer = () => useContext(StartFocus)
+export const PomodoroCard = () => <>{useContext(TimerCard)}</>
+
+export function TimerProvider({ children, authHeaders, alertsEnabled = true, todos, compact, openTodos }: {
+  children: ReactNode
+  authHeaders?: HeadersInit
+  alertsEnabled?: boolean
+  todos: { id: string; title: string }[]
+  compact: boolean
+  openTodos: () => void
+}) {
+  const p = useTranslations("planner")
+  const [preset, setPreset] = useState(25)
+  const [invalidTags, setInvalidTags] = useState(false)
   const t = useTranslations("pomodoro")
   const locale = useLocale()
   const [snapshot, setSnapshot] = useState<Snapshot>()
@@ -62,13 +77,22 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
     }
   }, [])
   const revision = useRef(0)
-  const timer = snapshot?.session
+  const timer = snapshot?.session?.endedAt == null ? snapshot?.session : null
+  const previous = useRef<Pomodoro | null>(null)
+  const announced = useRef("")
+  const announce = useCallback((session: Pomodoro) => {
+    const key = session.id + session.phase
+    if (announced.current === key || !alertsEnabled || !session.alerts || document.visibilityState !== "visible") return
+    announced.current = key
+    notify.success(t(session.phase === "focus" ? "focusEnded" : "breakEnded"), undefined, 15_000)
+    if (audio.current?.state === "running") playChime(audio.current, session.phase === "focus")
+  }, [alertsEnabled, t])
   const canEditBreak = !timer || timer.phase === "draft" || timer.phase === "focus"
 
   const refresh = useCallback(async () => {
     const version = ++revision.current
     try {
-      const response = await fetch(endpoint, { headers: authHeaders })
+      const response = await fetch(endpoint + "?summary=1", { headers: authHeaders })
       if (!response.ok) throw new Error()
       const data: Snapshot = await response.json()
       if (revision.current === version) {
@@ -92,6 +116,11 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
 
   useEffect(() => {
     if (!snapshot) return
+    const last = previous.current
+    previous.current = timer ?? null
+    if (last?.deadline && last.deadline <= snapshot.serverTime && snapshot.serverTime - last.deadline < 120000 &&
+      ((last.phase === "focus" && timer?.id === last.id && timer.phase === "break" && timer.alerts) ||
+       (last.phase === "break" && !snapshot.session))) announce(last)
     const deadline = Date.now() + snapshot.remainingMs
     setRemaining(snapshot.remainingMs)
     if (!timer?.deadline) return
@@ -102,16 +131,12 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
       if (left === 0 && !alerted) {
         alerted = true
         window.clearInterval(interval)
-        if (alertsEnabled && timer.alerts && document.visibilityState === "visible") {
-          notify.success(t(timer.phase === "focus" ? "focusEnded" : "breakEnded"), undefined, 15_000)
-          const context = audio.current
-          if (context?.state === "running") playChime(context, timer.phase === "focus")
-        }
+        announce(timer)
         void refresh()
       }
     }, 250)
     return () => window.clearInterval(interval)
-  }, [alertsEnabled, refresh, snapshot, t, timer])
+  }, [announce, refresh, snapshot, timer])
 
   async function command(action: string, options: Record<string, unknown> = {}) {
     setPending(true)
@@ -127,11 +152,12 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
       if (!response.ok) throw new Error()
       const data: Snapshot = await response.json()
       revision.current++
-      setSnapshot(data)
+      setSnapshot(current => ({ ...data, today: current?.today }))
       setDialog(null)
       void refresh()
     } catch {
       setError(true)
+      notify.error(t("error"))
     } finally {
       setPending(false)
     }
@@ -157,46 +183,75 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
     }
   }
 
-  const seconds = Math.ceil(remaining / 1000)
-  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
   const running = timer && timer.phase !== "draft"
-  return (
-    <aside className="min-w-0 rounded-lg border border-border bg-card p-3 shadow-sm md:col-span-2 md:row-start-1 lg:col-span-1 lg:col-start-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 lg:block">
-        <div>
-          <h3 className="text-lg font-semibold">{t("title")}</h3>
-          <p className="text-sm text-muted-foreground">{t(timer?.pausedMs != null ? "paused" : timer?.phase ?? "ready")}</p>
-        </div>
-        {running && <p className="text-3xl font-semibold tabular-nums lg:my-3">{clock}</p>}
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={pending || !snapshot} onClick={() => void command(!timer ? "create" : !running ? "start" : timer.deadline ? "pause" : "resume")}>
-            {t(!running ? "start" : timer.deadline ? "pause" : "resume")}
-          </Button>
-          <Button variant="ghost" disabled={pending || !snapshot} onClick={() => { setError(false); setDialog("settings") }}>{t("settings")}</Button>
-          <Button variant="ghost" disabled={pending || !snapshot} onClick={() => { setDialog("history"); setTag(""); void loadHistory("") }}>{t("history")}</Button>
-          {running && <Button variant="ghost" disabled={pending} onClick={() => void command("finish")}>{t("finish")}</Button>}
-          {timer && <Button variant="ghost" disabled={pending} onClick={() => void command("cancel")}>{t("cancel")}</Button>}
-          {error && !dialog && <Button variant="ghost" onClick={() => void refresh()}>{t("retry")}</Button>}
-        </div>
-      </div>
-      {error && !dialog && <p role="alert" className="mt-2 text-sm">{t("error")}</p>}
+  const minutes = timer?.phase === "break" ? timer.breakMinutes : timer?.focusMinutes ?? preset
+  const seconds = running ? Math.ceil(remaining / 1000) : minutes * 60
+  const clock = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`
+  const phase = t(timer?.pausedMs != null ? "paused" : timer?.phase ?? "ready")
+  const linked = todos.find(todo => todo.id === timer?.todoId)
+  const primary = <Button disabled={pending || !snapshot} onClick={() => void command(
+    !timer ? "create" : !running ? "start" : timer.deadline ? "pause" : "resume",
+    !timer ? { focusMinutes: preset } : {},
+  )}>{t(!running ? "start" : timer.deadline ? "pause" : "resume")}</Button>
 
+  function focus(todoId: string) {
+    if (running || pending) return notify.info(p("busy"))
+    void command(timer ? "start" : "create", { todoId, focusMinutes: preset })
+  }
+  const card = <aside className="min-w-0 rounded-xl border bg-card p-4 text-center shadow-sm md:col-span-2 md:row-start-1 lg:col-span-1 lg:col-start-3">
+    <h3 className="font-semibold">{t("title")}</h3>
+    {linked && <p className="truncate text-sm">{linked.title}</p>}
+    <div className="mx-auto my-3 size-36 rounded-full p-1.5"
+      style={{ background: `conic-gradient(var(--primary) ${seconds / (minutes * 60) * 100}%, var(--muted) 0)` }}>
+      <div className="flex size-full flex-col items-center justify-center rounded-full bg-card">
+        <strong className="text-3xl tabular-nums">{clock}</strong>
+        <span className="text-xs text-muted-foreground">{phase}</span>
+      </div>
+    </div>
+    {!timer && <div className="mb-3 flex justify-center gap-1">
+      {[15, 25, 45, 60].map(value => <button key={value} aria-pressed={preset === value}
+        className="rounded-md px-2 py-1 text-sm hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        aria-label={p("minutes", { minutes: value })} onClick={() => setPreset(value)}>{value}</button>)}
+    </div>}
+    <div className="flex flex-wrap justify-center gap-1">
+      {primary}
+      {running && <Button variant="outline" disabled={pending} onClick={() => void command("finish")}>{t("finish")}</Button>}
+      {timer && <Button variant="ghost" disabled={pending} onClick={() => void command("cancel")}>{t("cancel")}</Button>}
+    </div>
+    {snapshot?.today && <p className="my-3 text-xs text-muted-foreground">{p("today", snapshot.today)}</p>}
+    <div className="flex flex-wrap justify-center">
+      <Button size="sm" variant="ghost" disabled={pending || !snapshot} onClick={() => { setInvalidTags(false); setDialog("settings") }}>{t("settings")}</Button>
+      <Button size="sm" variant="ghost" disabled={pending} onClick={() => { setDialog("history"); setTag(""); void loadHistory("") }}>{t("history")}</Button>
+    </div>
+    {error && !dialog && <Button variant="ghost" onClick={() => void refresh()}>{t("retry")}</Button>}
+  </aside>
+
+  return <StartFocus.Provider value={focus}>
+    <TimerCard.Provider value={card}>{children}</TimerCard.Provider>
+    {compact && running && <div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full border bg-card px-4 py-2 shadow-lg lg:bottom-5">
+      <button className="whitespace-nowrap text-sm tabular-nums" onClick={openTodos}>{phase} · {clock}</button>
+      {primary}
+    </div>}
       <AppDialog open={dialog === "settings"} onClose={() => setDialog(null)} title={t("settings")} size="sm">
         {dialog === "settings" && <form className="grid gap-3" onSubmit={event => {
           event.preventDefault()
           const values = new FormData(event.currentTarget)
+          const tags = String(values.get("tags")).split(",").map(value => value.trim()).filter(Boolean)
+          if (tags.length > 20 || tags.some(tag => tag.length > 80)) return setInvalidTags(true)
+          setInvalidTags(false)
           void command(timer ? "update" : "create", {
             start: false,
             ...(values.has("focus") && { focusMinutes: Number(values.get("focus")) }),
             ...(values.has("break") && { breakMinutes: Number(values.get("break")) }),
-            tags: String(values.get("tags")).split(",").map(value => value.trim()).filter(Boolean),
+            tags,
             alerts: values.has("alerts"),
           })
         }}>
-          <label>{t("focusMinutes")} <input className="w-full rounded border p-2" name="focus" type="number" min="1" max="1440" defaultValue={timer?.focusMinutes ?? 25} disabled={!!timer && timer.phase !== "draft"} required /></label>
+          <label>{t("focusMinutes")} <input className="w-full rounded border p-2" name="focus" type="number" min="1" max="1440" defaultValue={timer?.focusMinutes ?? preset} disabled={!!timer && timer.phase !== "draft"} required /></label>
           <label>{t("breakMinutes")} <input className="w-full rounded border p-2" name="break" type="number" min="1" max="1440" defaultValue={timer?.breakMinutes ?? 5} disabled={!canEditBreak} required /></label>
           <label>{t("tags")} <input className="w-full rounded border p-2" name="tags" defaultValue={timer?.tags.join(", ")} /></label>
           <label className="flex items-center gap-2"><input type="checkbox" name="alerts" defaultChecked={timer?.alerts ?? true} />{t("alerts")}</label>
+          {invalidTags && <p role="alert">{p("tagsError")}</p>}
           {error && <p role="alert">{t("error")}</p>}
           <Button disabled={pending} type="submit">{t("save")}</Button>
         </form>}
@@ -211,12 +266,12 @@ export function PomodoroCard({ authHeaders, alertsEnabled = true }: { authHeader
         <ul className="mt-3 space-y-2">
           {history.map(item => <li key={item.id} className="border-b pb-2 text-sm">
             {t(item.phase)} · {t("focusTime", { minutes: Math.floor(item.focusMs / 60000), seconds: Math.floor(item.focusMs / 1000) % 60 })}
+            {item.todoId && <p>{todos.find(todo => todo.id === item.todoId)?.title}</p>}
             {item.endedAt !== null && <time className="block text-muted-foreground" dateTime={new Date(item.endedAt).toISOString()}>{new Date(item.endedAt).toLocaleString(locale)}</time>}
             {item.tags.length > 0 && <p>{item.tags.join(", ")}</p>}
           </li>)}
         </ul>
         {cursor && <Button disabled={pending} variant="ghost" onClick={() => void loadHistory(appliedTag, cursor)}>{t("more")}</Button>}
       </AppDialog>
-    </aside>
-  )
+  </StartFocus.Provider>
 }

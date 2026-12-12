@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState, type ComponentType } from "react"
 import { Calendar, dateFnsLocalizer, type CalendarProps, type Formats, type SlotInfo, type View } from "react-big-calendar"
 import withDragAndDrop, { type EventInteractionArgs } from "react-big-calendar/lib/addons/dragAndDrop"
-import { addMinutes, format, getDay, isSameDay, parse, startOfDay, startOfMonth, startOfWeek } from "date-fns"
+import { addDays, addMinutes, format, getDay, isSameDay, parse, startOfDay, startOfMonth, startOfWeek } from "date-fns"
 import { enUS, es } from "date-fns/locale"
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider"
@@ -54,6 +54,8 @@ interface CalendarBoardProps {
   showHabits: boolean
   /** Visible date; the board follows it and reports navigation through onNavigate. */
   date: Date
+  dragging: Todo | null
+  onTodoDrop: (start: Date) => void
   onNavigate: (date: Date) => void
   /** Highlighted in month view. */
   selectedDay?: Date
@@ -85,6 +87,7 @@ function buildFormats(timeFormat: "24h" | "12h"): Formats {
     `${loc!.format(start, p, culture)} – ${loc!.format(end, p, culture)}`
   return {
     timeGutterFormat: p,
+    agendaHeaderFormat: ({ start }: Range, culture?: string, loc?: Loc) => loc!.format(start, "PPP", culture),
     agendaTimeFormat: p,
     eventTimeRangeFormat: range,
     selectRangeFormat: range,
@@ -109,11 +112,13 @@ export function CalendarBoard({
   timeFormat = "24h",
   onSelectEvent,
   onSelectSlot,
+  dragging,
+  onTodoDrop,
   onMoveEvent,
 }: CalendarBoardProps) {
   const t = useTranslations().habits.app.calendarBoard
   const locale = useLocale()
-  const [view, setView] = useState<View>("month")
+  const [view, setView] = useState<View>(() => window.matchMedia("(max-width: 767px)").matches ? "agenda" : "week")
 
   const localizer = useMemo(
     () =>
@@ -281,7 +286,7 @@ export function CalendarBoard({
   return (
     // data-no-swipe: drag-to-select and drag-to-move must not flip the tracker view.
     // Height follows the viewport so phones aren't stuck with a 680px block.
-    <div data-no-swipe className="lb-calendar h-[min(72dvh,720px)] min-h-[420px] rounded-xl border border-border bg-card/60 p-2 backdrop-blur-sm sm:p-3">
+    <div data-no-swipe className="lb-calendar h-[min(52dvh,480px)] min-h-[320px] md:h-[min(72dvh,720px)] md:min-h-[420px] rounded-xl border border-border bg-card/60 p-2 backdrop-blur-sm sm:p-3">
       <DnDCalendar
         localizer={localizer}
         culture={locale === "es" ? "es" : "en-US"}
@@ -289,9 +294,20 @@ export function CalendarBoard({
         formats={formats}
         events={entries}
         view={view}
+        length={0}
+        dragFromOutsideItem={dragging ? () => ({
+          id: dragging.id, title: dragging.title, kind: "todo", color: "var(--primary)",
+          start: date, end: addMinutes(date, dragging.estimatedMinutes || 25),
+        }) : undefined}
+        onDragOver={event => event.preventDefault()}
+        onDropFromOutside={dragging ? ({ start }) => onTodoDrop(new Date(start)) : undefined}
         onView={setView}
         date={date}
-        onNavigate={onNavigate}
+        onNavigate={(next, current, action) => {
+          if (current === "agenda" && (action === "NEXT" || action === "PREV")) {
+            onNavigate(addDays(date, action === "NEXT" ? 1 : -1))
+          } else onNavigate(next)
+        }}
         views={["month", "week", "day", "agenda"]}
         popup
         selectable

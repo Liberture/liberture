@@ -319,6 +319,8 @@ export interface UserPreferences {
   weekStartsOn?: 0 | 1
   timeFormat?: "24h" | "12h"
   /** IANA zone, e.g. America/Argentina/Buenos_Aires. Lets the server know what "today" is. */
+  workStart?: string
+  workEnd?: string
   timeZone?: string
   /** Show the morning dashboard between 05:00 and 11:00. */
   morningDashboard?: boolean
@@ -370,7 +372,7 @@ export const DEFAULT_COACH_PREFERENCES: Required<Pick<CoachPreferences, "missedL
   pulsesPerDay: 0,
 }
 
-export const DEFAULT_PREFERENCES: Required<Omit<UserPreferences, "notificationPromptDismissedAt" | "morningDashboardDismissedOn" | "timeZone" | "updatedAt" | "fieldsUpdatedAt" | "language" | "coach">> = {
+export const DEFAULT_PREFERENCES: Required<Omit<UserPreferences, "notificationPromptDismissedAt" | "morningDashboardDismissedOn" | "workStart" | "workEnd" | "timeZone" | "updatedAt" | "fieldsUpdatedAt" | "language" | "coach">> = {
   notifications: true,
   theme: "system",
   weekStartsOn: 1,

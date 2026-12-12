@@ -9,7 +9,7 @@ const settings: Record<string, JsonSchema> = {
 export const operations = [
   ["create_pomodoro", "create", "Create a focus timer and start it unless start is false."],
   ["update_pomodoro", "update", "Edit focus or break duration before that phase starts, replace tags, or mute alerts."],
-  ["start_pomodoro", "start", "Start the current draft focus timer."],
+  ["start_pomodoro", "start", "Start the current draft, or start a new focus session with a todoId."],
   ["control_pomodoro", "control", "Pause, resume, finish early, or cancel the current timer."],
   ["get_pomodoro", "status", "Check the phase and remaining time of a focus timer."],
   ["list_pomodoro_history", "history", "Review actual focus time and completion or cancellation, optionally filtered by tag."],
@@ -20,6 +20,7 @@ export const POMODORO_OPERATIONS: ApiOperation[] = operations.map(([id, command,
   const identifier = { type: "string", description: "Session ID. Omit to target the current session." } as const
   const properties: Record<string, JsonSchema> = command === "create" ? {} : { id: identifier }
   if (command === "create" || command === "update") Object.assign(properties, settings)
+  if (command === "create" || command === "start") properties.todoId = { type: "string", description: "Optional linked todo ID from list_todos." }
   if (command === "create") properties.start = { type: "boolean", description: "Defaults to true." }
   if (command === "control") properties.action = { type: "string", enum: ["pause", "resume", "finish", "cancel"] }
   return {
