@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0
+
+Released 2026-12-12.
+
+- Plan your day around existing events and working hours. Review suggested time blocks, drag unscheduled todos onto the calendar, and check for conflicts.
+- Open the calendar in week view on desktop or a daily agenda on mobile.
+- Start a Pomodoro from a todo or linked calendar block, choose a duration preset, and follow the timer across tracker screens. Review daily focus totals.
+- Use find_free_slots, plan_day and reschedule_todo through MCP and link focus sessions to todos.
+
 ## 0.9.2
 
 Released 2026-12-10.
