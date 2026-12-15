@@ -4,7 +4,8 @@ import { useLocale, useTranslations as useIntl } from "next-intl"
 import { overlaps, planDay, type Hours } from "@/lib/habits/planner"
 import { ScheduleTodoDialog } from "./todos/schedule-todo-dialog"
 import { useFocusTimer } from "./todos/pomodoro-card"
-import { memo, useMemo, useState } from "react"
+import { memo, useEffect, useMemo, useState } from "react"
+import { useHabitsSession } from './session-provider'
 import dynamic from "next/dynamic"
 import { Plus } from "lucide-react"
 import { isSameDay, isValid, parseISO, startOfDay } from "date-fns"
@@ -169,7 +170,34 @@ export const CalendarView = memo(function CalendarView({
     setBoardDate(day)
   }
 
-  const { unscheduled, suggestions } = planDay(selectedKey, todos.filter(todo => !dismissed.includes(todo.id)), events, hours)
+  const {authHeaders}=useHabitsSession()
+  const [google,setGoogle]=useState<{key:string;status:string;busy:{startsAt:string;endsAt:string}[]}>()
+  const [failed,setFailed]=useState(false)
+  const key=new URLSearchParams({date:selectedKey,zone:hours.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone}).toString()
+  useEffect(()=>{
+    if(new URLSearchParams(location.search).get('google')==='failed') {setFailed(true);setPlanning(true)}
+  },[])
+  useEffect(()=>{
+    if(!planning) { setGoogle(undefined); return }
+    let active=true
+    fetch('/api/google-calendar?'+key,{headers:authHeaders}).then(async response=>{
+      if(!response.ok) throw Error()
+      const data=await response.json()
+      if(active) setGoogle({...data,key})
+    }).catch(()=>{ if(active) setGoogle({key,status:'unavailable',busy:[]}) })
+    return ()=>{active=false}
+  },[key,planning,authHeaders])
+  async function linkCalendar(disconnect:boolean) {
+    setFailed(false)
+    try {
+      const response=await fetch('/api/google-calendar',{method:'POST',headers:{...authHeaders,'Content-Type':'application/json'},body:JSON.stringify({disconnect})})
+      if(!response.ok) throw Error()
+      if(disconnect) setGoogle({key,status:'disconnected',busy:[]})
+      else location.assign((await response.json()).url)
+    } catch {setFailed(true)}
+  }
+  const current=google?.key===key?google:undefined
+  const { unscheduled, suggestions } = planDay(selectedKey, todos.filter(todo => !dismissed.includes(todo.id)), [...events,...current?.busy??[]], hours)
   const suggestion = suggestions[0]
   const backlog = dismissed.length ? planDay(selectedKey, todos, events, hours).unscheduled : unscheduled
   const confirmSlot = (start: number, end: number, except?: string) =>
@@ -267,6 +295,10 @@ export const CalendarView = memo(function CalendarView({
       </div>
 
       {planning && <section className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+        {failed && <p role="alert">{planner('failed')}</p>}
+        {current?.status==='unavailable' && <p role="status">{planner('unavailable')}</p>}
+        {current && current.status!=='disabled' && <Button variant="outline" onClick={()=>linkCalendar(current.status!=='disconnected')}>{planner(current.status==='disconnected'?'connect':'disconnect')}</Button>}
+        {!current ? <p>{planner('checking')}</p> : <>
         {suggestion ? <>
           <div className="min-w-0 basis-full sm:flex-1">
             <strong className="block truncate">{suggestion.title}</strong>
@@ -277,6 +309,7 @@ export const CalendarView = memo(function CalendarView({
           <Button size="sm" variant="outline" onClick={() => setAdjust(todoById.get(suggestion.todoId)!)}>{planner("adjust")}</Button>
           <Button size="sm" variant="ghost" onClick={() => setDismissed(ids => [...ids, suggestion.todoId])}>{planner("dismiss")}</Button>
         </> : <p>{planner(unscheduled.length ? "full" : "empty")}</p>}
+        </>}
       </section>}
       {adjust && <ScheduleTodoDialog todo={adjust} initialStart={suggestions.find(s => s.todoId === adjust.id)?.startsAt}
         onClose={() => setAdjust(null)} onSchedule={book} />}

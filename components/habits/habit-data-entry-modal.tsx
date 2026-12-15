@@ -91,6 +91,7 @@ export function HabitDataEntryModal({
       onClose={onClose}
       size="sm"
       dirty={touched}
+      onEnter={handleSave}
       title={habit.name}
       description={format(date, t.dateFormat, { locale: dateLocale })}
       footer={

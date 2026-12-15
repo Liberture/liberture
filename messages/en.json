@@ -2529,6 +2529,8 @@
             "label": "Delete habits",
             "hint": "Off by default. Deletes the habit and its history"
           },
+          "ledger": {"label":"Personal ledger","hint":"Read balances and manage accounts, transactions and schedules"},
+          "publish_cards": {"label":"Publish Learn cards","hint":"Add daily learning batches"},
           "delete_items": {
             "label": "Delete todos, projects and events",
             "hint": "Off by default. Deletes them for good"
@@ -3928,6 +3930,8 @@
             "name": "Delete habits",
             "allows": "Delete a habit and its history. Off until you turn it on."
           },
+          "ledger": {"name":"Personal ledger","allows":"Read balances and manage accounts, transactions and schedules."},
+          "publish_cards": {"name":"Publish Learn cards","allows":"Add daily learning batches."},
           "delete_items": {
             "name": "Delete todos, projects and events",
             "allows": "Delete todos, projects and calendar events for good. Off until you turn it on."
@@ -3986,6 +3990,8 @@
         "add_habits": "Create habits and add them from the catalog",
         "edit_habits": "Rename and change habits",
         "delete_habits": "Delete habits",
+        "ledger": "Personal ledger",
+        "publish_cards": "Publish Learn cards",
         "delete_items": "Delete todos, projects and events",
         "settings": "Change your profile and preferences",
         "export": "Download a full backup"

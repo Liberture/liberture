@@ -1,3 +1,4 @@
+import { availability } from '../google-availability'
 import { NextResponse } from "next/server"
 import { authorizeIntegration } from "../integration-auth"
 import { overlaps, planDay } from "../planner"
@@ -13,10 +14,11 @@ export async function plannerRead(request: Request) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) ||
       new Date(date).toISOString().slice(0, 10) !== date) return NextResponse.json({ error: "invalid_date" }, { status: 400 })
   const timeZone = userTimeZone(request, user.data)
-  const { slots, suggestions } = planDay(date, user.data.todos ?? [], user.data.calendarEvents ?? [], {
+  const google = await availability(user.userId,date,timeZone)
+  const { slots, suggestions } = planDay(date, user.data.todos ?? [], [...user.data.calendarEvents ?? [], ...google.busy], {
     ...user.data.preferences, timeZone,
   })
-  return NextResponse.json({ date, timeZone, slots, suggestions: url.pathname.endsWith("/plan_day") ? suggestions : undefined })
+  return NextResponse.json({ date, timeZone, googleAvailability:google.status, slots, suggestions: url.pathname.endsWith("/plan_day") ? suggestions : undefined })
 }
 
 export async function rescheduleTodo(request: Request) {

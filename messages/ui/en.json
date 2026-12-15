@@ -1,5 +1,10 @@
 {
+  "learn":{"title":"Learn","answer":"Reveal answer","example":"Example","save":"Save","saved":"Saved","review":"Review again","queued":"Queued for review","done":"End of batch","count":"{n} of 12 revealed","unread":"Unread","all":"All cards","retry":"Retry","late":"Today’s cards are delayed. Showing {date}.","error":"Could not sync cards.","source":"Source"},
+  "ledger": {
+    "title":"Ledger", "account":"Account", "income":"Income", "expense":"Expense", "transfer":"Transfer", "schedule":"Recurring expense", "edit":"Edit", "pause":"Pause", "resume":"Resume", "cancel":"Cancel schedule", "confirm":"Confirm payment", "name":"Name", "currency":"Currency (ISO)", "opening":"Opening balance", "amount":"Amount", "date":"Date", "destination":"To account", "weekly":"Weekly", "monthly":"Monthly", "yearly":"Yearly", "save":"Save", "planned":"Upcoming expenses", "posted":"Confirmed transactions", "error":"Check the details or refresh the ledger. Transfers require matching currencies.", "refresh":"Refresh", "action":"Entry type", "frequency":"Frequency", "retry":"Retry last request", "remove":"Cancel this schedule?"
+  },
   "planner": {
+    "connect":"Connect Google Calendar", "disconnect":"Disconnect Google Calendar", "unavailable":"Could not refresh Google availability. Suggestions use Liberture only.", "failed":"Google connection failed. Check access in your Google Account.", "checking":"Checking availability…",
     "plan": "Plan my day",
     "backlog": "Unscheduled",
     "hours": "Working hours",

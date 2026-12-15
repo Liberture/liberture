@@ -647,6 +647,7 @@ export function HabitDialog({ mode, habit, completions = [], weekStartsOn = 1, o
   return (
     <Tabs variant="embedded" value={tab} onValueChange={value => setTab(value as typeof tab)}>
     <AppDialog
+      onEnter={canSave ? handleSave : undefined}
       open
       onClose={onClose}
       dirty={dirty}

@@ -341,6 +341,7 @@ model ScrapedContent {
 // ---------------------------------------------------------------------------
 
 model HabitUser {
+  privateRecords TrackerPrivate[]
   challengeModerator TrackerChallengeModerator?
   id                     Int                 @id @default(autoincrement())
   apiKey                 String              @unique(map: "habit_users_api_key_key") @map("api_key")
@@ -365,6 +366,16 @@ model HabitUser {
   @@index([apiKey], map: "idx_habit_users_api_key")
   @@index([updatedAt], map: "idx_habit_users_updated_at")
   @@map("habit_users")
+}
+
+model TrackerPrivate {
+  owner Int
+  kind String
+  value Json
+  user HabitUser @relation(fields: [owner], references: [id], onDelete: Cascade)
+
+  @@id([owner, kind])
+  @@map("tracker_private")
 }
 
 model HabitPomodoro {

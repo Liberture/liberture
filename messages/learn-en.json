@@ -1,0 +1,14 @@
+[
+  ["📉 Finance","Why can a bond lose value without a change in credit risk?","Higher market yields make fixed payments less attractive. The price falls until the return competes again.","A one-year $100 bond pays $4. At a 5% yield, its $104 payoff is worth $99.05 today."],
+  ["🔍 Econometrics","Does a bigger sample fix omitted-variable bias?","More data can narrow the uncertainty around a biased estimate. A missing common cause still matters.","Even a million observations might link ice cream to sunburn if you ignore hot weather."],
+  ["₿ Bitcoin","Why can a small payment cost more to send than a large one?","Fees depend on transaction weight and demand for block space, not the amount sent.","Spending ten small inputs usually takes more space than spending one large input."],
+  ["📡 Nostr","Can a relay change a signed note without detection?","The signature binds the event data to its author’s public key. A changed note fails verification.","A relay can hide a post, but changing its text invalidates the signature."],
+  ["🔁 Automation","When is retrying safe?","An idempotent operation has the same effect when repeated with the same parameters.","Resend a payment request with its original unique key after a timeout to avoid charging twice."],
+  ["🧩 Software","Why can a cache make a bug disappear temporarily?","A cache may serve an older successful result and hide a failing dependency.","A profile loads until the five-minute cache expires. Test a cold read too."],
+  ["⏳ Economics","What does a free class cost?","Opportunity cost is the value of the best alternative you give up.","If you skip a $40 shift to attend, your forgone earnings are $40."],
+  ["🌱 Habits","How does a cue help a new habit stick?","A specific cue removes the need to decide when to start.","After putting your breakfast plate away, read one page."],
+  ["💪 Calisthenics","How can you progress a push-up without adding weight?","Changing leverage changes how much of your body weight your arms support.","Move from a wall to a sturdy high bench, then a lower one as control improves."],
+  ["🪙 Finance","What happens if prices rise faster than savings?","Your nominal balance grows but its purchasing power falls.","At 3% interest and 5% inflation, the real return is about −1.9%."],
+  ["📊 Econometrics","Why compare changes instead of levels?","Differences in changes remove fixed group differences, assuming parallel trends without treatment.","Sales rose 8 units in a pilot store and 3 in a comparison store. The estimated lift is 5."],
+  ["⚙️ Automation","Why add randomness to retry delays?","Jitter spreads retries over time instead of making every client hit a recovering service together.","Have clients retry after a random delay between two and four seconds."]
+]

@@ -166,6 +166,25 @@ const IMAGE_NOTE =
 
 export const API_OPERATIONS: readonly ApiOperation[] = [
   ...POMODORO_OPERATIONS,
+  {
+    id:'publish_learning_batch',method:'POST',path:'/learn',scope:'publish_cards',mcpOnly:true,annotations:{idempotent:true},
+    summary:'Publish a daily Learn batch',description:'Publish exactly 12 cards for this account, local YYYY-MM-DD date and language. Identical retries succeed. A different batch for the same day conflicts. Optional HTTPS source.',
+    body:{type:'object',required:['date','language','cards'],properties:{date:{type:'string'},language:{type:'string',enum:['en','es']},cards:{type:'array',items:{type:'object',required:['topic','question','answer','example'],properties:{topic:{type:'string'},question:{type:'string'},answer:{type:'string'},example:{type:'string'},source:{type:'string'}}}}}},
+  },
+  {
+    id:'get_ledger', method:'GET', path:'/ledger', scope:'ledger', mcpOnly:true,
+    summary:'Read personal ledger', description:'Balances and confirmed movements in integer currency minor units, plus recurring expenses ordered by next date. Paused schedules are inactive.',
+  },
+  {
+    id:'update_ledger', method:'POST', path:'/ledger', scope:'ledger', mcpOnly:true, annotations:{idempotent:true,destructive:true},
+    summary:'Manage personal ledger',
+    description:'Use a fresh UUID requestId per operation; reuse for retries. Account: name, currency (ISO code), opening. Income/expense/transfer/schedule: account ID, name, positive amount, date YYYY-MM-DD. All amounts in integer minor units. Transfer adds same-currency destination ID. Schedule adds frequency. Edit supplies schedule ID and all schedule fields. Pause/resume/cancel need schedule ID. Confirm only after user approval with schedule ID, current date field and version from get_ledger.',
+    body:{type:'object',required:['requestId','action'],properties:{
+      action:{type:'string',enum:['account','income','expense','transfer','schedule','edit','pause','resume','cancel','confirm']},
+      requestId:{type:'string'},name:{type:'string'},currency:{type:'string'},opening:{type:'integer'},amount:{type:'integer'},date:{type:'string'},
+      account:{type:'string'},destination:{type:'string'},schedule:{type:'string'},version:{type:'integer'},frequency:{type:'string',enum:['weekly','monthly','yearly']},
+    }},
+  },
   ...["find_free_slots", "plan_day"].map((id): ApiOperation => ({
     id, method: "GET", path: "/calendar/" + id, scope: "read", mcpOnly: true,
     summary: id === "plan_day" ? "Suggest a day plan" : "Find free calendar slots",

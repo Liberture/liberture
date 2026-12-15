@@ -1,0 +1,99 @@
+import { z } from "zod"
+import { addDays, addMonths } from "date-fns"
+
+const id = z.string().regex(/^[\w-]{1,80}$/)
+const name = z.string().trim().min(1).max(100)
+const date = z.iso.date()
+const account = { name, currency: z.string().regex(/^[A-Z]{3}$/), opening: z.int().optional() }
+const payment = { name, account: id, amount: z.int().positive(), date }
+const recurring = { ...payment, frequency: z.enum(["weekly", "monthly", "yearly"]) }
+const request = { requestId: id }
+export const command = z.discriminatedUnion("action", [
+  z.strictObject({ ...request, action: z.literal("account"), ...account }),
+  z.strictObject({ ...request, action: z.enum(["income", "expense"]), ...payment }),
+  z.strictObject({ ...request, action: z.literal("transfer"), ...payment, destination: id }),
+  z.strictObject({ ...request, action: z.literal("schedule"), ...recurring }),
+  z.strictObject({ ...request, action: z.literal("edit"), schedule: id, ...recurring }),
+  z.strictObject({ ...request, action: z.enum(["pause", "resume", "cancel"]), schedule: id }),
+  z.strictObject({ ...request, action: z.literal("confirm"), schedule: id, date, version: z.int() }),
+])
+type Account = z.infer<z.ZodObject<typeof account>> & { id: string; balance: number }
+type Schedule = z.infer<z.ZodObject<typeof recurring>> & {
+  id: string
+  paused: boolean
+  version: number
+  anchor: number
+}
+type Movement = z.infer<z.ZodObject<typeof payment>> & {
+  action: "income" | "expense" | "transfer"
+  destination?: string
+  schedule?: string
+}
+export type Ledger = { accounts: Account[]; schedules: Schedule[]; movements: Movement[] }
+export type Book = Ledger & { receipts: Record<string, string> }
+export const emptyBook = (): Book => ({ accounts: [], schedules: [], movements: [], receipts: {} })
+export class InvalidEntry extends Error {}
+
+function adjust(account: Account | undefined, delta: number) {
+  if (!account || !Number.isSafeInteger(account.balance + delta)) throw new InvalidEntry()
+  account.balance += delta
+}
+
+export function applyEntry(book: Book, c: z.infer<typeof command>) {
+  const key = "r:" + c.requestId
+  const signature = JSON.stringify(c)
+  if (book.receipts[key]) {
+    if (book.receipts[key] !== signature) throw new InvalidEntry()
+    return
+  }
+  const find = (id: string) => book.accounts.find((a) => a.id === id)
+  const s = "schedule" in c ? book.schedules.find((s) => s.id === c.schedule) : undefined
+  if ("schedule" in c && !s) throw new InvalidEntry()
+  if ("account" in c && !find(c.account)) throw new InvalidEntry()
+  if (c.action === "account") {
+    const intl = Intl as typeof Intl & { supportedValuesOf(key: "currency"): string[] }
+    if (!intl.supportedValuesOf("currency").includes(c.currency)) throw new InvalidEntry()
+    book.accounts.push({
+      id: c.requestId,
+      name: c.name,
+      currency: c.currency,
+      balance: c.opening ?? 0,
+      opening: c.opening,
+    })
+  } else if (c.action === "schedule" || c.action === "edit") {
+    const { account, name, amount, date, frequency } = c
+    const fields = { account, name, amount, date, frequency, anchor: Number(date.slice(-2)) }
+    if (s) Object.assign(s, fields, { version: s.version + 1 })
+    else book.schedules.push({ ...fields, id: c.requestId, paused: false, version: 1 })
+  } else if ("amount" in c) {
+    const { account, name, amount, date, action } = c
+    const source = find(account)!
+    const destination = c.action === "transfer" ? c.destination : undefined
+    if (destination) {
+      const target = find(destination)
+      if (target === source || target?.currency !== source.currency) throw new InvalidEntry()
+      adjust(target, amount)
+    }
+    adjust(source, action === "income" ? amount : -amount)
+    book.movements.push({ account, name, amount, date, action, destination })
+  } else if (s) {
+    if (c.action === "cancel") book.schedules.splice(book.schedules.indexOf(s), 1)
+    else if (c.action === "confirm") {
+      if (s.paused || s.version !== c.version || c.date !== s.date) throw new InvalidEntry()
+      const { account, name, amount, date } = s
+      adjust(find(account), -amount)
+      book.movements.push({ account, name, amount, date, action: "expense", schedule: s.id })
+      const day = new Date(date + "T12:00:00")
+      const next = s.frequency === "weekly" ? addDays(day, 7) : addMonths(day, s.frequency === "monthly" ? 1 : 12)
+      if (s.frequency !== "weekly")
+        next.setDate(Math.min(s.anchor, new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate()))
+      s.date = [
+        next.getFullYear(),
+        String(next.getMonth() + 1).padStart(2, "0"),
+        String(next.getDate()).padStart(2, "0"),
+      ].join("-")
+    } else s.paused = c.action === "pause"
+    s.version++
+  }
+  book.receipts[key] = signature
+}

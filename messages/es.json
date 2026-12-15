@@ -2529,6 +2529,8 @@
             "label": "Eliminar hábitos",
             "hint": "Desactivado por defecto. Elimina el hábito y su historial"
           },
+          "ledger": {"label":"Libro contable","hint":"Consultar saldos y gestionar cuentas, movimientos y gastos recurrentes"},
+          "publish_cards": {"label":"Publicar tarjetas","hint":"Añadir lotes diarios de aprendizaje"},
           "delete_items": {
             "label": "Eliminar tareas, proyectos y eventos",
             "hint": "Desactivado por defecto. Los elimina para siempre"
@@ -3928,6 +3930,8 @@
             "name": "Borrar hábitos",
             "allows": "Borrar un hábito y su historial. Apagado hasta que lo actives."
           },
+          "ledger": {"name":"Libro contable","allows":"Consultar saldos y gestionar cuentas, movimientos y gastos recurrentes."},
+          "publish_cards": {"name":"Publicar tarjetas","allows":"Añadir lotes diarios de aprendizaje."},
           "delete_items": {
             "name": "Borrar tareas, proyectos y eventos",
             "allows": "Borrar para siempre tareas, proyectos y eventos del calendario. Apagado hasta que lo actives."
@@ -3986,6 +3990,8 @@
         "add_habits": "Crear hábitos y agregarlos del catálogo",
         "edit_habits": "Renombrar y cambiar hábitos",
         "delete_habits": "Borrar hábitos",
+        "ledger": "Libro contable",
+        "publish_cards": "Publicar tarjetas",
         "delete_items": "Borrar tareas, proyectos y eventos",
         "settings": "Cambiar tu perfil y preferencias",
         "export": "Descargar un respaldo completo"

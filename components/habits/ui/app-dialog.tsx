@@ -19,6 +19,7 @@ const FOCUSABLE =
 export function AppDialog({
   open,
   onClose,
+  onEnter,
   title,
   description,
   dirty = false,
@@ -30,6 +31,7 @@ export function AppDialog({
 }: {
   open: boolean
   onClose: () => void
+  onEnter?: () => void
   /** Visible heading; also the dialog's accessible name. */
   title: ReactNode
   description?: ReactNode
@@ -154,7 +156,14 @@ export function AppDialog({
               </button>
             </div>
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6" onKeyDown={event => {
+            if (!onEnter || event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) return
+            const input = event.target
+            if (!(input instanceof HTMLInputElement) || input.form || !['text', 'number', 'time'].includes(input.type)) return
+            if (!event.currentTarget.contains(input) || input.getAttribute('role') === 'combobox') return
+            event.preventDefault()
+            if (!event.repeat && input.reportValidity()) onEnter()
+          }}>{children}</div>
           {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3 sm:px-6">{footer}</div>}
         </div>
       </div>

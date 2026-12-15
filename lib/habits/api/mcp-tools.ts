@@ -1,3 +1,5 @@
+import { publishCards } from './learn'
+import { ledgerTool } from './ledger'
 import { plannerRead, rescheduleTodo } from "./planner-mcp"
 import { POMODORO_HANDLERS } from "./pomodoro-mcp"
 import { API_OPERATIONS, inputSchemaFor, type ApiOperation, type JsonSchema } from "@/lib/habits/api/operations"
@@ -50,6 +52,9 @@ export type Handler = (request: Request, context: { params: Promise<Record<strin
 
 export const HANDLERS: Record<string, Handler> = {
   ...POMODORO_HANDLERS,
+  get_ledger: ledgerTool,
+  publish_learning_batch:publishCards,
+  update_ledger: ledgerTool,
   find_free_slots: plannerRead,
   plan_day: plannerRead,
   reschedule_todo: rescheduleTodo,

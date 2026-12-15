@@ -1,0 +1,14 @@
+[
+  ["📉 Finanzas","¿Por qué puede bajar un bono sin cambiar el riesgo crediticio?","Si suben las tasas del mercado, los pagos fijos pierden atractivo. El precio baja hasta que el rendimiento vuelve a ser competitivo.","Un bono de $100 a un año paga $4. Con una tasa del 5 %, sus $104 futuros valen $99,05 hoy."],
+  ["🔍 Econometría","¿Más datos corrigen el sesgo por variables omitidas?","Más datos pueden precisar una estimación sesgada. La causa común omitida sigue importando.","Incluso un millón de observaciones podrían vincular helados y quemaduras solares si ignoras el calor."],
+  ["₿ Bitcoin","¿Por qué puede costar más enviar un pago pequeño?","La comisión depende del peso de la transacción y la demanda de espacio, no del importe.","Gastar diez entradas pequeñas suele ocupar más espacio que gastar una grande."],
+  ["📡 Nostr","¿Puede un relay cambiar una nota firmada sin que se detecte?","La firma vincula el evento con la clave pública del autor. Una nota modificada no pasa la verificación.","Un relay puede ocultar una publicación, pero cambiar el texto invalida la firma."],
+  ["🔁 Automatización","¿Cuándo es seguro reintentar?","Una operación idempotente tiene el mismo efecto al repetirla con los mismos parámetros.","Reenvía un pago con su clave original si se corta la conexión para evitar cobrar dos veces."],
+  ["🧩 Software","¿Cómo puede una caché esconder un fallo?","Una respuesta anterior correcta puede ocultar que un servicio está fallando.","El perfil carga hasta que vence la caché de cinco minutos. Prueba también sin caché."],
+  ["⏳ Economía","¿Cuánto cuesta una clase gratis?","El costo de oportunidad es el valor de la mejor alternativa a la que renuncias.","Si pierdes un turno de $40 por asistir, dejas de ganar $40."],
+  ["🌱 Hábitos","¿Cómo ayuda una señal a formar un hábito?","Una señal concreta evita tener que decidir cuándo empezar.","Después de guardar el plato del desayuno, lee una página."],
+  ["💪 Calistenia","¿Cómo progresar en las flexiones sin añadir peso?","La palanca modifica la proporción del peso corporal que soportan los brazos.","Pasa de una pared a un banco alto y firme. Baja la altura al ganar control."],
+  ["🪙 Finanzas","¿Qué pasa si los precios suben más que tus ahorros?","El saldo nominal aumenta, pero pierde poder de compra.","Con 3 % de interés y 5 % de inflación, el rendimiento real ronda el −1,9 %."],
+  ["📊 Econometría","¿Por qué comparar cambios en vez de niveles?","Comparar cambios elimina diferencias fijas entre grupos si las tendencias sin intervención serían paralelas.","Las ventas subieron 8 unidades en la tienda piloto y 3 en la de comparación. El efecto estimado es 5."],
+  ["⚙️ Automatización","¿Por qué variar al azar las esperas entre reintentos?","Distribuir los reintentos evita que todos los clientes lleguen juntos a un servicio en recuperación.","Haz que cada cliente espere entre dos y cuatro segundos al azar."]
+]

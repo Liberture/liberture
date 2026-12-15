@@ -19,6 +19,8 @@ import { TimerProvider } from "./todos/pomodoro-card"
 import { CalendarView } from "@/components/habits/calendar-view"
 import { NotificationManager } from "@/components/habits/notification-manager"
 import { BackupReminder } from "@/components/habits/backup-reminder"
+import { LearnButton } from './learn-button'
+import { LedgerButton } from './ledger-button'
 import { SettingsDialog } from "@/components/habits/settings-dialog"
 import { EditTodoDialog } from "@/components/habits/edit-todo-dialog"
 import { OnboardingFlow } from "@/components/habits/onboarding/onboarding-flow"
@@ -587,7 +589,10 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
         onChange={selectView}
         className="min-h-0 flex-1"
         panelClassName="lb-scroll p-4 pb-[calc(7.25rem+env(safe-area-inset-bottom))] lg:p-6"
-        renderView={view => view === activeView ? children : null}
+        renderView={view => view === activeView ? <>
+          {view === 'habits' && <div className="mb-3 flex gap-2"><LearnButton /><LedgerButton /></div>}
+          {children}
+        </> : null}
       />
 
       {activeView === "habits" && tourIds === null && (

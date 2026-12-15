@@ -7,7 +7,7 @@ export function overlaps(events: CalendarEvent[], start: number, end: number, ex
   return events.some(e => e.id !== except && Date.parse(e.startsAt) < end && Date.parse(e.endsAt) > start)
 }
 
-export function planDay(day: string, todos: Todo[], events: CalendarEvent[], hours: Hours, now = Date.now()) {
+export function planDay(day: string, todos: Todo[], events: Pick<CalendarEvent,'startsAt'|'endsAt'|'todoId'>[], hours: Hours, now = Date.now()) {
   const { workStart = "09:00", workEnd = "18:00", timeZone } = hours
   const instant = (clock: string) => Date.parse(zonedToUtc(day + "T" + clock, timeZone))
   let cursor = Math.max(instant(workStart), Math.ceil(now / 300000) * 300000)

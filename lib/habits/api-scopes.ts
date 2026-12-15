@@ -11,6 +11,8 @@
 
 export const API_SCOPES = [
   "read",
+  "ledger",
+  "publish_cards",
   "log_completions",
   "todos",
   "calendar",
@@ -27,7 +29,7 @@ export type ApiScope = (typeof API_SCOPES)[number]
 export type ApiPermissions = Partial<Record<ApiScope, boolean>>
 
 /** Destructive scopes the user has to turn on themselves. */
-export const DEFAULT_OFF: ReadonlySet<ApiScope> = new Set<ApiScope>(["delete_habits", "delete_items"])
+export const DEFAULT_OFF: ReadonlySet<ApiScope> = new Set<ApiScope>(["delete_habits", "delete_items", "ledger", "publish_cards"])
 
 export function isApiScope(value: unknown): value is ApiScope {
   return typeof value === "string" && (API_SCOPES as readonly string[]).includes(value)
@@ -62,6 +64,9 @@ export function sanitizePermissions(input: unknown): ApiPermissions | null {
  */
 export function scopeDeniedMessage(scope: ApiScope): string {
   switch (scope) {
+    case "ledger":
+    case "publish_cards":
+      return `Enable ${scope} in Liberture assistant permissions first.`
     case "read":
       return "The user has turned off read access for assistants. Tell them they can turn it back on in Liberture → Settings → Voice assistants."
     case "log_completions":
