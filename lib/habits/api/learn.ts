@@ -16,6 +16,7 @@ const card = z.object({
 const key = z.object({ language: z.enum(["en", "es"]), date: z.iso.date() })
 const publish = key.extend({ cards: z.array(card).length(12) })
 const update = key.extend({
+  deck: z.enum(["1", "2"]).optional(),
   sample: z.boolean().optional(),
   index: z.int().min(0).max(11),
   field: z.enum(["read", "saved", "review", "last"]),
@@ -32,6 +33,18 @@ export type Batch = {
   review: number[]
 }
 type Library = Record<string, Batch>
+export type Progress = Pick<Batch, "last" | "saved" | "review" | "read">
+export type Decks = Record<"1" | "2", Progress> & { current: "1" | "2" }
+function emptyDecks(): Decks {
+  const empty = () => ({ last: 0, read: [], saved: [], review: [] })
+  return { current: "2", "1": empty(), "2": empty() }
+}
+
+function mark(b: Progress, { field, index, value }: z.infer<typeof update>) {
+  if (field === "last") b.last = index
+  else if (value && !b[field].includes(index)) b[field].push(index)
+  else if (!value && field !== "read") b[field] = b[field].filter((i) => i !== index)
+}
 function batch(date: string, cards: Card[]): Batch {
   return { date, cards, last: 0, read: [], saved: [], review: [] }
 }
@@ -60,8 +73,18 @@ export async function learn(owner: number, request: Request) {
     : key.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!input.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 })
   const { date, language } = input.data
+  const change = write ? update.parse(input.data) : null
+  const deck = change?.deck
+  if (deck && change) {
+    const progress = await privateRecord(owner, "learn:illustrated", emptyDecks(), (decks) => {
+      decks.current = deck
+      mark(decks[deck], change)
+      return decks[deck]
+    })
+    return NextResponse.json(progress)
+  }
   const result = await privateRecord<Library, Batch | undefined>(owner, "learn:" + language, {}, (library) => {
-    if (!write) {
+    if (!change) {
       const latest = Object.keys(library)
         .filter((d) => d !== "sample" && d <= date)
         .sort()
@@ -75,13 +98,14 @@ export async function learn(owner: number, request: Request) {
         sample: true,
       })
     }
-    const { field, index, value, sample } = update.parse(input.data)
-    const b = library[sample ? "sample" : date]
+    const b = library[change.sample ? "sample" : date]
     if (!b || b.date !== date) return
-    if (field === "last") b.last = index
-    else if (value && !b[field].includes(index)) b[field].push(index)
-    else if (!value && field !== "read") b[field] = b[field].filter((i) => i !== index)
+    mark(b, change)
     return b
   })
+  if (!write && new URL(request.url).searchParams.has("reader")) {
+    const decks = await privateRecord(owner, "learn:illustrated", emptyDecks(), (state) => state, false)
+    return NextResponse.json({ daily: result, decks })
+  }
   return result ? NextResponse.json(result) : NextResponse.json({ error: "missing_batch" }, { status: 404 })
 }

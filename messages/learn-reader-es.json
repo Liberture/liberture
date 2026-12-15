@@ -1,0 +1,187 @@
+{
+  "today": "Hoy",
+  "late": "La serie de hoy se retrasó. Mostrando",
+  "error": "No se pudieron sincronizar las tarjetas.",
+  "source": "Fuente",
+  "learn": "Aprender",
+  "library":"Series",
+  "firstTitle":"Dinero y hábitos",
+  "secondTitle":"Acertijos cotidianos",
+  "hide":"Ocultar respuesta",
+  "finish":"Terminar",
+  "restart":"Volver al inicio",
+  "collectionEnd":"Fin de la colección",
+  "goTo":"Ir a la tarjeta {number}",
+  "progress":"{count} de {total} reveladas",
+  "save": "Guardar",
+  "saved": "Guardadas",
+  "review": "Repasar",
+  "queued": "Para repasar",
+  "unread": "Sin leer",
+  "all": "Todas",
+  "reveal": "Ver respuesta",
+  "example": "Ejemplo",
+  "read": "reveladas",
+  "end": "Fin de la serie",
+  "done": "Eso es todo por hoy.",
+  "empty": "Todavía no hay tarjetas acá.",
+  "retry": "Reintentar",
+  "daily": "Tarjetas diarias",
+  "next": "Siguiente",
+  "prev": "Anterior",
+  "menu": "Tus tarjetas",
+  "lang": "Cambiar a inglés",
+  "cards": [
+    [
+      "Finanzas",
+      "¿Por qué puede bajar el precio de un bono si la calidad crediticia del emisor sigue igual?",
+      "Cuando suben los rendimientos del mercado, los pagos fijos pierden atractivo. El precio baja hasta que el rendimiento vuelve a ser competitivo.",
+      "Un bono de $1.000 paga $40 al año. Si los nuevos rinden un 5 %, los compradores pedirán un descuento por ese bono con cupón del 4 %."
+    ],
+    [
+      "Bitcoin",
+      "¿Para qué usar una dirección nueva en cada cobro?",
+      "Reutilizar una dirección funciona, pero facilita vincular pagos en el registro público.",
+      "Si dos clientes pagan a la misma dirección, pueden ver ambos depósitos. Usar direcciones distintas dificulta esa asociación."
+    ],
+    [
+      "Hábitos",
+      "¿Cómo ayuda una rutina a incorporar un hábito?",
+      "Un evento predecible te recuerda cuándo empezar, aunque cambie tu horario.",
+      "Después de levantar la mesa del desayuno, escribí una frase en tu diario."
+    ],
+    [
+      "Econometría",
+      "¿Una muestra mayor corrige el sesgo de selección?",
+      "Más observaciones pueden reducir el error aleatorio sin mejorar la representación de ciertos grupos.",
+      "Duplicar las encuestas en una estación sigue dejando afuera a quienes trabajan desde casa."
+    ],
+    [
+      "Automatización",
+      "¿Cuándo es seguro repetir una tarea?",
+      "Una operación idempotente deja el mismo resultado al repetirla con los mismos datos.",
+      "Marcá una tarea como hecha en vez de alternar su estado. El segundo intento la deja hecha."
+    ],
+    [
+      "Economía",
+      "¿Cuánto cuesta una tarde libre?",
+      "El costo de oportunidad es el valor de la mejor alternativa que dejás pasar.",
+      "Si elegís caminar en vez de cubrir un turno, el salario perdido forma parte del costo."
+    ],
+    [
+      "Nostr",
+      "¿Podés cambiar de aplicación y conservar tu identidad?",
+      "Tu clave pública te identifica en distintas aplicaciones. Un firmante compatible puede autorizar publicaciones en otra app.",
+      "Conectá el mismo firmante a otro cliente. Tus seguidores seguirán reconociendo tus publicaciones."
+    ],
+    [
+      "Calistenia",
+      "¿Por qué es más fácil una flexión con las manos elevadas?",
+      "Al elevar las manos, más peso se reparte hacia los pies y los brazos soportan menos carga.",
+      "Compará una flexión contra la pared con una en el piso."
+    ],
+    [
+      "Software",
+      "¿Por qué una caché puede mostrar datos de ayer?",
+      "La caché sirve una copia hasta que vence o se invalida.",
+      "Un título cambia en la base de datos pero la página muestra el anterior durante cinco minutos."
+    ],
+    [
+      "Finanzas",
+      "¿Por qué ganar un 20 % no compensa perder un 20 %?",
+      "La ganancia se calcula sobre un monto menor.",
+      "De 100 bajás a 80. Al recuperar un 20 % llegás a 96. Para volver a 100 necesitás un 25 %."
+    ],
+    [
+      "Economía",
+      "¿Por qué vale menos la última porción de pizza?",
+      "La utilidad marginal es la satisfacción adicional de consumir una unidad más. Suele disminuir con cada unidad.",
+      "Quizás pagarías $4 por la primera porción y solo $1 por la cuarta."
+    ],
+    [
+      "Hábitos",
+      "¿Qué ayuda a retomar un hábito?",
+      "Un mínimo pequeño te da un primer paso claro incluso en un día ocupado.",
+      "Dejá un libro junto a la cama y contá una página como sesión de lectura."
+    ]
+  ],
+  "savedOne": "Guardada",
+  "close": "Cerrar",
+  "brand": "Liberture",
+  "deck": "Serie",
+  "switchDeck": "Cambiar a la serie",
+  "second": [
+    [
+      "Economía",
+      "¿Cómo puede bajar el precio promedio del café si cada cafetería subió sus precios?",
+      "Puede cambiar la distribución de las ventas. Si suficientes personas eligen el local más barato, baja el promedio pagado.",
+      "Nueve cafés de $5 y uno de $2 promedian $4,70. Uno de $6 y nueve de $3 promedian $3,30."
+    ],
+    [
+      "Software",
+      "¿Por qué sigue habiendo cola después de un pico de tráfico?",
+      "La cola solo se achica cuando se completan más tareas de las que entran.",
+      "Si hay 60 tareas pendientes, entran 10 por minuto y se completan 12, ponerse al día lleva 30 minutos."
+    ],
+    [
+      "Aprendizaje",
+      "¿Por qué cerrar los apuntes antes de explicar una idea?",
+      "Recordar sin mirar deja en evidencia lagunas que las palabras familiares pueden ocultar.",
+      "Dibujá una curva de oferta de memoria. Después compará los ejes y la pendiente con tus apuntes."
+    ],
+    [
+      "Bitcoin",
+      "¿Dos pagos del mismo monto pueden tener comisiones distintas?",
+      "A igual tarifa, la comisión depende del tamaño virtual de la transacción. Usar muchas entradas pequeñas suele ocupar más espacio.",
+      "A 2 sats por byte virtual, un pago de 150 bytes virtuales cuesta 300 sats. Uno de 300 cuesta 600."
+    ],
+    [
+      "Calistenia",
+      "¿Por qué cuesta más hacer el hollow hold con las piernas estiradas?",
+      "Al extender las piernas, su peso queda más lejos de la cadera y aumenta el momento de fuerza que tenés que resistir.",
+      "Compará sostener una mochila contra el pecho con sostenerla con los brazos extendidos."
+    ],
+    [
+      "Econometría",
+      "¿Un carril exclusivo puede parecer exitoso aunque haya demorado a los colectivos?",
+      "Comparar el antes y el después omite lo que habría cambiado de todos modos. Una línea similar ayuda a estimar esa tendencia.",
+      "El viaje se acortó 3 minutos con el carril y 5 en otra línea similar. Si las tendencias eran paralelas, el carril agregó 2 minutos."
+    ],
+    [
+      "Automatización",
+      "¿Para qué agregar azar a la espera entre reintentos?",
+      "Si todos reintentan a la vez, el servicio recibe otro pico de tráfico. Pequeñas demoras aleatorias reparten la carga.",
+      "Tras un corte, 100 dispositivos esperan entre 5 y 15 segundos al azar en vez de reintentar juntos a los 10."
+    ],
+    [
+      "Hábitos",
+      "¿Qué oculta una racha de cero días?",
+      "Una racha cuenta días consecutivos. Deja afuera la frecuencia con la que cumpliste en un período más largo.",
+      "Leíste 29 días y faltaste el día 30. La racha es cero, pero tu registro mensual sigue siendo de 29 sobre 30."
+    ],
+    [
+      "Finanzas",
+      "¿Cómo puede una empresa tener ganancias y quedarse sin efectivo?",
+      "Con el criterio de devengado, una venta puede registrarse antes del cobro. Las cuentas pueden vencer primero.",
+      "Un estudio factura $1.000 por trabajo terminado y paga $700 de costos hoy. Gana $300, pero hasta cobrar tiene $700 menos en caja."
+    ],
+    [
+      "Nostr",
+      "¿Por qué dos aplicaciones muestran respuestas distintas a la misma nota?",
+      "Cada aplicación consulta a un conjunto de relays. Esos servidores pueden guardar respuestas distintas.",
+      "Una respuesta llega solo al relay A. Una app que consulta solo al B no la ve, aunque ambas muestren la nota original."
+    ],
+    [
+      "Economía",
+      "¿Por qué conviene vender el último asiento con un gran descuento?",
+      "Si el viaje ya está confirmado, llevar a otra persona puede costar muy poco. Un asiento vacío no genera ingresos.",
+      "Si el pasajero suma $3 de costos y paga $12, el viaje deja $9 más, siempre que no se pierda una venta a precio completo."
+    ],
+    [
+      "Aprendizaje",
+      "¿Cómo ayuda estimar tu confianza al planificar el estudio?",
+      "Comparar tus predicciones con tus resultados muestra cuándo tu confianza te engaña.",
+      "Marcá diez respuestas con un 90 % de confianza. Si acertás solo seis, repasá las cuatro sorpresas y seguí registrando el patrón."
+    ]
+  ]
+}

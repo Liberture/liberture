@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0
+
+Released 2026-12-15.
+
+- Open Learn and Ledger from the new shortcuts on Today. Both views use the full screen on phones and a two-column layout on desktop.
+- Study 24 illustrated cards across two bilingual decks in Learn. Jump between cards, hide answers to practice again, and revisit saved, unread or queued cards. Progress for each illustrated deck follows your account across English and Spanish.
+- See account balances, monthly income and spending, and the next scheduled payment in Ledger. Search transactions by name, switch accounts, and manage recurring expenses separately from posted activity.
+- No database migration or new configuration is required. The illustrated decks use the existing private account storage.
+
 ## 0.11.0
 
 Released 2026-12-15.

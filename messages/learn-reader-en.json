@@ -1,0 +1,187 @@
+{
+  "today": "Today",
+  "late": "Today’s deck is delayed. Showing",
+  "error": "Could not sync cards.",
+  "source": "Source",
+  "learn": "Learn",
+  "library":"Decks",
+  "firstTitle":"Money & habits",
+  "secondTitle":"Everyday puzzles",
+  "hide":"Hide answer",
+  "finish":"Finish",
+  "restart":"Start again",
+  "collectionEnd":"End of collection",
+  "goTo":"Go to card {number}",
+  "progress":"{count} of {total} revealed",
+  "save": "Save",
+  "saved": "Saved",
+  "review": "Review again",
+  "queued": "Queued",
+  "unread": "Unread",
+  "all": "All cards",
+  "reveal": "Reveal answer",
+  "example": "Example",
+  "read": "revealed",
+  "end": "End of today’s deck",
+  "done": "That’s all for today.",
+  "empty": "No cards here yet.",
+  "retry": "Retry",
+  "daily": "Daily flashcards",
+  "next": "Next card",
+  "prev": "Previous card",
+  "menu": "Your cards",
+  "lang": "Switch to Spanish",
+  "cards": [
+    [
+      "Finance",
+      "Why can a bond lose value even if the issuer’s credit stays the same?",
+      "When market yields rise, a bond’s fixed payments become less attractive. Its price falls until the yield is competitive.",
+      "A bond pays $40 a year on $1,000 face value. If similar new bonds yield 5%, buyers will want a discount on that 4% bond."
+    ],
+    [
+      "Bitcoin",
+      "Why does a Bitcoin wallet need a new address for each payment?",
+      "Reusing an address works, but it makes separate payments easy to link on the public ledger.",
+      "Two clients who pay the same address can see each other’s deposits. Fresh addresses make that link less obvious."
+    ],
+    [
+      "Habits",
+      "How can an existing routine help a new habit stick?",
+      "A predictable event can remind you to start, even when your schedule shifts.",
+      "After putting your breakfast plate away, write one sentence in your journal."
+    ],
+    [
+      "Econometrics",
+      "Can a bigger sample fix selection bias?",
+      "More observations can reduce random error while leaving the same groups underrepresented.",
+      "Polling twice as many commuters at a station still misses people who work from home."
+    ],
+    [
+      "Automation",
+      "What makes a task safe to retry?",
+      "An idempotent operation leaves the same result when repeated with the same input.",
+      "Set a label to ‘done’ instead of toggling it. A second attempt keeps it done."
+    ],
+    [
+      "Economics",
+      "What does a free afternoon really cost?",
+      "Opportunity cost is the value of the best alternative you give up.",
+      "If you choose a hike over a paid shift, the forgone wages are part of the cost."
+    ],
+    [
+      "Nostr",
+      "Can you change clients and keep your identity?",
+      "Your public key identifies you across clients. A compatible signer can authorize posts in a new app.",
+      "Connect the same signer to a second client. Your followers still recognize your posts."
+    ],
+    [
+      "Calisthenics",
+      "Why is an incline push-up easier?",
+      "Raising your hands shifts more of your weight toward your feet, so your arms support less.",
+      "Compare a push-up against a wall with one on the floor."
+    ],
+    [
+      "Software",
+      "Why can a cache show yesterday’s data?",
+      "A cache serves a stored copy until it expires or gets invalidated.",
+      "An edited title appears immediately in the database but stays unchanged on a cached page for five minutes."
+    ],
+    [
+      "Finance",
+      "Why doesn’t a 20% gain undo a 20% loss?",
+      "The gain applies to a smaller starting amount.",
+      "100 falls to 80. A 20% rebound brings it to 96. Getting back to 100 takes 25%."
+    ],
+    [
+      "Economics",
+      "Why might the last slice of pizza feel less valuable?",
+      "Marginal utility is the extra satisfaction from one more unit. It often falls as you consume more.",
+      "You might pay $4 for the first slice and only $1 for the fourth."
+    ],
+    [
+      "Habits",
+      "What makes a habit easy to restart?",
+      "A tiny minimum gives you a clear first step on a busy day.",
+      "Keep a book by the bed and count one page as a reading session."
+    ]
+  ],
+  "savedOne": "Saved",
+  "close": "Close",
+  "brand": "Liberture",
+  "deck": "Deck",
+  "switchDeck": "Switch to deck",
+  "second": [
+    [
+      "Economics",
+      "How can every café raise its prices while the average coffee gets cheaper?",
+      "The mix of sales can change. If enough people switch to the cheaper café, the average price paid falls.",
+      "Nine $5 coffees and one $2 coffee average $4.70. One $6 coffee and nine $3 coffees average $3.30."
+    ],
+    [
+      "Software",
+      "Why can a queue stay long after a traffic spike ends?",
+      "A backlog only shrinks when workers finish tasks faster than new ones arrive.",
+      "With 60 jobs waiting, 10 arrivals and 12 completions per minute, catching up takes 30 minutes."
+    ],
+    [
+      "Learning",
+      "Why close your notes before trying to explain an idea?",
+      "Recalling an idea from memory exposes gaps that familiar words on a page can hide.",
+      "Sketch a supply curve from memory. Then check the axes and slope against your notes."
+    ],
+    [
+      "Bitcoin",
+      "Can two payments of the same amount have different fees?",
+      "At a given fee rate, the fee depends on the transaction’s virtual size. Spending many small inputs usually takes more space.",
+      "At 2 sats per virtual byte, a 150-vbyte payment costs 300 sats. A 300-vbyte payment costs 600."
+    ],
+    [
+      "Calisthenics",
+      "Why is a hollow hold harder with straight legs?",
+      "Extending your legs moves their weight farther from your hips, increasing the turning force you have to resist.",
+      "Compare holding a backpack against your chest with holding it at arm’s length."
+    ],
+    [
+      "Econometrics",
+      "Can a new bus lane look successful even if it slowed buses down?",
+      "A before-and-after comparison misses changes that would have happened anyway. A comparable route can help estimate that trend.",
+      "Trips got 3 minutes faster on the new lane but 5 minutes faster on a similar route. Under parallel trends, the lane cost 2 minutes."
+    ],
+    [
+      "Automation",
+      "Why add randomness to a retry timer?",
+      "If every client retries at once, the service gets another traffic spike. Small random delays spread the load.",
+      "After an outage, 100 devices each pick a delay between 5 and 15 seconds instead of all retrying at second 10."
+    ],
+    [
+      "Habits",
+      "What does a streak of zero hide?",
+      "A streak counts consecutive days. It leaves out how often you showed up over a longer period.",
+      "You read on 29 days and missed day 30. Your streak is zero, but your monthly record is still 29 out of 30."
+    ],
+    [
+      "Finance",
+      "How can a company show a profit and still run out of cash?",
+      "Under accrual accounting, a sale can count as revenue before the customer pays. Bills may come due first.",
+      "A studio invoices $1,000 for completed work and pays $700 in costs today. Profit is $300, but cash falls by $700 until payment."
+    ],
+    [
+      "Nostr",
+      "Why might two clients show different replies to the same note?",
+      "Each client asks a set of relays for events. Those relays may store different replies.",
+      "A reply reaches relay A only. A client reading just relay B misses it, even if both clients show the original note."
+    ],
+    [
+      "Economics",
+      "Why can an empty seat be worth selling at a steep discount?",
+      "Once a trip is going ahead, the cost of carrying one more passenger can be small. An otherwise empty seat earns nothing.",
+      "If the last passenger adds $3 in costs and pays $12, the trip earns $9 more, assuming no full-price sale is displaced."
+    ],
+    [
+      "Learning",
+      "Why can a quick confidence score improve your study plan?",
+      "Comparing your predictions with your results shows where your confidence is misleading.",
+      "Mark ten answers as 90% certain. If only six are right, revisit the four surprises and keep tracking the pattern."
+    ]
+  ]
+}

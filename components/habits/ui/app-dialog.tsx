@@ -20,6 +20,7 @@ export function AppDialog({
   open,
   onClose,
   onEnter,
+  bodyClassName,
   title,
   description,
   dirty = false,
@@ -32,6 +33,7 @@ export function AppDialog({
   open: boolean
   onClose: () => void
   onEnter?: () => void
+  bodyClassName?: string
   /** Visible heading; also the dialog's accessible name. */
   title: ReactNode
   description?: ReactNode
@@ -80,7 +82,7 @@ export function AppDialog({
         return
       }
       if (event.key !== "Tab" || !panelRef.current) return
-      const focusable = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null)
+      const focusable = [...panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.offsetParent !== null && !el.closest('[inert]'))
       if (focusable.length === 0) return
       const first = focusable[0]
       const last = focusable[focusable.length - 1]
@@ -156,7 +158,7 @@ export function AppDialog({
               </button>
             </div>
           )}
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6" onKeyDown={event => {
+          <div className={cn("min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6", bodyClassName)} onKeyDown={event => {
             if (!onEnter || event.key !== 'Enter' || event.defaultPrevented || event.nativeEvent.isComposing) return
             const input = event.target
             if (!(input instanceof HTMLInputElement) || input.form || !['text', 'number', 'time'].includes(input.type)) return

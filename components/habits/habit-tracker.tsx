@@ -590,7 +590,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
         className="min-h-0 flex-1"
         panelClassName="lb-scroll p-4 pb-[calc(7.25rem+env(safe-area-inset-bottom))] lg:p-6"
         renderView={view => view === activeView ? <>
-          {view === 'habits' && <div className="mb-3 flex gap-2"><LearnButton /><LedgerButton /></div>}
+          {view === 'habits' && <div className="mx-auto mb-4 grid w-full max-w-xl grid-cols-2 gap-2.5"><LearnButton /><LedgerButton /></div>}
           {children}
         </> : null}
       />

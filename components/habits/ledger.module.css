@@ -1,0 +1,492 @@
+.panel.panel {
+  --line: #ffffff15;
+  --muted: #a4afc2;
+  --green: #74e4be;
+  --tone: var(--green);
+  width: 100%;
+  max-width: 920px;
+  height: min(760px, 92dvh);
+  color-scheme: dark;
+  background: #0c111b;
+  border: 1px solid var(--line);
+  color: #f5f8fc;
+  font-variant-numeric: tabular-nums;
+}
+.panel .body {
+  padding: 0;
+  scrollbar-width: thin;
+}
+.panel button {
+  cursor: pointer;
+  min-height: 40px;
+  border-radius: 12px;
+  background: #ffffff0a;
+  border: 1px solid var(--line);
+  color: inherit;
+  padding: 0 11px;
+  font-weight: 600;
+}
+.panel button:hover {
+  background: #ffffff14;
+}
+.panel button:focus-visible,
+.panel select:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.header,
+.picker,
+.row,
+.next,
+.controls,
+.totals,
+.actions,
+.search,
+.notice,
+.alert,
+.activity nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header {
+  padding: 14px 22px;
+  background: #101722;
+}
+.header > svg {
+  color: var(--green);
+}
+.header h2 {
+  flex: 1;
+  font-weight: 680;
+  letter-spacing: -0.035em;
+  font-size: 21px;
+}
+.panel .header button {
+  background: transparent;
+  border-color: transparent;
+  color: #c9d3e1;
+}
+.panel .header button:hover {
+  background: #ffffff0d;
+}
+.header button svg,
+.actions button svg {
+  width: 19px;
+  height: 19px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 44% minmax(0, 1fr);
+  min-height: 100%;
+}
+.layout aside,
+.activity {
+  min-width: 0;
+  padding: 24px;
+}
+.layout aside {
+  background: #101722;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-self: start;
+  position: sticky;
+  top: 0;
+}
+.balance {
+  border-radius: 23px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 18px 20px 16px;
+  background: linear-gradient(130deg, #184e48, #11312f 52%, #112628);
+  border: 1px solid #8eedd637;
+  box-shadow: 0 14px 28px #04090f33;
+}
+.balance:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #80f4ca;
+  mask: url(/assets/patterns/topographic/vortex-shell.svg) 190% 46% / 78% auto no-repeat;
+  opacity: 0.28;
+}
+.panel small,
+.panel p {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 450;
+}
+.balance small {
+  color: #b5dcd1;
+  font-size: 12px;
+}
+.picker {
+  gap: 7px;
+  margin-bottom: 20px;
+  color: #e1fff7;
+}
+.picker select {
+  appearance: none;
+  cursor: pointer;
+  max-width: 65%;
+  field-sizing: content;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 650;
+}
+.picker option {
+  background: #14222d;
+}
+.picker button {
+  margin-left: auto;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 7px;
+  background: #ffffff10;
+}
+.balance strong {
+  display: block;
+  font-size: clamp(26px, 4vw, 36px);
+  letter-spacing: -0.045em;
+  line-height: 1.24;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.totals {
+  border-top: 1px solid #ffffff24;
+  margin: 19px 0 9px;
+  padding-top: 13px;
+  align-items: start;
+}
+.totals > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.totals small {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.totals b {
+  font-weight: 600;
+  font-size: 16px;
+}
+.totals > div:first-child svg,
+.row b[data-positive="true"] {
+  color: var(--green);
+}
+.totals > div:last-child svg {
+  color: #ffab9f;
+}
+.panel [data-kind="expense"] {
+  --tone: #ffa598;
+}
+.panel [data-kind="transfer"] {
+  --tone: #8cbcff;
+}
+.panel [data-kind="schedule"] {
+  --tone: #c2adff;
+}
+.panel i {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  color: var(--tone);
+}
+.panel i svg {
+  width: 20px;
+  height: 20px;
+}
+.actions {
+  gap: 3px;
+  justify-content: space-between;
+}
+.actions button {
+  flex: 1;
+  height: auto;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 12px;
+  font-weight: 500;
+  color: #dce3ef;
+}
+.actions i {
+  width: 45px;
+  height: 45px;
+}
+.panel .next {
+  width: 100%;
+  padding: 14px;
+  text-align: left;
+  font-size: 14px;
+  border-radius: 16px;
+  line-height: 1.55;
+}
+.next > svg {
+  color: #c2adff;
+  flex-shrink: 0;
+}
+.next span,
+.row span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.next b,
+.row b {
+  max-width: 46%;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-weight: 600;
+}
+.panel .add {
+  background: none;
+  border-style: dashed;
+  color: #acbcd1;
+  width: 100%;
+  min-height: 44px;
+}
+.activity nav {
+  padding: 4px;
+  background: #060b13;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  margin-bottom: 17px;
+  gap: 4px;
+}
+.activity nav button {
+  flex: 1;
+  border: 0;
+  min-height: 38px;
+  color: var(--muted);
+  background: transparent;
+}
+.activity nav button[aria-pressed="true"] {
+  background: #243041;
+  color: #fff;
+  box-shadow: 0 2px 6px #0004;
+}
+.activity nav span {
+  color: #d9c6ff;
+  font-size: 12px;
+}
+.search {
+  position: relative;
+  color: var(--muted);
+}
+.search svg {
+  position: absolute;
+  left: 13px;
+}
+.search input,
+.form input,
+.form select {
+  height: 44px;
+  width: 100%;
+  border: 1px solid #ffffff24;
+  background: #151e2c;
+  border-radius: 12px;
+  padding: 0 13px;
+  font-size: 16px;
+  color: #f5f7ff;
+}
+.search input {
+  padding-left: 39px;
+  font-size: 14px;
+  background: #ffffff04;
+}
+.activity h3 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  margin: 20px 0 2px;
+}
+.row {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 560;
+  border-bottom: 1px solid var(--line);
+  padding: 13px 0;
+  gap: 12px;
+}
+.bill {
+  margin: 14px 0;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  padding: 0 13px 13px;
+  background: #ffffff03;
+}
+.bill .row {
+  border: 0;
+}
+.controls {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.controls button {
+  padding: 0 9px;
+  font-size: 13px;
+}
+.panel .primary {
+  background: var(--green);
+  color: #07281f;
+  flex: 1;
+}
+.panel .primary:hover {
+  background: #96f6da;
+}
+.empty,
+.form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  margin: auto;
+  max-width: 380px;
+  padding: 52px 22px;
+}
+.empty svg {
+  width: 44px;
+  height: 44px;
+  stroke-width: 1.4;
+  color: var(--muted);
+}
+.form {
+  max-width: 420px;
+  padding: 26px 22px;
+  gap: 16px;
+}
+.formTitle {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    color-mix(in srgb, var(--tone) 14%, transparent),
+    transparent 75%
+  );
+  border-radius: 18px;
+}
+.form input[inputmode="decimal"] {
+  font-size: 22px;
+  height: 52px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.form input[type="date"] {
+  min-width: 0;
+  max-width: 100%;
+}
+.form i {
+  width: 58px;
+  height: 58px;
+  border-radius: 20px;
+}
+.form i svg {
+  width: 28px;
+  height: 28px;
+}
+.form h2 {
+  font-size: 23px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+.form label {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+  color: #c0cbdb;
+}
+.form button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+}
+.notice,
+.alert {
+  padding: 10px 20px;
+  color: var(--green);
+  font-size: 14px;
+  background: #142e2a;
+}
+.alert,
+.form p[role="alert"] {
+  background: #381d22;
+  color: #ffc0b9;
+}
+@media (max-width: 760px) {
+  .panel.panel {
+    height: 100dvh;
+    max-height: 100dvh;
+    max-width: 100%;
+    border: none;
+    border-radius: 0;
+  }
+  .layout {
+    display: block;
+  }
+  .layout aside,
+  .activity {
+    position: static;
+    padding: 16px;
+    border: 0;
+    background: none;
+    gap: 13px;
+  }
+  .activity {
+    padding-top: 0;
+    padding-bottom: max(42px, env(safe-area-inset-bottom));
+  }
+  .header {
+    padding: max(9px, env(safe-area-inset-top)) 16px 9px;
+  }
+  .layout aside .add {
+    display: none;
+  }
+  .balance {
+    padding: 14px 17px;
+  }
+  .balance strong {
+    font-size: 32px;
+  }
+  .picker {
+    margin-bottom: 12px;
+  }
+  .totals {
+    margin: 12px 0 6px;
+    padding-top: 10px;
+  }
+  .actions button {
+    font-size: clamp(10px, 3.1vw, 13px);
+  }
+  .panel .next {
+    padding: 10px 12px;
+  }
+  .row {
+    font-size: 14px;
+  }
+  .controls button {
+    padding-inline: 7px;
+  }
+}
