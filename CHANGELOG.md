@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0
+
+Released 2026-12-15.
+
+- Open Ledger from Today to track account balances, income, expenses and transfers. Schedule recurring expenses and confirm each payment when it happens.
+- Open Learn for 12 flashcards, save cards, queue reviews and resume where you left off. The starter batch remains available until a new batch arrives.
+- Enable ledger access or daily card publishing separately in assistant permissions. Both are off by default.
+- Optionally connect Google Calendar to exclude busy times from planning suggestions in the tracker and MCP. See `docs/operations/google-calendar.md` for OAuth and encryption settings. Planning works without Google credentials.
+- Press Enter to save a habit check-in or habit edit. Multiline notes keep their line breaks. Removed completion and welcome popups.
+- Deployment adds the `tracker_private` table through Prisma. Preserve this table and the Google encryption key during rollback; do not push an older schema that drops the table.
+
 ## 0.10.0
 
 Released 2026-12-12.
