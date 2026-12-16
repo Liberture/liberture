@@ -16,6 +16,25 @@ let cache: { expires: number; data: ExchangeRates } | undefined
 let pending: Promise<ExchangeRates> | undefined
 
 async function fetchRates(): Promise<ExchangeRates> {
+  try {
+    const response = await fetch("https://api.coinbase.com/v2/exchange-rates?currency=USD", {
+      signal: AbortSignal.timeout(3000),
+      cache: "no-store",
+    })
+    if (!response.ok) throw Error()
+    const { data } = await response.json()
+    const perUSD: Record<string, number> = {}
+    for (const code of ledgerCurrencies) {
+      const value = rate.safeParse(Number(data.rates[code]))
+      if (value.success) perUSD[code] = value.data
+    }
+    if (data.currency === "USD" && perUSD.USD === 1 && perUSD.BTC && perUSD.ARS) {
+      const coinbaseAt = new Date().toISOString()
+      return { date: coinbaseAt.slice(0, 10), coinbaseAt, perUSD }
+    }
+  } catch {
+    /* Fall back to dated daily quotes. */
+  }
   for (const url of providers) {
     try {
       // Only the public USD table is requested. No account details or amounts leave Liberture.
@@ -30,7 +49,6 @@ async function fetchRates(): Promise<ExchangeRates> {
         if (value.success) perUSD[code] = value.data
       }
       const data = { date, perUSD }
-      cache = { data, expires: Date.now() + 3600000 }
       return data
     } catch {
       continue
@@ -42,9 +60,14 @@ async function fetchRates(): Promise<ExchangeRates> {
 export async function ledgerRates() {
   try {
     if (cache && cache.expires > Date.now()) return NextResponse.json(cache.data)
-    pending ??= fetchRates().finally(() => {
-      pending = undefined
-    })
+    pending ??= fetchRates()
+      .then((data) => {
+        cache = { data, expires: Date.now() + 60000 }
+        return data
+      })
+      .finally(() => {
+        pending = undefined
+      })
     return NextResponse.json(await pending)
   } catch {
     return NextResponse.json({ error: "rates_unavailable" }, { status: 503 })

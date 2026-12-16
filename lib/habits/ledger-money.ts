@@ -3,14 +3,28 @@ const intl = Intl as typeof Intl & { supportedValuesOf?: (key: "currency") => st
 export const ledgerCurrencies = [
   ...new Set([...primaryCurrencies, ...(intl.supportedValuesOf?.("currency") ?? [])]),
 ]
-export type ExchangeRates = { date: string; perUSD: Record<string, number> }
+export type ExchangeRates = { date: string; coinbaseAt?: string; perUSD: Record<string, number> }
+export const currencyOf = (unit: string) => (unit === "sats" ? "BTC" : unit)
 
 export function digits(currency: string) {
+  if (currency === "sats") return 0
   if (currency === "BTC") return 8
   return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2
 }
 
-export function minorUnits(text: string, currency: string) {
+export function minorUnits(text: string, currency: string, locale = "en") {
+  text = text.trim()
+  if (currency === "BTC")
+    text = text
+      .replace(/^(?:₿|BTC)\s*|\s*BTC$/i, "")
+      .replace(/^(-?)([.,])/, (_, sign, separator) => `${sign}0${separator}`)
+  if (currency === "sats") {
+    text = text.replace(/\s*sat(?:oshi)?s?$/i, "")
+    // Only accept the current locale's grouping mark, never its decimal separator.
+    const group = new Intl.NumberFormat(locale).formatToParts(10000).find((part) => part.type === "group")?.value
+    const grouped = /^-?[1-9]\d{0,2}([ ,.])\d{3}(?:\1\d{3})*$/.exec(text)
+    if (grouped && (grouped[1] === group || grouped[1] === " ")) text = text.split(grouped[1]).join("")
+  }
   const places = digits(currency)
   if (!/^-?\d+(?:[.,]\d+)?$/.test(text)) return null
   const [whole, fraction = ""] = text.split(/[.,]/)
@@ -26,6 +40,7 @@ export function decimalAmount(amount: number, currency: string) {
 }
 
 export function formatMoney(amount: number, currency: string, locale: string) {
+  if (currency === "sats") return `${amount.toLocaleString(locale)} ${Math.abs(amount) === 1 ? "sat" : "sats"}`
   const places = digits(currency)
   const formatter = new Intl.NumberFormat(locale, {
     style: "currency",
@@ -37,17 +52,55 @@ export function formatMoney(amount: number, currency: string, locale: string) {
   return (formatter.format as unknown as (value: string) => string)(decimalAmount(amount, currency))
 }
 
-/** Cross via USD, rounding only the final minor unit (half away from zero). */
-export function convertMinor(amount: number, from: string, to: string, rates: ExchangeRates) {
-  if (!Number.isSafeInteger(amount)) return null
-  const scaled = (code: string) => {
-    const rate = rates.perUSD[code]
-    if (!Number.isFinite(rate) || rate <= 0 || rate >= 1e12) return BigInt(0)
-    return BigInt(rate.toFixed(15).replace(".", "")) * BigInt(10 ** digits(code))
+function scaledRate(code: string, rates: ExchangeRates) {
+  const rate = rates.perUSD[code]
+  if (!Number.isFinite(rate) || rate <= 0 || rate >= 1e12) return BigInt(0)
+  return BigInt(rate.toFixed(15).replace(".", "")) * BigInt(10 ** digits(code))
+}
+
+/** Sum exact fractions by currency before rounding the combined balance. */
+export function combinedBalance(
+  accounts: { balance: number; currency: string }[],
+  to: string,
+  rates?: ExchangeRates | null,
+) {
+  const groups = new Map<string, bigint>()
+  for (const { balance, currency } of accounts) {
+    if (!Number.isSafeInteger(balance)) return null
+    groups.set(currency, (groups.get(currency) ?? BigInt(0)) + BigInt(balance))
   }
-  const source = scaled(from),
-    destination = scaled(to)
+  let numerator = BigInt(0),
+    denominator = BigInt(1)
+  to = currencyOf(to)
+  for (const [code, amount] of groups) {
+    if (!amount) continue
+    if (code === to) {
+      numerator += amount * denominator
+      continue
+    }
+    if (!rates) return null
+    const source = scaledRate(code, rates),
+      target = scaledRate(to, rates)
+    if (!source || !target) return null
+    numerator = numerator * source + amount * target * denominator
+    denominator *= source
+  }
+  return rounded(numerator, denominator)
+}
+function rounded(numerator: bigint, denominator: bigint) {
+  const negative = numerator < BigInt(0)
+  const result = Number(((negative ? -numerator : numerator) + denominator / BigInt(2)) / denominator)
+  return Number.isSafeInteger(result) ? (negative && result ? -result : result) : null
+}
+/** Cross via USD, rounding only the final minor unit (half away from zero). */
+export function convertMinor(amount: number, from: string, to: string, rates?: ExchangeRates | null) {
+  if (!Number.isSafeInteger(amount)) return null
+  from = currencyOf(from)
+  to = currencyOf(to)
+  if (from === to) return amount
+  if (!rates) return null
+  const source = scaledRate(from, rates),
+    destination = scaledRate(to, rates)
   if (!source || !destination) return null
-  const result = Number((BigInt(Math.abs(amount)) * destination + source / BigInt(2)) / source)
-  return Number.isSafeInteger(result) ? (amount < 0 ? -result : result) : null
+  return rounded(BigInt(amount) * destination, source)
 }

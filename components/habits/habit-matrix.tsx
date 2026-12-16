@@ -4,7 +4,7 @@ import { CompletionCell } from "@/components/habits/completion-cell"
 import { HelpTooltip } from "@/components/ui/tooltip"
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { differenceInCalendarDays, format, isSameMonth, startOfDay, subDays } from "date-fns"
-import { CalendarRange } from "lucide-react"
+import { CalendarRange, Pencil } from "lucide-react"
 
 import type { Habit, HabitCompletion } from "@/lib/habits/types"
 import { calculateSuccessCounts, isHabitDueOnDate, isHabitScheduledOnDate, type WeekStart } from "@/lib/habits/habit-utils"
@@ -65,6 +65,7 @@ const CELL: Record<RangeKey, { size: number; gap: number; row: number; radius: n
 const MAX_ALL_DAYS = 730
 
 interface HabitMatrixProps {
+  onEditHabit: (habitId: string) => void
   habits: Habit[]
   completions: HabitCompletion[]
   onToggleCompletion: (habitId: string, date: Date) => void
@@ -72,7 +73,8 @@ interface HabitMatrixProps {
   weekStartsOn?: WeekStart
 }
 
-export function HabitMatrix({ habits, completions, onToggleCompletion, weekStartsOn = 1 }: HabitMatrixProps) {
+export function HabitMatrix({ habits, completions, onToggleCompletion, onEditHabit, weekStartsOn = 1 }: HabitMatrixProps) {
+  const editLabel = useTranslations().habits.app.habitGrid.editHabitNamed
   const t = useTranslations().habits.app.habitMatrix
   const dateLocale = useDateLocale()
   const [range, setRange] = useState<RangeKey>("90d")
@@ -249,8 +251,10 @@ export function HabitMatrix({ habits, completions, onToggleCompletion, weekStart
               {rows.map((habit) => {
                 const { pct, hit, scheduled } = rateFor(habit)
                 return (
-                  <HelpTooltip key={habit.id} label={formatMessage(habit.schedule?.type === "times_per_week" ? t.rowTitleWeekly : t.rowTitle, { name: habit.name, hit, scheduled })}><div
-                    className="flex items-center gap-2.5 px-4"
+                  <HelpTooltip key={habit.id} label={formatMessage(habit.schedule?.type === "times_per_week" ? t.rowTitleWeekly : t.rowTitle, { name: habit.name, hit, scheduled })}><button
+                    type="button" aria-label={formatMessage(editLabel, { name: habit.name })}
+                    onClick={() => onEditHabit(habit.id)}
+                    className="group flex w-full cursor-pointer items-center gap-2 rounded-md px-4 text-left transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                     style={{ height: rowHeight }}
                   >
                     <span
@@ -264,7 +268,8 @@ export function HabitMatrix({ habits, completions, onToggleCompletion, weekStart
                     <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">
                       {pct}%
                     </span>
-                  </div></HelpTooltip>
+                    <Pencil aria-hidden className="size-3.5 shrink-0 text-muted-foreground group-hover:text-primary" />
+                  </button></HelpTooltip>
                 )
               })}
             </div>

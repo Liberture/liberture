@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+
+Released 2026-12-16.
+
+- Switch between BTC and whole satoshis in Ledger. BTC-to-sats conversion works offline and preserves the exact amount.
+- See combined balances in USD, ARS, BTC and sats under All accounts. Estimates update as you type using Coinbase rates refreshed about once a minute, with a dated daily fallback.
+- Swipe between pillar-colored account cards, use custom selectors and enter transfers on narrow screens without horizontal overflow.
+- Learn, the view selector and Ledger now share one row. Click a Matrix habit name or pencil to edit or archive it.
+- No database migration or exchange-rate API key is required.
+
 ## 0.13.0
 
 Released 2026-12-16.

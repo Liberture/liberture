@@ -25,15 +25,15 @@ export function TrackerShortcut({ kind, onClick }: { kind: keyof typeof variants
       variant="outline"
       aria-haspopup="dialog"
       onClick={onClick}
-      className={`group h-14 cursor-pointer justify-start gap-2 rounded-2xl bg-gradient-to-r px-2.5 font-semibold transition-all duration-200 hover:shadow-md active:shadow-none motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] ${button}`}
+      className={`group h-12 w-full max-w-48 cursor-pointer justify-center gap-1 rounded-xl bg-gradient-to-r px-1 text-xs font-semibold transition-all duration-200 hover:shadow-md active:shadow-none sm:justify-start sm:gap-2 sm:px-2.5 sm:text-sm motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.98] ${button}`}
     >
-      <span className={`grid size-8 shrink-0 place-items-center rounded-xl transition-colors ${icon}`}>
+      <span className={`grid size-6 sm:size-8 shrink-0 place-items-center rounded-xl transition-colors ${icon}`}>
         <Icon aria-hidden className="size-4" />
       </span>
       <span className="truncate">{t("title")}</span>
       <ChevronRight
         aria-hidden
-        className="ml-auto opacity-50 transition-all group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:group-hover:translate-x-0.5"
+        className="ml-auto hidden sm:block opacity-50 transition-all group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:group-hover:translate-x-0.5"
       />
     </Button>
   )

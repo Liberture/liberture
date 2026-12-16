@@ -8,7 +8,7 @@ import {
   ArrowLeft,
   CalendarClock,
   Check,
-  ChevronDown,
+  ChevronLeft,
   ChevronRight,
   Plus,
   RefreshCw,
@@ -24,7 +24,9 @@ import {
 } from "lucide-react"
 import type { Ledger } from "@/lib/habits/ledger"
 import { decimalAmount, formatMoney, minorUnits, ledgerCurrencies } from "@/lib/habits/ledger-money"
-import { BalanceEquivalents, CurrencyConverter, ReceivedAmount } from "./ledger-converter"
+import { BalanceEquivalents, BitcoinUnit, CurrencyConverter, ReceivedAmount, Portfolio } from "./ledger-converter"
+import { LedgerSelect } from "./ledger-select"
+import { nextPillarHex } from "@/lib/habits/pillars"
 import { useHabitsSession } from "./session-provider"
 import { AppDialog } from "./ui/app-dialog"
 import { Button } from "./ui/button"
@@ -51,6 +53,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   const { authHeaders } = useHabitsSession()
   const [book, setBook] = useState<Ledger>()
   const [selected, setSelected] = useState("")
+  const [overview, setOverview] = useState(false)
   const [action, setAction] = useState<Action>()
   const [converting, setConverting] = useState(false)
   const [edit, setEdit] = useState<Schedule>()
@@ -69,9 +72,17 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   const schedules = (book?.schedules ?? []).filter((s) => s.account === account?.id)
   const upcoming = schedules.filter((s) => !s.paused)
   const month = today().slice(0, 7)
-  const sum = (kind: "income" | "expense") =>
-    movements.reduce((total, m) => total + (m.date.startsWith(month) && m.action === kind ? m.amount : 0), 0)
-  const money = (amount: number) => (account ? formatMoney(amount, account.currency, locale) : "")
+  const [bitcoin, setBitcoin] = useState("BTC")
+  const display = (currency: string) => (currency === "BTC" ? bitcoin : currency)
+  const money = (amount: number, code = account?.currency) =>
+    code ? formatMoney(amount, display(code), locale) : ""
+  const totals = new Map<string, { income: number; expense: number }>()
+  for (const m of book?.movements ?? []) {
+    if (!m.date.startsWith(month) || m.action === "transfer") continue
+    const row = totals.get(m.account) ?? { income: 0, expense: 0 }
+    row[m.action] += m.amount
+    totals.set(m.account, row)
+  }
   const date = (day: string) =>
     new Intl.DateTimeFormat(locale, {
       day: "numeric",
@@ -82,6 +93,26 @@ export default function LedgerPanel({ close }: { close: () => void }) {
     m.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
   )
   const accounts = book?.accounts ?? []
+  const rail = useRef<HTMLDivElement>(null)
+  const index = account ? accounts.indexOf(account) : 0
+  useEffect(() => {
+    const el = rail.current
+    if (!el) return
+    const align = () => {
+      el.scrollLeft = Array.from(el.children).findIndex((card) => !card.hasAttribute("inert")) * el.clientWidth
+    }
+    align()
+    const observer = new ResizeObserver(align)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [action, converting, book, overview])
+  function choose(id: string) {
+    setSelected(id)
+    setQuery("")
+    setOverview(false)
+    const el = rail.current
+    if (el) el.scrollLeft = accounts.findIndex((a) => a.id === id) * el.clientWidth
+  }
   function start(next?: Action, s?: Schedule) {
     setAction(next)
     setEdit(s)
@@ -134,11 +165,11 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   }, [notice])
   const header = (
     <header className={styles.header}>
-      {(action && account) || converting ? (
+      {(action && account) || converting || overview ? (
         <Button
           disabled={busy || !!pending.current}
           aria-label={t("back")}
-          onClick={() => (converting ? setConverting(false) : start())}
+          onClick={() => (overview ? setOverview(false) : converting ? setConverting(false) : start())}
         >
           <ArrowLeft />
         </Button>
@@ -146,7 +177,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
         <Wallet />
       )}
       <h2>{t(action ? "newEntry" : "title")}</h2>
-      {!action && !converting && (
+      {!action && !converting && !overview && (
         <Button onClick={() => setConverting(true)} disabled={busy}>
           <ArrowLeftRight />
           {t("convert")}
@@ -190,18 +221,21 @@ export default function LedgerPanel({ close }: { close: () => void }) {
       )}
       {book && (
         <fieldset
-          className={!converting && !action && account ? styles.dashboard : "min-w-0"}
+          className={!overview && !converting && !action && account ? styles.dashboard : "min-w-0"}
           disabled={busy || !!pending.current}
           aria-busy={busy}
         >
-          {converting ? (
+          {overview ? (
+            <Portfolio accounts={accounts} choose={choose} />
+          ) : converting ? (
             <CurrencyConverter
-              currency={account?.currency ?? "USD"}
+              currency={display(account?.currency ?? "USD")}
               balance={account?.balance ?? 0}
               currencies={accounts.map((a) => a.currency)}
             />
           ) : action || !account ? (
             <EntryForm
+              initialBitcoin={bitcoin}
               key={action ?? "first"}
               action={action ?? "account"}
               accounts={accounts}
@@ -213,49 +247,83 @@ export default function LedgerPanel({ close }: { close: () => void }) {
           ) : (
             <div className={styles.layout}>
               <aside>
-                <div className={styles.balance}>
-                  <div className={styles.picker}>
-                    <Wallet size={18} />
-                    <select
-                      aria-label={t("choose")}
-                      value={account.id}
-                      onChange={(e) => {
-                        setSelected(e.target.value)
-                        setQuery("")
-                      }}
+                <div
+                  ref={rail}
+                  data-no-swipe
+                  className={styles.rail}
+                  aria-label={t("choose")}
+                  role="group"
+                  onScroll={(e) => {
+                    const el = e.currentTarget
+                    const next = accounts[Math.round(el.scrollLeft / el.clientWidth)]
+                    if (next && next !== account) {
+                      setSelected(next.id)
+                      setQuery("")
+                    }
+                  }}
+                >
+                  {accounts.map((card, i) => (
+                    <div
+                      key={card.id}
+                      inert={card !== account}
+                      className={styles.balance}
+                      style={{ "--pillar": nextPillarHex(i) } as React.CSSProperties}
                     >
-                      {accounts.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name} · {a.currency}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={16} />
-                    <Button aria-label={t("add")} title={t("add")} onClick={() => start("account")}>
-                      <Plus />
+                      <div className={styles.picker}>
+                        <Wallet size={18} />
+                        <span>
+                          {card.name} · {card.currency}
+                        </span>
+                        <Button aria-label={t("add")} title={t("add")} onClick={() => start("account")}>
+                          <Plus />
+                        </Button>
+                      </div>
+                      <small>{t("balance")}</small>
+                      <strong>{money(card.balance, card.currency)}</strong>
+                      <div className={styles.totals}>
+                        {(["income", "expense"] as const).map((kind) => {
+                          const Icon = icons[kind]
+                          return (
+                            <div key={kind}>
+                              <small>
+                                <Icon size={16} />
+                                {t(kind)}
+                              </small>
+                              <b>{money(totals.get(card.id)?.[kind] ?? 0, card.currency)}</b>
+                            </div>
+                          )
+                        })}
+                      </div>
+                      <small>
+                        {t("monthlyStats")} ·{" "}
+                        {new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date())}
+                      </small>
+                    </div>
+                  ))}
+                </div>
+                {accounts.length > 1 && (
+                  <div className={styles.navigation}>
+                    <Button
+                      aria-label={t("previousAccount")}
+                      disabled={!index}
+                      onClick={() => choose(accounts[index - 1].id)}
+                    >
+                      <ChevronLeft />
+                    </Button>
+                    <Button onClick={() => setOverview(true)}>{t("allAccounts")}</Button>
+                    <span>
+                      {index + 1} / {accounts.length}
+                    </span>
+                    <Button
+                      aria-label={t("nextAccount")}
+                      disabled={index === accounts.length - 1}
+                      onClick={() => choose(accounts[index + 1].id)}
+                    >
+                      <ChevronRight />
                     </Button>
                   </div>
-                  <small>{t("balance")}</small>
-                  <strong>{money(account.balance)}</strong>
-                  <div className={styles.totals}>
-                    {(["income", "expense"] as const).map((kind) => {
-                      const Icon = icons[kind]
-                      return (
-                        <div key={kind}>
-                          <small>
-                            <Icon size={16} />
-                            {t(kind)}
-                          </small>
-                          <b>{money(sum(kind))}</b>
-                        </div>
-                      )
-                    })}
-                  </div>
-                  <small>
-                    {t("monthlyStats")} ·{" "}
-                    {new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date())}
-                  </small>
-                </div>
+                )}
+                {account.currency === "BTC" && <BitcoinUnit unit={bitcoin} change={setBitcoin} />}
                 <div className={styles.actions}>
                   {(["expense", "income", "transfer", "schedule"] as const).map((kind) => {
                     const Icon = icons[kind]
@@ -282,7 +350,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                     <ChevronRight size={16} />
                   </button>
                 )}
-                <BalanceEquivalents currency={account.currency} balance={account.balance} />
+                <BalanceEquivalents currency={display(account.currency)} balance={account.balance} />
                 <Button className={styles.add} onClick={() => start("account")}>
                   <Plus />
                   {t("add")}
@@ -436,7 +504,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                                 {m.destination && ` · ${other?.name}`}
                                 {m.destinationAmount !== undefined &&
                                   other &&
-                                  ` · ${formatMoney(incoming ? m.amount : m.destinationAmount, other.currency, locale)}`}
+                                  ` · ${money(incoming ? m.amount : m.destinationAmount, other.currency)}`}
                               </small>
                             </span>
                             <b data-positive={incoming}>
@@ -459,6 +527,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
 }
 
 function EntryForm({
+  initialBitcoin,
   action,
   accounts,
   current,
@@ -466,6 +535,7 @@ function EntryForm({
   submit,
   addAccount,
 }: {
+  initialBitcoin: string
   action: Action
   accounts: Account[]
   current?: Account
@@ -475,6 +545,7 @@ function EntryForm({
 }) {
   const t = useTranslations("ledger")
   const [source, setSource] = useState(edit?.account ?? current?.id)
+  const locale = useLocale()
   const [invalid, setInvalid] = useState(false)
   const opening = action === "account",
     recurring = action === "schedule" || action === "edit"
@@ -483,8 +554,17 @@ function EntryForm({
   const [target, setTarget] = useState("")
   const destination = destinations.find((a) => a.id === target) ?? destinations[0]
   const foreign = action === "transfer" && destination && destination.currency !== currency
-  const [sent, setSent] = useState("")
   const [unit, setUnit] = useState(currency)
+  const [bitcoin, setBitcoin] = useState(initialBitcoin)
+  const base = opening ? unit : currency
+  const denomination = base === "BTC" ? bitcoin : base
+  const receiveUnit = destination?.currency === "BTC" ? bitcoin : destination?.currency
+  const [sent, setSent] = useState(edit ? decimalAmount(edit.amount, denomination) : opening ? "0" : "")
+  const parsed = minorUnits(sent, denomination, locale)
+  function resetAmount() {
+    setSent(opening ? "0" : "")
+    setInvalid(false)
+  }
   const Icon = icons[action]
   const field = opening ? "opening" : "amount"
   const noDestination = action === "transfer" && !destinations.length
@@ -495,14 +575,14 @@ function EntryForm({
       requestId: crypto.randomUUID(),
     }
     if (opening) entry.currency = String(entry.currency).toUpperCase()
-    const amount = minorUnits(String(entry[field]), opening ? String(entry.currency) : currency)
+    const amount = parsed
     if (amount === null || (!opening && amount <= 0)) {
       setInvalid(true)
       return
     }
     entry[field] = amount
     if (foreign) {
-      const received = minorUnits(String(entry.destinationAmount), destination.currency)
+      const received = minorUnits(String(entry.destinationAmount), receiveUnit, locale)
       if (received === null || received <= 0) {
         setInvalid(true)
         return
@@ -513,12 +593,7 @@ function EntryForm({
     if (edit) entry.schedule = edit.id
     submit(entry)
   }
-  const options = (rows: Account[]) =>
-    rows.map((a) => (
-      <option key={a.id} value={a.id}>
-        {a.name} · {a.currency}
-      </option>
-    ))
+  const options = (rows: Account[]) => rows.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency}` }))
   return (
     <form
       className={styles.form}
@@ -549,34 +624,43 @@ function EntryForm({
       {opening ? (
         <label>
           {t("currency")}
-          <select name="currency" value={unit} onChange={(e) => setUnit(e.target.value)}>
-            {ledgerCurrencies.map((code) => (
-              <option key={code} value={code}>
-                {code}
-              </option>
-            ))}
-          </select>
+          <LedgerSelect
+            label={t("currency")}
+            name="currency"
+            value={unit}
+            change={(next) => {
+              setUnit(next)
+              resetAmount()
+            }}
+            options={ledgerCurrencies}
+          />
         </label>
       ) : (
         <>
           <label>
             {t("account")}
-            <select name="account" value={source} onChange={(e) => setSource(e.target.value)}>
-              {options(accounts)}
-            </select>
+            <LedgerSelect
+              label={t("account")}
+              name="account"
+              value={source}
+              change={(next) => {
+                if (accounts.find((a) => a.id === next)?.currency !== currency) resetAmount()
+                setSource(next)
+              }}
+              options={options(accounts)}
+            />
           </label>
           {action === "transfer" &&
             (destinations.length ? (
               <label>
                 {t("destination")}
-                <select
+                <LedgerSelect
+                  label={t("destination")}
                   name="destination"
-                  required
                   value={destination.id}
-                  onChange={(e) => setTarget(e.target.value)}
-                >
-                  {options(destinations)}
-                </select>
+                  change={setTarget}
+                  options={options(destinations)}
+                />
               </label>
             ) : (
               <>
@@ -593,24 +677,45 @@ function EntryForm({
         <>
           <label>
             {t(field)}
-            {!opening && ` · ${currency}`}
+            {` · ${denomination}`}
             <Input
               name={field}
               inputMode="decimal"
               required
-              pattern="-?[0-9]+([.,][0-9]+)?"
               placeholder="0"
-              defaultValue={edit ? decimalAmount(edit.amount, currency) : opening ? "0" : undefined}
-              onChange={(e) => setSent(e.target.value)}
+              value={sent}
+              onChange={(e) => {
+                setSent(e.target.value)
+                setInvalid(false)
+              }}
             />
           </label>
-          {(opening ? unit : currency) === "BTC" && <small>{t("btcHint")}</small>}
+          {base === "BTC" && (
+            <>
+              <BitcoinUnit
+                unit={bitcoin}
+                change={(next) => {
+                  if (sent && parsed === null) {
+                    setInvalid(true)
+                    return
+                  }
+                  if (parsed !== null) setSent(decimalAmount(parsed, next))
+                  setBitcoin(next)
+                }}
+              />
+              <small>{t(bitcoin === "BTC" ? "btcHint" : "wholeSats")}</small>
+            </>
+          )}
+          {!foreign && parsed !== null && parsed !== 0 && (
+            <BalanceEquivalents currency={denomination} balance={parsed} />
+          )}
           {foreign && (
             <ReceivedAmount
               key={`${source}:${destination.id}`}
               amount={sent}
-              from={currency}
-              to={destination.currency}
+              from={denomination}
+              to={receiveUnit}
+              change={setBitcoin}
             />
           )}
           {invalid && <p role="alert">{t("invalidAmount")}</p>}
@@ -623,13 +728,12 @@ function EntryForm({
           {recurring && (
             <label>
               {t("frequency")}
-              <select name="frequency" defaultValue={edit?.frequency ?? "monthly"}>
-                {(["weekly", "monthly", "yearly"] as const).map((f) => (
-                  <option key={f} value={f}>
-                    {t(f)}
-                  </option>
-                ))}
-              </select>
+              <LedgerSelect
+                label={t("frequency")}
+                name="frequency"
+                value={edit?.frequency ?? "monthly"}
+                options={(["weekly", "monthly", "yearly"] as const).map((f) => ({ value: f, label: t(f) }))}
+              />
             </label>
           )}
           <Button type="submit" className={styles.primary}>

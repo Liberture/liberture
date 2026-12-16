@@ -403,16 +403,20 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
               selectLayout()
             }
           }}>
-          <TabsList aria-label={t.layoutLabel}
-            className="sticky top-0 z-10 mb-0 w-fit shrink-0 self-center items-center rounded-xl border border-border bg-card p-1 shadow-sm">
-            {LAYOUTS.filter(layout => !layout.desktopOnly || !isMobile).map(({ id, icon: Icon }) => (
-              <TabsTrigger key={id} value={id} aria-label={t.layouts[id]}
-                className="h-9 gap-2 rounded-lg px-3 data-[state=active]:border-transparent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-                <Icon aria-hidden className="shrink-0" />
-                <span>{t.layouts[id]}</span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <div className="sticky top-0 z-10 grid w-full shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5 sm:gap-4">
+            <div className="min-w-0"><LearnButton /></div>
+            <TabsList aria-label={t.layoutLabel}
+              className="mb-0 w-fit shrink-0 self-center items-center rounded-xl border border-border bg-card p-1 shadow-sm">
+              {LAYOUTS.filter(layout => !layout.desktopOnly || !isMobile).map(({ id, icon: Icon }) => (
+                <TabsTrigger key={id} value={id} aria-label={t.layouts[id]}
+                  className="h-9 gap-2 rounded-lg px-3 data-[state=active]:border-transparent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                  <Icon aria-hidden className="shrink-0" />
+                  <span className="hidden md:inline">{t.layouts[id]}</span>
+                </TabsTrigger>
+              ))}
+            </TabsList>
+            <div className="min-w-0 text-right"><LedgerButton /></div>
+          </div>
           <div className={cn("min-w-0 space-y-4 md:space-y-6", effectiveLayout !== "day" && "lg:flex lg:flex-1 lg:flex-col")}>
             {onboardingState.handedOffToAssistant && !onboardingState.assistantCardDismissed && (
               <AssistantStartCard connected={connectedKinds} onDismiss={actions.dismissAssistantCard} />
@@ -438,6 +442,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
                   />
                 ) : effectiveLayout === "matrix" ? (
                   <HabitMatrix
+                    onEditHabit={openHabitEditor}
                     habits={sortedHabitsViewHabits}
                     completions={completions}
                     // Not the plain toggle: a habit with data fields or a reading
@@ -483,6 +488,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
     if (view === "stats") {
       return (
         <StatsView
+          onEditHabit={openHabitEditor}
           habits={habits}
           completions={completions}
           todos={todos}
@@ -590,7 +596,6 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
         className="min-h-0 flex-1"
         panelClassName="lb-scroll p-4 pb-[calc(7.25rem+env(safe-area-inset-bottom))] lg:p-6"
         renderView={view => view === activeView ? <>
-          {view === 'habits' && <div className="mx-auto mb-4 grid w-full max-w-xl grid-cols-2 gap-2.5"><LearnButton /><LedgerButton /></div>}
           {children}
         </> : null}
       />

@@ -45,6 +45,7 @@ const HabitHelix = dynamic(() => import("@/components/habits/habit-helix").then(
 })
 
 interface StatsViewProps {
+  onEditHabit: (habitId: string) => void
   /** Every habit; Stats is not filtered by the Habits view's toggles. */
   habits: Habit[]
   completions: HabitCompletion[]
@@ -62,7 +63,7 @@ interface StatsViewProps {
  * Habits view and deliberately do not reach in here: Stats always covers every
  * current (unarchived) habit, whatever the Habits view happens to be showing.
  */
-export function StatsView({ habits, completions, todos, onToggleCompletion, range, onRangeChange, weekStartsOn = 1 }: StatsViewProps) {
+export function StatsView({ habits, completions, todos, onToggleCompletion, onEditHabit, range, onRangeChange, weekStartsOn = 1 }: StatsViewProps) {
   const app = useTranslations().habits.app
   const counts = app.settingsDialog
   const isMobile = useMobile()
@@ -101,6 +102,7 @@ export function StatsView({ habits, completions, todos, onToggleCompletion, rang
       <HabitHelix habits={activeHabits} completions={completions} range={range} weekStartsOn={weekStartsOn} />
       {!isMobile && (
         <HabitMatrix
+          onEditHabit={onEditHabit}
           habits={sortedHabits}
           completions={completions}
           weekStartsOn={weekStartsOn}

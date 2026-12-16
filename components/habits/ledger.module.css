@@ -203,13 +203,49 @@
     margin-top: auto;
   }
 }
+.rail {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rail .balance {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.navigation,
+.units {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.panel .navigation button,
+.panel .units button {
+  width: auto;
+  min-height: 34px;
+  margin: 0;
+}
+.panel .units button[aria-pressed="true"] {
+  background: #74e4be23;
+  color: var(--green);
+  border-color: var(--green);
+}
 .balance {
   border-radius: 23px;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   padding: 18px 20px 16px;
-  background: linear-gradient(130deg, #184e48, #11312f 52%, #112628);
+  background: linear-gradient(
+    130deg,
+    color-mix(in srgb, var(--pillar) 46%, #101722),
+    color-mix(in srgb, var(--pillar) 12%, #101722)
+  );
   border: 1px solid #8eedd637;
   box-shadow: 0 14px 28px #04090f33;
 }
@@ -218,7 +254,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #80f4ca;
+  background: var(--pillar);
   mask: url(/assets/patterns/topographic/vortex-shell.svg) 190% 46% / 78% auto no-repeat;
   opacity: 0.28;
 }
@@ -231,7 +267,7 @@
   font-weight: 450;
 }
 .balance small {
-  color: #b5dcd1;
+  color: #e5eaf5;
   font-size: 12px;
 }
 .picker {
@@ -239,17 +275,13 @@
   margin-bottom: 20px;
   color: #e1fff7;
 }
-.picker select {
-  appearance: none;
-  cursor: pointer;
-  max-width: 65%;
-  field-sizing: content;
+.picker span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
   font-size: 15px;
   font-weight: 650;
-}
-.picker option {
-  background: #14222d;
 }
 .picker button {
   margin-left: auto;
@@ -402,8 +434,7 @@
   left: 13px;
 }
 .search input,
-.form input,
-.form select {
+.form input {
   height: 44px;
   width: 100%;
   border: 1px solid #ffffff24;
@@ -476,9 +507,74 @@
   color: var(--muted);
 }
 .form {
+  width: 100%;
+  min-width: 0;
   max-width: 420px;
   padding: 26px 22px;
   gap: 16px;
+}
+.form > * {
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 0;
+  overflow-wrap: anywhere;
+}
+.form .equivalents {
+  width: 100%;
+}
+.panel .accountRow {
+  justify-content: space-between;
+  white-space: normal;
+  height: auto;
+  padding: 12px;
+  text-align: left;
+}
+.accountRow b {
+  text-align: right;
+}
+.accountRow span,
+.accountRow b {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.panel .form button[role="combobox"] {
+  margin: 0;
+  text-align: left;
+  min-height: 44px;
+  color: #f5f8fc;
+}
+.panel .form button[role="combobox"]:hover {
+  border-color: var(--green);
+}
+.panel .body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.body fieldset {
+  min-inline-size: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.form input {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.panel .form[data-kind="transfer"] {
+  gap: 10px;
+  padding-block: 12px max(24px, env(safe-area-inset-bottom));
+}
+.form[data-kind="transfer"] .formTitle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px;
+}
+.form[data-kind="transfer"] .formTitle i {
+  width: 36px;
+  height: 36px;
 }
 .formTitle {
   width: 100%;

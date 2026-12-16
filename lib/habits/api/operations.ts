@@ -177,7 +177,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     id:'get_ledger_rates',method:'GET',path:'/ledger/rates',scope:'ledger',mcpOnly:true,
-    summary:'Get daily exchange rates',description:'Dated reference rates from Currency API in major units per USD. Convert major units by multiplying by perUSD[to] / perUSD[from]. Confirm the actual receiving amount before posting a transfer.',
+    summary:'Get exchange rates',description:'Coinbase reference rates (coinbaseAt is fetch time) or daily Currency API fallback in major units per USD. Convert major units by multiplying by perUSD[to] / perUSD[from]. Confirm the actual receiving amount before posting a transfer.',
   },
   {
     id:'update_ledger', method:'POST', path:'/ledger', scope:'ledger', mcpOnly:true, annotations:{idempotent:true,destructive:true},
