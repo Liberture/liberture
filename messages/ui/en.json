@@ -1,7 +1,10 @@
 {
   "learn":{"title":"Learn","answer":"Reveal answer","example":"Example","save":"Save","saved":"Saved","review":"Review again","queued":"Queued for review","done":"End of batch","count":"{n} of 12 revealed","unread":"Unread","all":"All cards","retry":"Retry","late":"Today’s cards are delayed. Showing {date}.","error":"Could not sync cards.","source":"Source"},
   "ledger": {
+    "food":"Food", "housing":"Housing", "subscriptions":"Subscriptions", "transport":"Transport", "health":"Health", "uncategorized":"Uncategorized", "newCategory":"New category", "category":"Category", "spending":"Spending by category", "correct":"Edit transaction", "correctNamed":"Edit transaction: {name}", "history":"Previous versions", "changedAt":"Edited {time}",
     "allAccounts":"All accounts",
+    "combined":"Total balance", "trend":"Balance history", "range":"{days}D", "net":"Net flow", "allocation":"Allocation", "positiveOnly":"Positive balances", "noPositive":"No positive balances yet.",
+    "valuation":"Daily balances at current rates. Opening balances are included throughout.", "futureBalance":"The total also includes future-dated entries.", "flowPeriod":"Last {days} days · Transfers excluded from cash flow.",
     "previousAccount":"Previous account", "nextAccount":"Next account",
     "bitcoinUnit":"Bitcoin unit", "spot":"Coinbase · checked {time}", "daily":"Daily · {date}", "wholeSats":"Enter whole satoshis only.",
     "equivalents":"Estimated value", "ratesUnavailable":"Rates unavailable", "openingNote":"Not counted as income",

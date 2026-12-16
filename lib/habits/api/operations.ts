@@ -184,7 +184,9 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     summary:'Manage personal ledger',
     description:'Use a fresh UUID requestId per operation; reuse for retries. Account: name, currency (ISO code or BTC), opening. Income/expense/transfer/schedule: account ID, name, positive amount, date YYYY-MM-DD. Integer minor units (USD and ARS cents, BTC satoshis). Transfer adds destination ID; for different currencies also supply confirmed destinationAmount in destination minor units. Use get_ledger_rates for estimates. Schedule adds frequency. Edit supplies schedule ID and all schedule fields. Pause/resume/cancel need schedule ID. Confirm only after user approval with schedule ID, current date field and version from get_ledger.',
     body:{type:'object',required:['requestId','action'],properties:{
-      action:{type:'string',enum:['account','income','expense','transfer','schedule','edit','pause','resume','cancel','confirm']},
+      action:{type:'string',enum:['account','income','expense','transfer','schedule','edit','pause','resume','cancel','confirm','correct']},
+      category:{type:'string',description:'Optional expense or recurring bill category: food, housing, subscriptions, transport, health, or a custom name up to 40 characters. Include on edits to preserve it.'},
+      movement:{type:'integer',minimum:0,description:'Correct only: zero-based index in get_ledger.movements. Supply version = history length (0 if absent), original account ID, name, amount, date, category if applicable and destinationAmount only for FX. Keep both accounts fixed. Confirm before posting.'},
       requestId:{type:'string'},name:{type:'string'},currency:{type:'string'},opening:{type:'integer'},amount:{type:'integer'},date:{type:'string'},
       account:{type:'string'},destination:{type:'string'},destinationAmount:{type:'integer',minimum:1},schedule:{type:'string'},version:{type:'integer'},frequency:{type:'string',enum:['weekly','monthly','yearly']},
     }},

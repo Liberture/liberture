@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0
+
+Released 2026-12-16.
+
+- Explore All accounts in USD, ARS, BTC or sats. Compare 7, 30 or 90 days of balances, income, spending and net flow. The allocation chart shows positive balances. Daily balances use current exchange rates and include opening balances throughout the period. Transfers are excluded from cash flow. (#77)
+- Categorize expenses and recurring bills with localized presets or custom names. Search by category and compare spending by category across accounts. Existing expenses appear as uncategorized. (#78)
+- Edit posted amounts, dates, names and expense categories. Review previous versions, preserve the confirmed receiving amount on transfers, and update both balances together. Editing a confirmed bill leaves future payments unchanged. (#79)
+- MCP supports optional expense categories and version-checked corrections through `update_ledger`. No database migration is required.
+
 ## 0.14.1
 
 Released 2026-12-16.

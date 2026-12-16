@@ -1,7 +1,10 @@
 {
   "learn":{"title":"Aprender","answer":"Ver respuesta","example":"Ejemplo","save":"Guardar","saved":"Guardadas","review":"Repasar","queued":"Para repasar","done":"Fin del lote","count":"{n} de 12 reveladas","unread":"Sin leer","all":"Todas","retry":"Reintentar","late":"Las tarjetas de hoy se retrasaron. Mostrando las del {date}.","error":"No se pudieron sincronizar las tarjetas.","source":"Fuente"},
   "ledger": {
+    "food":"Alimentación", "housing":"Vivienda", "subscriptions":"Suscripciones", "transport":"Transporte", "health":"Salud", "uncategorized":"Sin categoría", "newCategory":"Nueva categoría", "category":"Categoría", "spending":"Gastos por categoría", "correct":"Editar movimiento", "correctNamed":"Editar movimiento: {name}", "history":"Versiones anteriores", "changedAt":"Editado el {time}",
     "allAccounts":"Todas las cuentas",
+    "combined":"Saldo total", "trend":"Historial de saldo", "range":"{days}D", "net":"Flujo neto", "allocation":"Distribución", "positiveOnly":"Saldos positivos", "noPositive":"Todavía no hay saldos positivos.",
+    "valuation":"Saldos diarios a la cotización actual. Se incluyen los saldos iniciales en todo el período.", "futureBalance":"El total también incluye movimientos con fecha futura.", "flowPeriod":"Últimos {days} días · El flujo excluye las transferencias.",
     "previousAccount":"Cuenta anterior", "nextAccount":"Cuenta siguiente",
     "bitcoinUnit":"Unidad de bitcoin", "spot":"Coinbase · consulta {time}", "daily":"Diaria · {date}", "wholeSats":"Ingresa solo satoshis enteros.",
     "equivalents":"Valor estimado", "ratesUnavailable":"Cotizaciones no disponibles", "openingNote":"No se cuenta como ingreso",

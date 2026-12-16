@@ -4,7 +4,6 @@ import { ArrowLeftRight } from "lucide-react"
 import {
   convertMinor,
   currencyOf,
-  combinedBalance,
   decimalAmount,
   formatMoney,
   minorUnits,
@@ -18,7 +17,7 @@ import { Input } from "./ui/input"
 import styles from "./ledger.module.css"
 import { LedgerSelect } from "./ledger-select"
 
-function useRates() {
+export function useRates() {
   const { authHeaders } = useHabitsSession()
   const [rates, setRates] = useState<ExchangeRates | null>()
   const [attempt, setAttempt] = useState(0)
@@ -50,7 +49,7 @@ function useRates() {
   }
 }
 
-function RateStamp({ rates }: { rates: ExchangeRates }) {
+export function RateStamp({ rates }: { rates: ExchangeRates }) {
   const t = useTranslations("ledger"),
     locale = useLocale()
   return (
@@ -94,66 +93,6 @@ function RateNote({ rates, retry, from, to }: ReturnType<typeof useRates> & { fr
         </>
       )}
     </small>
-  )
-}
-
-export function Portfolio({
-  accounts,
-  choose,
-}: {
-  accounts: { id: string; name: string; balance: number; currency: string }[]
-  choose: (id: string) => void
-}) {
-  const t = useTranslations("ledger"),
-    locale = useLocale()
-  const { rates, retry } = useRates()
-  const totals = primaryCurrencies.map((code) => ({ code, value: combinedBalance(accounts, code, rates) }))
-  return (
-    <section className={styles.form}>
-      <h2>{t("allAccounts")}</h2>
-      <div className={styles.equivalents}>
-        <div>
-          <b>{t("equivalents")}</b>
-          {rates && (
-            <small>
-              <RateStamp rates={rates} />
-            </small>
-          )}
-        </div>
-        {totals.map(({ code, value }) => (
-          <div key={code}>
-            <span>{code}</span>
-            <strong>
-              {value === null ? (
-                "—"
-              ) : (
-                <>
-                  ≈ {formatMoney(value, code, locale)}
-                  {code === "BTC" && <small>{formatMoney(value, "sats", locale)}</small>}
-                </>
-              )}
-            </strong>
-          </div>
-        ))}
-        {rates === undefined ? (
-          <small>{t("loadingRate")}</small>
-        ) : (
-          totals.some((row) => row.value === null) && (
-            <small>
-              {t("ratesUnavailable")} <Button onClick={retry}>{t("refresh")}</Button>
-            </small>
-          )
-        )}
-      </div>
-      {accounts.map((a) => (
-        <Button key={a.id} className={styles.accountRow} onClick={() => choose(a.id)}>
-          <span>
-            {a.name} · {a.currency}
-          </span>
-          <b>{formatMoney(a.balance, a.currency, locale)}</b>
-        </Button>
-      ))}
-    </section>
   )
 }
 
@@ -294,22 +233,28 @@ export function BitcoinUnit({ unit, change }: { unit: string; change: (next: str
 }
 
 export function ReceivedAmount({
+  initial,
   amount,
   from,
   to,
   change,
 }: {
   amount: string
+  initial?: number
   from: string
   to: string
   change: (next: string) => void
 }) {
   const t = useTranslations("ledger")
   const quote = useRates()
-  const [override, setOverride] = useState<string>()
+  const [override, setOverride] = useState<string | undefined>(() =>
+    initial === undefined ? undefined : decimalAmount(initial, to),
+  )
   const locale = useLocale()
   const units = minorUnits(amount, from, locale)
-  useEffect(() => setOverride(undefined), [units])
+  useEffect(() => {
+    if (initial === undefined) setOverride(undefined)
+  }, [units, initial])
   const estimate = quote.rates && units !== null ? convertMinor(units, from, to, quote.rates) : null
   const received = override === undefined ? estimate : minorUnits(override, to, locale)
   const equivalents =

@@ -24,8 +24,10 @@ import {
 } from "lucide-react"
 import type { Ledger } from "@/lib/habits/ledger"
 import { decimalAmount, formatMoney, minorUnits, ledgerCurrencies } from "@/lib/habits/ledger-money"
-import { BalanceEquivalents, BitcoinUnit, CurrencyConverter, ReceivedAmount, Portfolio } from "./ledger-converter"
+import { BalanceEquivalents, BitcoinUnit, CurrencyConverter, ReceivedAmount } from "./ledger-converter"
+import dynamic from "next/dynamic"
 import { LedgerSelect } from "./ledger-select"
+import { CategoryField, useCategoryLabel } from "./ledger-category"
 import { nextPillarHex } from "@/lib/habits/pillars"
 import { useHabitsSession } from "./session-provider"
 import { AppDialog } from "./ui/app-dialog"
@@ -33,8 +35,17 @@ import { Button } from "./ui/button"
 import { Input } from "./ui/input"
 import styles from "./ledger.module.css"
 
+const Portfolio = dynamic(() => import("./ledger-portfolio"), {
+  loading: () => (
+    <div className={styles.empty}>
+      <RefreshCw className="animate-spin" />
+    </div>
+  ),
+})
+
 type Account = Ledger["accounts"][number]
 type Schedule = Ledger["schedules"][number]
+type Correction = { posting: Ledger["movements"][number]; index: number }
 type Entry = Record<string, string | number>
 const icons = {
   expense: ArrowUpRight,
@@ -57,6 +68,8 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   const [action, setAction] = useState<Action>()
   const [converting, setConverting] = useState(false)
   const [edit, setEdit] = useState<Schedule>()
+  const [correction, setCorrection] = useState<Correction>()
+  const categoryLabel = useCategoryLabel()
   const [bills, setBills] = useState(false)
   const [query, setQuery] = useState("")
   const [busy, setBusy] = useState(false)
@@ -90,7 +103,9 @@ export default function LedgerPanel({ close }: { close: () => void }) {
       year: day.slice(0, 4) !== month.slice(0, 4) ? "numeric" : undefined,
     }).format(parseISO(day))
   const filtered = movements.filter((m) =>
-    m.name.toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale)),
+    `${m.name} ${m.action === "expense" ? categoryLabel(m.category) : ""}`
+      .toLocaleLowerCase(locale)
+      .includes(query.trim().toLocaleLowerCase(locale)),
   )
   const accounts = book?.accounts ?? []
   const rail = useRef<HTMLDivElement>(null)
@@ -117,6 +132,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
     if (el) el.scrollLeft = accounts.findIndex((a) => a.id === id) * el.clientWidth
   }
   function start(next?: Action, s?: Schedule) {
+    setCorrection(undefined)
     setAction(next)
     setEdit(s)
     setNotice("")
@@ -146,7 +162,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
       if (entry) {
         setNotice(t(entry.action === "confirm" ? "paid" : "recorded"))
         if (entry.action === "account") setSelected(String(entry.requestId))
-        else if (entry.account) setSelected(String(entry.account))
+        else if (entry.account && entry.action !== "correct") setSelected(String(entry.account))
         if (entry.account || entry.action === "account")
           setBills(["edit", "schedule"].includes(String(entry.action)))
         setQuery("")
@@ -179,7 +195,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
       ) : (
         <Wallet />
       )}
-      <h2>{t(action ? "newEntry" : "title")}</h2>
+      <h2>{t(overview ? "allAccounts" : action ? "newEntry" : "title")}</h2>
       {!action && !converting && !overview && (
         <Button onClick={() => setConverting(true)} disabled={busy}>
           <ArrowLeftRight />
@@ -229,7 +245,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
           aria-busy={busy}
         >
           {overview ? (
-            <Portfolio accounts={accounts} choose={choose} />
+            <Portfolio book={book} choose={choose} />
           ) : converting ? (
             <CurrencyConverter
               currency={display(account?.currency ?? "USD")}
@@ -244,6 +260,10 @@ export default function LedgerPanel({ close }: { close: () => void }) {
               accounts={accounts}
               current={account}
               edit={edit}
+              correction={correction}
+              categories={[...book.movements, ...book.schedules].flatMap((row) =>
+                row.category ? [row.category] : [],
+              )}
               submit={load}
               addAccount={() => start("account")}
             />
@@ -388,6 +408,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                           <span>
                             {s.name}
                             <small>
+                              {s.category && `${categoryLabel(s.category)} · `}
                               {t(s.frequency)} · {date(s.date)}{" "}
                               {s.paused
                                 ? t("paused")
@@ -505,6 +526,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                               {m.name}
                               <small>
                                 {t(m.action)}
+                                {m.action === "expense" && ` · ${categoryLabel(m.category)}`}
                                 {m.destination && ` · ${other?.name}`}
                                 {m.destinationAmount !== undefined &&
                                   other &&
@@ -515,6 +537,16 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                               {incoming ? "+" : "−"}
                               {money(incoming ? (m.destinationAmount ?? m.amount) : m.amount)}
                             </b>
+                            <Button
+                              aria-label={t("correctNamed", { name: m.name })}
+                              title={t("correct")}
+                              onClick={() => {
+                                start(m.action)
+                                setCorrection({ posting: m, index: book.movements.indexOf(m) })
+                              }}
+                            >
+                              <Pencil />
+                            </Button>
                           </div>
                         </div>
                       )
@@ -531,6 +563,8 @@ export default function LedgerPanel({ close }: { close: () => void }) {
 }
 
 function EntryForm({
+  correction,
+  categories,
   initialBitcoin,
   action,
   accounts,
@@ -540,6 +574,8 @@ function EntryForm({
   addAccount,
 }: {
   initialBitcoin: string
+  correction?: Correction
+  categories: string[]
   action: Action
   accounts: Account[]
   current?: Account
@@ -548,14 +584,16 @@ function EntryForm({
   addAccount: () => void
 }) {
   const t = useTranslations("ledger")
-  const [source, setSource] = useState(edit?.account ?? current?.id)
+  const original = correction?.posting ?? edit
+  const categoryLabel = useCategoryLabel()
+  const [source, setSource] = useState(original?.account ?? current?.id)
   const locale = useLocale()
   const [invalid, setInvalid] = useState(false)
   const opening = action === "account",
     recurring = action === "schedule" || action === "edit"
   const currency = accounts.find((a) => a.id === source)?.currency ?? "USD"
   const destinations = accounts.filter((a) => a.id !== source)
-  const [target, setTarget] = useState("")
+  const [target, setTarget] = useState(correction?.posting.destination ?? "")
   const destination = destinations.find((a) => a.id === target) ?? destinations[0]
   const foreign = action === "transfer" && destination && destination.currency !== currency
   const [unit, setUnit] = useState(currency)
@@ -563,7 +601,7 @@ function EntryForm({
   const base = opening ? unit : currency
   const denomination = base === "BTC" ? bitcoin : base
   const receiveUnit = destination?.currency === "BTC" ? bitcoin : destination?.currency
-  const [sent, setSent] = useState(edit ? decimalAmount(edit.amount, denomination) : opening ? "0" : "")
+  const [sent, setSent] = useState(original ? decimalAmount(original.amount, denomination) : opening ? "0" : "")
   const parsed = minorUnits(sent, denomination, locale)
   function resetAmount() {
     setSent(opening ? "0" : "")
@@ -595,6 +633,12 @@ function EntryForm({
     }
     setInvalid(false)
     if (edit) entry.schedule = edit.id
+    if (correction) {
+      entry.action = "correct"
+      entry.movement = correction.index
+      entry.version = correction.posting.history?.length ?? 0
+      entry.account = correction.posting.account
+    }
     submit(entry)
   }
   const options = (rows: Account[]) => rows.map((a) => ({ value: a.id, label: `${a.name} · ${a.currency}` }))
@@ -611,7 +655,7 @@ function EntryForm({
         <i>
           <Icon />
         </i>
-        <h2>{t(!current ? "first" : opening ? "add" : action)}</h2>
+        <h2>{t(correction ? "correct" : !current ? "first" : opening ? "add" : action)}</h2>
         {!current && <p>{t("intro")}</p>}
       </div>
       <label>
@@ -622,10 +666,16 @@ function EntryForm({
           maxLength={100}
           data-autofocus
           placeholder={t(opening ? "accountHint" : "entryHint")}
-          defaultValue={edit?.name}
+          defaultValue={original?.name}
         />
       </label>
-      {opening ? (
+      {(action === "expense" || recurring) && <CategoryField initial={original?.category} custom={categories} />}
+      {correction ? (
+        <small>
+          {t(correction.posting.action)} · {accounts.find((a) => a.id === source)?.name}
+          {correction.posting.destination && ` → ${destination.name}`}
+        </small>
+      ) : opening ? (
         <label>
           {t("currency")}
           <LedgerSelect
@@ -715,6 +765,7 @@ function EntryForm({
           )}
           {foreign && (
             <ReceivedAmount
+              initial={correction?.posting.destinationAmount}
               key={`${source}:${destination.id}`}
               amount={sent}
               from={denomination}
@@ -726,7 +777,7 @@ function EntryForm({
           {!opening && (
             <label>
               {t(recurring ? "due" : "date")}
-              <Input type="date" required name="date" defaultValue={edit?.date ?? today()} />
+              <Input type="date" required name="date" defaultValue={original?.date ?? today()} />
             </label>
           )}
           {recurring && (
@@ -739,6 +790,23 @@ function EntryForm({
                 options={(["weekly", "monthly", "yearly"] as const).map((f) => ({ value: f, label: t(f) }))}
               />
             </label>
+          )}
+          {!!correction?.posting.history?.length && (
+            <details className={styles.history}>
+              <summary>{t("history")}</summary>
+              {correction.posting.history
+                .slice()
+                .reverse()
+                .map((h, i) => (
+                  <p key={i}>
+                    {h.date} · {h.name} · {formatMoney(h.amount, denomination, locale)}
+                    {h.category && ` · ${categoryLabel(h.category)}`}
+                    {h.destinationAmount !== undefined &&
+                      ` → ${formatMoney(h.destinationAmount, receiveUnit, locale)}`}
+                    <small>{t("changedAt", { time: new Date(h.changedAt).toLocaleString(locale) })}</small>
+                  </p>
+                ))}
+            </details>
           )}
           <Button type="submit" className={styles.primary}>
             <Check />

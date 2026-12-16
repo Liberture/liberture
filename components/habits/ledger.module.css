@@ -492,6 +492,24 @@
   padding: 0 13px 13px;
   background: #ffffff03;
 }
+.history {
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+}
+.history summary {
+  cursor: pointer;
+  color: var(--green);
+}
+.history p {
+  margin-top: 10px;
+}
+.panel .row button {
+  padding: 0;
+  width: 34px;
+  min-height: 34px;
+  flex-shrink: 0;
+}
 .bill .row {
   border: 0;
 }
@@ -543,21 +561,6 @@
 }
 .form .equivalents {
   width: 100%;
-}
-.panel .accountRow {
-  justify-content: space-between;
-  white-space: normal;
-  height: auto;
-  padding: 12px;
-  text-align: left;
-}
-.accountRow b {
-  text-align: right;
-}
-.accountRow span,
-.accountRow b {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 .panel .form button[role="combobox"] {
   margin: 0;
