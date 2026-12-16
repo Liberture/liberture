@@ -49,6 +49,7 @@
   width: 100%;
   max-width: 920px;
   height: min(760px, 92dvh);
+  transition-property: opacity, transform;
   color-scheme: dark;
   background: #0c111b;
   border: 1px solid var(--line);
@@ -180,30 +181,40 @@
   .panel .body:has(.dashboard) {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow-y: auto;
   }
   .dashboard {
     flex: 1;
     min-height: 0;
     display: grid;
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
   }
   .layout {
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: minmax(min-content, 1fr);
   }
-  .layout aside,
   .activity {
+    min-height: 0;
+    contain: size;
     overflow-y: auto;
     scrollbar-width: thin;
   }
   .layout aside > * {
     flex-shrink: 0;
   }
-  .layout aside .add {
+  .layout aside {
+    padding: 18px 20px;
+    gap: 12px;
+  }
+  .layout aside .equivalents {
     margin-top: auto;
+    padding: 12px;
+  }
+  .layout aside .equivalents > div + div {
+    margin-top: 7px;
   }
 }
 .rail {
+  position: relative;
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -229,11 +240,6 @@
   width: auto;
   min-height: 34px;
   margin: 0;
-}
-.panel .units button[aria-pressed="true"] {
-  background: #74e4be23;
-  color: var(--green);
-  border-color: var(--green);
 }
 .balance {
   border-radius: 23px;
@@ -272,7 +278,7 @@
 }
 .picker {
   gap: 7px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   color: #e1fff7;
 }
 .picker span {
@@ -283,12 +289,34 @@
   font-size: 15px;
   font-weight: 650;
 }
-.picker button {
+.balanceLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.balanceLabel .units {
+  gap: 4px;
+}
+.panel .picker button,
+.panel .balanceLabel button {
+  flex-shrink: 0;
+  font-size: 12px;
+  gap: 4px;
   margin-left: auto;
   min-height: 32px;
   height: 32px;
   padding: 0 7px;
   background: #ffffff10;
+}
+.panel .units button[aria-pressed="true"] {
+  background: #74e4be23;
+  color: var(--green);
+  border-color: var(--green);
+}
+.panel .picker button:hover,
+.panel .balanceLabel button:hover {
+  background: #ffffff24;
 }
 .balance strong {
   display: block;
@@ -370,6 +398,7 @@
   height: 45px;
 }
 .panel .next {
+  margin-bottom: 12px;
   width: 100%;
   padding: 14px;
   text-align: left;
@@ -393,13 +422,6 @@
   overflow-wrap: anywhere;
   text-align: right;
   font-weight: 600;
-}
-.panel .add {
-  background: none;
-  border-style: dashed;
-  color: #acbcd1;
-  width: 100%;
-  min-height: 44px;
 }
 .activity nav {
   padding: 4px;
@@ -639,6 +661,29 @@
   background: #381d22;
   color: #ffc0b9;
 }
+@media (min-width: 761px) and (max-height: 760px) {
+  .layout aside {
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .balance {
+    padding-block: 10px;
+  }
+  .picker {
+    margin-bottom: 6px;
+  }
+  .totals {
+    margin: 8px 0 4px;
+    padding-top: 7px;
+  }
+  .balance strong {
+    font-size: 30px;
+  }
+  .actions i {
+    width: 36px;
+    height: 36px;
+  }
+}
 @media (max-width: 760px) {
   .equivalents {
     padding: 10px 12px;
@@ -672,17 +717,11 @@
   .header {
     padding: max(9px, env(safe-area-inset-top)) 16px 9px;
   }
-  .layout aside .add {
-    display: none;
-  }
   .balance {
     padding: 14px 17px;
   }
   .balance strong {
     font-size: 32px;
-  }
-  .picker {
-    margin-bottom: 12px;
   }
   .totals {
     margin: 12px 0 6px;

@@ -94,12 +94,15 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   )
   const accounts = book?.accounts ?? []
   const rail = useRef<HTMLDivElement>(null)
+  const railWidth = useRef(0)
   const index = account ? accounts.indexOf(account) : 0
   useEffect(() => {
     const el = rail.current
     if (!el) return
     const align = () => {
-      el.scrollLeft = Array.from(el.children).findIndex((card) => !card.hasAttribute("inert")) * el.clientWidth
+      railWidth.current = el.clientWidth
+      const active = el.querySelector<HTMLElement>("[data-active=true]")
+      if (active) el.scrollLeft = active.offsetLeft
     }
     align()
     const observer = new ResizeObserver(align)
@@ -255,7 +258,8 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                   role="group"
                   onScroll={(e) => {
                     const el = e.currentTarget
-                    const next = accounts[Math.round(el.scrollLeft / el.clientWidth)]
+                    if (!el.clientWidth || railWidth.current !== el.clientWidth) return
+                    const next = accounts[Math.round(el.scrollLeft / (el.scrollWidth / accounts.length))]
                     if (next && next !== account) {
                       setSelected(next.id)
                       setQuery("")
@@ -266,6 +270,8 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                     <div
                       key={card.id}
                       inert={card !== account}
+                      aria-hidden={card !== account}
+                      data-active={card === account}
                       className={styles.balance}
                       style={{ "--pillar": nextPillarHex(i) } as React.CSSProperties}
                     >
@@ -274,11 +280,14 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                         <span>
                           {card.name} · {card.currency}
                         </span>
-                        <Button aria-label={t("add")} title={t("add")} onClick={() => start("account")}>
-                          <Plus />
+                        <Button onClick={() => start("account")}>
+                          <Plus /> {t("add")}
                         </Button>
                       </div>
-                      <small>{t("balance")}</small>
+                      <div className={styles.balanceLabel}>
+                        <small>{t("balance")}</small>
+                        {card.currency === "BTC" && <BitcoinUnit unit={bitcoin} change={setBitcoin} />}
+                      </div>
                       <strong>{money(card.balance, card.currency)}</strong>
                       <div className={styles.totals}>
                         {(["income", "expense"] as const).map((kind) => {
@@ -323,7 +332,6 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                     </Button>
                   </div>
                 )}
-                {account.currency === "BTC" && <BitcoinUnit unit={bitcoin} change={setBitcoin} />}
                 <div className={styles.actions}>
                   {(["expense", "income", "transfer", "schedule"] as const).map((kind) => {
                     const Icon = icons[kind]
@@ -337,6 +345,9 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                     )
                   })}
                 </div>
+                <BalanceEquivalents currency={display(account.currency)} balance={account.balance} />
+              </aside>
+              <div className={styles.activity}>
                 {!bills && upcoming[0] && (
                   <button className={styles.next} onClick={() => setBills(true)}>
                     <CalendarClock />
@@ -350,13 +361,6 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                     <ChevronRight size={16} />
                   </button>
                 )}
-                <BalanceEquivalents currency={display(account.currency)} balance={account.balance} />
-                <Button className={styles.add} onClick={() => start("account")}>
-                  <Plus />
-                  {t("add")}
-                </Button>
-              </aside>
-              <div className={styles.activity}>
                 <nav>
                   <Button aria-pressed={!bills} onClick={() => setBills(false)}>
                     {t("activity")}

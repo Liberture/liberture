@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.1
+
+Released 2026-12-16.
+
+- Removed the Ledger sidebar’s vertical scrollbar. Add account and the BTC/sats switch now sit inside the balance card.
+- Kept horizontal account swiping and independent activity scrolling. The next recurring payment now appears above activity.
+
 ## 0.14.0
 
 Released 2026-12-16.
