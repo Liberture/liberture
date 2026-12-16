@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { addDays, addMonths } from "date-fns"
+import { ledgerCurrencies } from "./ledger-money"
 
 const id = z.string().regex(/^[\w-]{1,80}$/)
 const name = z.string().trim().min(1).max(100)
@@ -11,7 +12,13 @@ const request = { requestId: id }
 export const command = z.discriminatedUnion("action", [
   z.strictObject({ ...request, action: z.literal("account"), ...account }),
   z.strictObject({ ...request, action: z.enum(["income", "expense"]), ...payment }),
-  z.strictObject({ ...request, action: z.literal("transfer"), ...payment, destination: id }),
+  z.strictObject({
+    ...request,
+    action: z.literal("transfer"),
+    ...payment,
+    destination: id,
+    destinationAmount: z.int().positive().optional(),
+  }),
   z.strictObject({ ...request, action: z.literal("schedule"), ...recurring }),
   z.strictObject({ ...request, action: z.literal("edit"), schedule: id, ...recurring }),
   z.strictObject({ ...request, action: z.enum(["pause", "resume", "cancel"]), schedule: id }),
@@ -27,6 +34,7 @@ type Schedule = z.infer<z.ZodObject<typeof recurring>> & {
 type Movement = z.infer<z.ZodObject<typeof payment>> & {
   action: "income" | "expense" | "transfer"
   destination?: string
+  destinationAmount?: number
   schedule?: string
 }
 export type Ledger = { accounts: Account[]; schedules: Schedule[]; movements: Movement[] }
@@ -51,8 +59,7 @@ export function applyEntry(book: Book, c: z.infer<typeof command>) {
   if ("schedule" in c && !s) throw new InvalidEntry()
   if ("account" in c && !find(c.account)) throw new InvalidEntry()
   if (c.action === "account") {
-    const intl = Intl as typeof Intl & { supportedValuesOf(key: "currency"): string[] }
-    if (!intl.supportedValuesOf("currency").includes(c.currency)) throw new InvalidEntry()
+    if (!ledgerCurrencies.includes(c.currency)) throw new InvalidEntry()
     book.accounts.push({
       id: c.requestId,
       name: c.name,
@@ -69,13 +76,18 @@ export function applyEntry(book: Book, c: z.infer<typeof command>) {
     const { account, name, amount, date, action } = c
     const source = find(account)!
     const destination = c.action === "transfer" ? c.destination : undefined
+    const destinationAmount = c.action === "transfer" ? c.destinationAmount : undefined
+    const target = destination ? find(destination) : undefined
     if (destination) {
-      const target = find(destination)
-      if (target === source || target?.currency !== source.currency) throw new InvalidEntry()
-      adjust(target, amount)
+      if (!target || target === source) throw new InvalidEntry()
+      if (target.currency !== source.currency && destinationAmount === undefined) throw new InvalidEntry()
+      if (target.currency === source.currency && destinationAmount !== undefined && destinationAmount !== amount)
+        throw new InvalidEntry()
+      if (!Number.isSafeInteger(target.balance + (destinationAmount ?? amount))) throw new InvalidEntry()
     }
     adjust(source, action === "income" ? amount : -amount)
-    book.movements.push({ account, name, amount, date, action, destination })
+    if (target) adjust(target, destinationAmount ?? amount)
+    book.movements.push({ account, name, amount, date, action, destination, destinationAmount })
   } else if (s) {
     if (c.action === "cancel") book.schedules.splice(book.schedules.indexOf(s), 1)
     else if (c.action === "confirm") {

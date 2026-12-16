@@ -23,6 +23,8 @@ import {
   Trash2,
 } from "lucide-react"
 import type { Ledger } from "@/lib/habits/ledger"
+import { decimalAmount, formatMoney, minorUnits, ledgerCurrencies } from "@/lib/habits/ledger-money"
+import { BalanceEquivalents, CurrencyConverter, ReceivedAmount } from "./ledger-converter"
 import { useHabitsSession } from "./session-provider"
 import { AppDialog } from "./ui/app-dialog"
 import { Button } from "./ui/button"
@@ -41,8 +43,6 @@ const icons = {
   edit: Pencil,
 }
 type Action = keyof typeof icons
-const digits = (currency: string) =>
-  new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2
 const today = () => format(new Date(), "yyyy-MM-dd")
 
 export default function LedgerPanel({ close }: { close: () => void }) {
@@ -52,6 +52,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   const [book, setBook] = useState<Ledger>()
   const [selected, setSelected] = useState("")
   const [action, setAction] = useState<Action>()
+  const [converting, setConverting] = useState(false)
   const [edit, setEdit] = useState<Schedule>()
   const [bills, setBills] = useState(false)
   const [query, setQuery] = useState("")
@@ -70,12 +71,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   const month = today().slice(0, 7)
   const sum = (kind: "income" | "expense") =>
     movements.reduce((total, m) => total + (m.date.startsWith(month) && m.action === kind ? m.amount : 0), 0)
-  const money = (amount: number) =>
-    account
-      ? new Intl.NumberFormat(locale, { style: "currency", currency: account.currency }).format(
-          amount / 10 ** digits(account.currency),
-        )
-      : ""
+  const money = (amount: number) => (account ? formatMoney(amount, account.currency, locale) : "")
   const date = (day: string) =>
     new Intl.DateTimeFormat(locale, {
       day: "numeric",
@@ -138,15 +134,25 @@ export default function LedgerPanel({ close }: { close: () => void }) {
   }, [notice])
   const header = (
     <header className={styles.header}>
-      {action && account ? (
-        <Button disabled={busy || !!pending.current} aria-label={t("back")} onClick={() => start()}>
+      {(action && account) || converting ? (
+        <Button
+          disabled={busy || !!pending.current}
+          aria-label={t("back")}
+          onClick={() => (converting ? setConverting(false) : start())}
+        >
           <ArrowLeft />
         </Button>
       ) : (
         <Wallet />
       )}
       <h2>{t(action ? "newEntry" : "title")}</h2>
-      {!action && (
+      {!action && !converting && (
+        <Button onClick={() => setConverting(true)} disabled={busy}>
+          <ArrowLeftRight />
+          {t("convert")}
+        </Button>
+      )}
+      {!action && !converting && (
         <Button aria-label={t("refresh")} onClick={() => load()} disabled={busy}>
           <RefreshCw className={busy ? "animate-spin" : ""} />
         </Button>
@@ -183,8 +189,18 @@ export default function LedgerPanel({ close }: { close: () => void }) {
         </div>
       )}
       {book && (
-        <fieldset className="min-w-0" disabled={busy || !!pending.current} aria-busy={busy}>
-          {action || !account ? (
+        <fieldset
+          className={!converting && !action && account ? styles.dashboard : "min-w-0"}
+          disabled={busy || !!pending.current}
+          aria-busy={busy}
+        >
+          {converting ? (
+            <CurrencyConverter
+              currency={account?.currency ?? "USD"}
+              balance={account?.balance ?? 0}
+              currencies={accounts.map((a) => a.currency)}
+            />
+          ) : action || !account ? (
             <EntryForm
               key={action ?? "first"}
               action={action ?? "account"}
@@ -266,6 +282,7 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                     <ChevronRight size={16} />
                   </button>
                 )}
+                <BalanceEquivalents currency={account.currency} balance={account.balance} />
                 <Button className={styles.add} onClick={() => start("account")}>
                   <Plus />
                   {t("add")}
@@ -382,6 +399,18 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                         />
                       </div>
                     )}
+                    {!query && !movements.length && !!account.opening && (
+                      <div className={styles.row}>
+                        <i>
+                          <Landmark />
+                        </i>
+                        <span>
+                          {t("opening")}
+                          <small>{t("openingNote")}</small>
+                        </span>
+                        <b>{money(account.opening)}</b>
+                      </div>
+                    )}
                     {!filtered.length && (
                       <div className={styles.empty}>
                         <ReceiptText />
@@ -405,11 +434,14 @@ export default function LedgerPanel({ close }: { close: () => void }) {
                               <small>
                                 {t(m.action)}
                                 {m.destination && ` · ${other?.name}`}
+                                {m.destinationAmount !== undefined &&
+                                  other &&
+                                  ` · ${formatMoney(incoming ? m.amount : m.destinationAmount, other.currency, locale)}`}
                               </small>
                             </span>
                             <b data-positive={incoming}>
                               {incoming ? "+" : "−"}
-                              {money(m.amount)}
+                              {money(incoming ? (m.destinationAmount ?? m.amount) : m.amount)}
                             </b>
                           </div>
                         </div>
@@ -447,7 +479,12 @@ function EntryForm({
   const opening = action === "account",
     recurring = action === "schedule" || action === "edit"
   const currency = accounts.find((a) => a.id === source)?.currency ?? "USD"
-  const destinations = accounts.filter((a) => a.id !== source && a.currency === currency)
+  const destinations = accounts.filter((a) => a.id !== source)
+  const [target, setTarget] = useState("")
+  const destination = destinations.find((a) => a.id === target) ?? destinations[0]
+  const foreign = action === "transfer" && destination && destination.currency !== currency
+  const [sent, setSent] = useState("")
+  const [unit, setUnit] = useState(currency)
   const Icon = icons[action]
   const field = opening ? "opening" : "amount"
   const noDestination = action === "transfer" && !destinations.length
@@ -458,14 +495,20 @@ function EntryForm({
       requestId: crypto.randomUUID(),
     }
     if (opening) entry.currency = String(entry.currency).toUpperCase()
-    const places = digits(opening ? String(entry.currency) : currency)
-    const [whole, fraction = ""] = String(entry[field]).replace(",", ".").split(".")
-    const amount = Number(whole + fraction.padEnd(places, "0"))
-    if (fraction.length > places || !Number.isSafeInteger(amount) || (!opening && amount <= 0)) {
+    const amount = minorUnits(String(entry[field]), opening ? String(entry.currency) : currency)
+    if (amount === null || (!opening && amount <= 0)) {
       setInvalid(true)
       return
     }
     entry[field] = amount
+    if (foreign) {
+      const received = minorUnits(String(entry.destinationAmount), destination.currency)
+      if (received === null || received <= 0) {
+        setInvalid(true)
+        return
+      }
+      entry.destinationAmount = received
+    }
     setInvalid(false)
     if (edit) entry.schedule = edit.id
     submit(entry)
@@ -506,14 +549,13 @@ function EntryForm({
       {opening ? (
         <label>
           {t("currency")}
-          <Input
-            name="currency"
-            required
-            defaultValue={currency}
-            pattern="[a-zA-Z]{3}"
-            maxLength={3}
-            className="uppercase"
-          />
+          <select name="currency" value={unit} onChange={(e) => setUnit(e.target.value)}>
+            {ledgerCurrencies.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
+          </select>
         </label>
       ) : (
         <>
@@ -527,7 +569,12 @@ function EntryForm({
             (destinations.length ? (
               <label>
                 {t("destination")}
-                <select name="destination" required>
+                <select
+                  name="destination"
+                  required
+                  value={destination.id}
+                  onChange={(e) => setTarget(e.target.value)}
+                >
                   {options(destinations)}
                 </select>
               </label>
@@ -553,9 +600,19 @@ function EntryForm({
               required
               pattern="-?[0-9]+([.,][0-9]+)?"
               placeholder="0"
-              defaultValue={edit ? edit.amount / 10 ** digits(currency) : opening ? "0" : undefined}
+              defaultValue={edit ? decimalAmount(edit.amount, currency) : opening ? "0" : undefined}
+              onChange={(e) => setSent(e.target.value)}
             />
           </label>
+          {(opening ? unit : currency) === "BTC" && <small>{t("btcHint")}</small>}
+          {foreign && (
+            <ReceivedAmount
+              key={`${source}:${destination.id}`}
+              amount={sent}
+              from={currency}
+              to={destination.currency}
+            />
+          )}
           {invalid && <p role="alert">{t("invalidAmount")}</p>}
           {!opening && (
             <label>

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.13.0
+
+Released 2026-12-16.
+
+- Convert between ARS, USD, BTC and other supported currencies in Ledger. The sidebar shows estimated equivalents and the reference date. Bitcoin amounts use satoshi precision.
+- Record transfers across currencies. Adjust the estimated amount received for fees or the actual exchange rate. Both amounts stay fixed in transaction history.
+- Use `get_ledger_rates` through MCP. For cross-currency transfers, supply `destinationAmount` in the receiving account’s minor units. Existing same-currency transfers still work.
+- Fixed the Ledger sidebar cutoff, clarified opening balances, and added hover, press and keyboard feedback to the Learn and Ledger shortcuts.
+- No schema migration or API key is required. Reference rates use currency-api.pages.dev with cdn.jsdelivr.net as a fallback. If both are unavailable, enter the received amount manually. Rolling back to an older version will display cross-currency credits incorrectly.
+
 ## 0.12.0
 
 Released 2026-12-15.
