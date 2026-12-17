@@ -1,0 +1,282 @@
+[
+  {
+    "slug": "use-liberture-on-your-phone",
+    "title": "Cómo usar Liberture en el celular sin perder tu cuenta",
+    "description": "Guardá tu clave Nostr, agregá Liberture a la pantalla de inicio y verificá que el celular muestre los mismos hábitos que la computadora.",
+    "excerpt": "Instalar la aplicación, iniciar sesión y guardar tus datos son tres pasos distintos.",
+    "minutes": "3",
+    "hero": "mobile-today",
+    "heroAlt": "Hábitos del día y navegación del tracker en el celular",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Conservá la misma identidad",
+        "paragraphs": [
+          "¿Ya registrás hábitos en la computadora? Dejá abierta esa sesión mientras configurás el celular. Una clave Nostr nueva crea otra identidad. Entrá con el mismo firmante o con la clave secreta que guardaste. El identificador público que empieza con npub no sirve para iniciar sesión.",
+          "Si es tu primer dispositivo, elegí crear una cuenta. Guardá la clave secreta en un lugar seguro, como un gestor de contraseñas. Copiarla al portapapeles es solo un paso intermedio. Antes de cerrar la pantalla, comprobá que podés recuperarla. Nunca se la mandes a soporte ni a un asistente."
+        ]
+      },
+      {
+        "heading": "Agregá el tracker a la pantalla de inicio",
+        "paragraphs": [
+          "Abrí el tracker en el navegador del celular, fuera de las aplicaciones de mensajería. En Safari para iPhone, tocá Compartir y elegí Agregar a inicio. En Chrome para Android, buscá Agregar a la pantalla principal o Instalar aplicación. El texto varía según la versión. También podés guardar un marcador.",
+          "Abrí el ícono nuevo. Si te pide iniciar sesión, usá la misma identidad. Instalar el acceso directo no transfiere la clave ni la cuenta."
+        ]
+      },
+      {
+        "heading": "Comprobá un registro antes de cambiar de dispositivo",
+        "paragraphs": [
+          "Abrí Semana y compará los registros de ayer con la computadora. Si el tracker está vacío, revisá la identidad y la conexión antes de volver a crear los hábitos. Cuando coincidan, registrá la próxima actividad real y verificá que aparezca en el otro dispositivo.",
+          "Una exportación de datos y una clave de acceso cumplen funciones distintas. El archivo conserva registros, pero no permite firmar. Si perdés la clave y todo acceso al firmante, no hay recuperación por correo."
+        ],
+        "image": {
+          "key": "mobile-week",
+          "alt": "Registros de una semana en el celular",
+          "caption": "Compará una fecha y un hábito conocidos antes de agregar registros."
+        }
+      }
+    ],
+    "steps": [
+      "Guardá la clave o confirmá que tenés acceso al firmante.",
+      "Agregá el tracker a la pantalla de inicio desde el navegador.",
+      "Entrá con la misma identidad y compará un registro anterior."
+    ],
+    "related": ["create-your-first-habit", "habit-tracker-privacy-and-permissions", "log-habits-by-voice"]
+  },
+  {
+    "slug": "create-your-first-habit",
+    "title": "Cómo empezar con un solo hábito en Liberture",
+    "description": "Creá un hábito sin conectar un asistente, elegí una frecuencia y comprobá que el primer registro quedó en la fecha correcta.",
+    "excerpt": "De la bienvenida a tu primera caminata después de almorzar.",
+    "minutes": "3",
+    "hero": "welcome",
+    "heroAlt": "Bienvenida de Liberture con opciones para crear un hábito, explorar rutinas o entrar directamente",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Elegí algo que puedas evaluar esta noche",
+        "paragraphs": [
+          "Si anotás «moverme más», ¿cuenta ir al almacén? Definilo antes de empezar. Probá con «caminar diez minutos después de almorzar». Al final del día vas a poder responder sí o no sin volver a discutir la meta.",
+          "Entrá con tu clave Nostr o generá una y guardá una copia privada. Una clave nueva abre otra cuenta. En la bienvenida, elegí Armá tu primer hábito. Si ya ves tu día, tocá Agregar hábito. No hace falta conectar un asistente."
+        ]
+      },
+      {
+        "heading": "Ajustá la frecuencia a tu compromiso",
+        "paragraphs": [
+          "Escribí el nombre, elegí un área como Ejercicio y abrí la configuración del horario. Si tus almuerzos cambian de día, probá tres veces por semana. Si quedaste con una amiga los lunes, miércoles y viernes, elegí esos días. Una meta flexible y tres citas fijas miden cosas distintas."
+        ],
+        "image": {
+          "key": "create-habit",
+          "alt": "Formulario de hábito con nombre, descripción, área y configuración del horario",
+          "caption": "Usá el nombre para la acción y la descripción para las excepciones."
+        }
+      },
+      {
+        "heading": "Registrá la caminata al volver",
+        "paragraphs": [
+          "Creá el hábito. En Día, marcalo al terminar la caminata. Abrí Semana y comprobá la fecha. Si ayer saliste pero te olvidaste de anotarlo, tocá la casilla de ayer. Revisá si ya estaba marcada: otro toque puede deshacer el registro.",
+          "Si no aparece el hábito, quitá el filtro de momento del día y revisá la frecuencia antes de crear otro. En la próxima caminata, probá registrarlo desde la misma pantalla sin cambiar la configuración."
+        ],
+        "image": {
+          "key": "mobile-week",
+          "alt": "Registro semanal en el celular con una casilla por fecha",
+          "caption": "En Semana podés corregir la fecha de un registro simple."
+        }
+      }
+    ],
+    "steps": [
+      "Elegí Armá tu primer hábito o Agregar hábito.",
+      "Escribí una acción concreta y elegí su frecuencia.",
+      "Creá el hábito, marcalo al terminar y revisá la fecha en Semana."
+    ],
+    "related": [
+      "plan-a-week-with-habits-and-todos",
+      "build-a-morning-routine-with-protocols",
+      "read-your-habit-statistics"
+    ]
+  },
+  {
+    "slug": "plan-a-week-with-habits-and-todos",
+    "title": "Cómo organizar la semana con hábitos, tareas y calendario",
+    "description": "Separá las rutinas de las tareas puntuales, reservá tiempo y revisá lo que hiciste sin contar dos veces la misma actividad.",
+    "excerpt": "Cómo ubicar tres caminatas, una cita y un proyecto con fecha límite.",
+    "minutes": "3",
+    "hero": "tracker-week",
+    "heroAlt": "Vista semanal de hábitos con registros en distintos días",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Distinguí lo que se repite de lo que se termina",
+        "paragraphs": [
+          "Imaginá que anotaste «caminar tres veces», «comprar zapatillas» y «encontrarme con Nico en la plaza el viernes». Las caminatas van en Hábitos. La compra va en Tareas: cuando tengas las zapatillas, se termina. La cita va en Calendario porque alguien te espera a una hora concreta.",
+          "La salida del viernes puede contar como una de las caminatas. El evento reserva el horario; marcá el hábito recién cuando vuelvas. Si además creás otro hábito para esa salida, vas a contarla dos veces."
+        ]
+      },
+      {
+        "heading": "Dale al proyecto un próximo paso",
+        "paragraphs": [
+          "Para algo más grande, como una mudanza, agrupá las tareas en un proyecto. Cambiá «mudarme» por «llamar a dos empresas para pedir presupuesto». Si hay un plazo, anotá el vencimiento. Esa fecha indica cuándo necesitás los presupuestos, no cuándo vas a llamar."
+        ],
+        "image": {
+          "key": "todos",
+          "alt": "Tareas con prioridades y fechas",
+          "caption": "Una tarea debería tener un final que puedas reconocer."
+        }
+      },
+      {
+        "heading": "Detectá los cruces antes del lunes",
+        "paragraphs": [
+          "Abrí Calendario. Buscá un hueco en horario comercial para las llamadas y dejá visible el encuentro del viernes. Si elegiste una meta semanal, reservá al menos un horario alternativo para caminar.",
+          "Al cerrar la semana, revisá los registros en Semana y las tareas pendientes por separado. Dos caminatas de tres quizás pidan un cambio de horario. Una llamada sin respuesta necesita otra tarea, no un hábito diario."
+        ],
+        "image": {
+          "key": "calendar",
+          "alt": "Calendario con actividades y compromisos programados",
+          "caption": "Reservá horarios para lo que solo podés hacer en un momento determinado."
+        }
+      }
+    ],
+    "steps": [
+      "Separá hábitos recurrentes de tareas puntuales.",
+      "Reservá los compromisos fijos en Calendario.",
+      "Compará los registros con las tareas pendientes al final de la semana."
+    ],
+    "related": ["create-your-first-habit", "read-your-habit-statistics", "log-habits-by-voice"]
+  },
+  {
+    "slug": "track-expenses-with-ledger",
+    "title": "Cómo registrar gastos personales sin duplicar movimientos",
+    "description": "Elegí el saldo inicial, anotá ingresos y gastos y registrá pagos recurrentes en el libro contable de Liberture con un ejemplo en pesos.",
+    "excerpt": "Cómo comprobar la primera semana de movimientos contra tu cuenta.",
+    "minutes": "3",
+    "hero": "ledger-account",
+    "heroAlt": "Cuenta del libro contable con saldo, movimientos y tipos de registro",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Elegí desde cuándo vas a llevar las cuentas",
+        "paragraphs": [
+          "Abrí Hábitos → Libro contable. Añadí una cuenta para un lugar concreto donde tenés plata, como tu caja de ahorro. Elegí ARS e ingresá el saldo que tenías justo antes del primer movimiento que vas a registrar.",
+          "Supongamos que el lunes tenías $50.000, el martes cobraste $10.000 y el miércoles gastaste $3.500. Si arrancás el lunes, ingresá $50.000. Si empezás después de la compra del miércoles, ingresá $56.500 y omití esos dos movimientos. Si anotaras $56.500 más ambos movimientos, verías $63.000."
+        ]
+      },
+      {
+        "heading": "Registrá lo que entró y salió",
+        "paragraphs": [
+          "Si elegiste el saldo del lunes, seleccioná Ingreso y anotá $10.000 con fecha del martes. Después elegí Gasto, escribí «Supermercado», seleccioná Alimentación y anotá $3.500 con fecha del miércoles. Usá importes positivos: el tipo de movimiento define el signo.",
+          "El saldo debería ser $56.500. Si no coincide, buscá la compra en Movimientos y verificá fecha, importe y cuenta. Editá el registro incorrecto en lugar de inventar un gasto para compensar la diferencia."
+        ]
+      },
+      {
+        "heading": "Separá el vencimiento del pago",
+        "paragraphs": [
+          "Elegí Gasto recurrente para una suscripción mensual de $1.500. Al programarla, el saldo sigue en $56.500. Cuando veas el débito en el banco, entrá en Recurrentes y confirmá el pago. Ahora deberían quedar $55.000.",
+          "La confirmación registra lo que pagaste; no envía dinero al comercio. Si ya cargaste el gasto a mano, evitá confirmar el mismo cargo otra vez. Compará el saldo con el banco a la misma hora de corte antes de pasar a otra cuenta."
+        ],
+        "image": {
+          "key": "ledger",
+          "alt": "Todas las cuentas con flujo neto y gastos por categoría",
+          "caption": "La imagen muestra saldos de ejemplo. Verificá cada cuenta antes de interpretar el total."
+        }
+      }
+    ],
+    "steps": [
+      "Creá una cuenta con su moneda y saldo inicial.",
+      "Registrá ingresos y gastos posteriores al saldo inicial.",
+      "Confirmá los pagos recurrentes después del débito."
+    ],
+    "related": [
+      "understand-multi-currency-balances",
+      "plan-a-week-with-habits-and-todos",
+      "habit-tracker-privacy-and-permissions"
+    ]
+  },
+  {
+    "slug": "understand-multi-currency-balances",
+    "title": "Cómo leer tus saldos en pesos, dólares y bitcoin",
+    "description": "Registrá transferencias entre cuentas propias, distinguí el flujo de fondos del saldo total y entendé los gráficos a cotización actual.",
+    "excerpt": "Por qué pueden cambiar dos saldos sin que hayas tenido un ingreso.",
+    "minutes": "3",
+    "hero": "ledger",
+    "heroAlt": "Todas las cuentas con opciones USD, ARS, BTC y sats, historial y distribución",
+    "howTo": false,
+    "steps": [],
+    "sections": [
+      {
+        "heading": "¿Cuánto entregaste y cuánto recibiste?",
+        "paragraphs": [
+          "Imaginá que cambiás USD 100 de tu cuenta por ARS 145.000 en efectivo. En Libro contable, creá una cuenta en dólares y otra en pesos. Desde la primera elegí Transferencia, seleccioná la cuenta de efectivo e ingresá lo que entregaste y lo que recibiste. Usá el comprobante, no una cotización de referencia.",
+          "Tu cuenta baja USD 100 y tu efectivo sube ARS 145.000. No tuviste un ingreso. Cargar un gasto y un ingreso distorsionaría ambos informes. Si hay una comisión debitada por separado, registrala una vez. Si ya está descontada del importe recibido, no la vuelvas a restar."
+        ]
+      },
+      {
+        "heading": "Mirá la unidad antes de comparar",
+        "paragraphs": [
+          "Abrí Todas las cuentas. Cambiá la vista entre USD, ARS, BTC y sats. Cada movimiento conserva su moneda original. Un satoshi es la cienmillonésima parte de un bitcoin: 0,001 BTC y 100.000 sats son la misma cantidad.",
+          "Distribución muestra saldos positivos. Flujo neto excluye las transferencias. Ninguno de los dos mide la rentabilidad de una inversión."
+        ],
+        "image": {
+          "key": "mobile-ledger",
+          "alt": "Libro contable en el celular con saldo combinado, período y flujo neto",
+          "caption": "Antes de comparar, revisá la unidad y la hora de la cotización."
+        }
+      },
+      {
+        "heading": "Por qué puede cambiar el valor de ayer",
+        "paragraphs": [
+          "El historial convierte los saldos diarios con cotizaciones actuales e incluye los saldos iniciales durante todo el período. Si anoche cambió el precio de bitcoin, el valor de ayer expresado en pesos puede cambiar aunque no hayas registrado nada. El gráfico responde a «¿cuánto valdrían esos saldos con estas cotizaciones?».",
+          "Para saber el valor al momento del cambio, consultá el comprobante. Si falta una cotización, revisá el saldo individual en su moneda original. Un dato ausente no equivale a cero."
+        ]
+      }
+    ],
+    "related": ["track-expenses-with-ledger", "habit-tracker-privacy-and-permissions"]
+  },
+  {
+    "slug": "practice-active-recall-with-learn",
+    "title": "Cómo practicar la recuperación activa con las tarjetas de Liberture",
+    "description": "Intentá responder antes de ver la solución, comprobá tu razonamiento con el ejemplo y prepará una lista corta de repaso.",
+    "excerpt": "Una forma de distinguir entre reconocer una respuesta y poder explicarla de memoria.",
+    "minutes": "2",
+    "hero": "learn",
+    "heroAlt": "Tarjeta diaria de Aprender con la respuesta oculta",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Anticipá la respuesta",
+        "paragraphs": [
+          "Abrí Aprender desde Hábitos. Elegí una serie y leé una pregunta. Antes de mirar la solución, explicá tu respuesta en una frase. Por ejemplo: ¿por qué puede perder valor un bono a tasa fija aunque el emisor siga teniendo la misma capacidad de pago?",
+          "«Porque cambiaron las tasas» identifica el tema. Una respuesta más útil explica el mecanismo: si los bonos nuevos pagan más, los compradores ofrecen menos por los pagos fijos del bono anterior."
+        ]
+      },
+      {
+        "heading": "Convertí el ejemplo en otra pregunta",
+        "paragraphs": [
+          "Tocá Ver respuesta. Compará la explicación con tu predicción y cambiá un dato. ¿Qué pasaría si los bonos nuevos pagaran menos? Intentá explicar el caso inverso sin mirar. Si podés repetir el ejemplo pero no explicar ese cambio, tocá Repasar."
+        ],
+        "image": {
+          "key": "learn-answer",
+          "alt": "Pregunta sobre bonos con explicación, ejemplo numérico y opción de repaso",
+          "caption": "Compará el razonamiento, no solo el resultado."
+        }
+      },
+      {
+        "heading": "Mantené una lista breve de repaso",
+        "paragraphs": [
+          "Guardá una tarjeta si querés consultarla como referencia. Marcala para repasar si querés volver a intentar la pregunta. Son decisiones independientes. Buscá cada grupo con los filtros de la misma serie. Si la lista está vacía, revisá qué serie elegiste.",
+          "El lote diario tiene doce tarjetas. El contador indica cuántas respuestas abriste, no cuántas acertaste. Mañana, antes de abrir más tarjetas, intentá explicar de memoria una idea que te haya costado hoy."
+        ],
+        "image": {
+          "key": "mobile-learn",
+          "alt": "Aprender en el celular con la explicación y el ejemplo visibles",
+          "caption": "Una sola pregunta alcanza para una práctica breve."
+        }
+      }
+    ],
+    "steps": [
+      "Abrí Aprender y respondé una pregunta de memoria.",
+      "Leé la respuesta y probá tu explicación con una variante.",
+      "Guardá las referencias y marcá las preguntas difíciles para repasar."
+    ],
+    "related": ["create-your-first-habit", "plan-a-week-with-habits-and-todos"]
+  }
+]

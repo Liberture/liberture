@@ -1,29 +1,39 @@
-# Liberture
+# <img src="public/media-kit/logos/liberture-logo-static.svg" width="38" alt=""> Liberture
 
-**A habit tracker you can talk to.** Track habits, streaks and evidence-based protocols, then log them from ChatGPT or Claude, by chat or by voice. Plus a directory of the people, books, organizations and research behind human optimization across six pillars: work, sleep, nutrition, mind, exercise and finance.
+**An open-source habit tracker you can update by hand or by voice.** Check off a walk in the week grid, or tell ChatGPT or Claude, “I walked yesterday after lunch.” Both update the same history. Connecting an assistant is optional.
 
-**[liberture.com](https://liberture.com)** · [Get started](https://liberture.com/get-started) · [Guides](https://liberture.com/guides) · [Protocols](https://liberture.com/protocols)
+**[Open the tracker](https://liberture.com/tracker/habits)** · [Getting started](https://liberture.com/get-started) · [Browse protocols](https://liberture.com/protocols) · [Run locally](#development) · [API & MCP](https://liberture.com/docs)
 
-![Liberture habit tracker: today's habits, a 14-day best streak and a 67% weekly completion rate](public/screenshots/en/tracker-today.webp)
+[![Liberture Week view with ten habits, daily checkmarks, schedules and streaks](docs/images/week.png)](https://liberture.com/tracker/habits)
 
-## What it does
+## Try one routine
 
-- **Habit tracker:** daily, weekday or N-times-a-week habits with streaks, completion rates, a week grid, a year matrix, statistics, todos, projects and a calendar. Works on desktop and as an installable app on your phone.
-- **Talk to it from ChatGPT or Claude:** an MCP server with OAuth lets your assistant read your habits, mark them done (including past days), add habits and todos, and answer "how did this week go?". Changes appear live in the open tracker.
-- **Protocols:** 53 evidence-backed routines from researchers and practitioners. Each one turns into ordinary habits with one click, or when you ask your assistant.
-- **Directory and content:** people, organizations, books, articles and the six pillars.
-- **Your keys, your data:** sign-in is a Nostr key, with no email or password. Every assistant permission is switchable, and deleting habits is off by default.
-- **English and Spanish** for the landing page, guides, sign-in and the whole tracker.
+1. [Open Habits](https://liberture.com/tracker/habits). Sign in with an existing Nostr key or create one in the app. If you generate a key, save a private backup so you can sign in again.
+2. Add **Walk after lunch** with a goal of three times a week. Or start with a [protocol](https://liberture.com/protocols) and edit the habits it creates.
+3. Check off today in **Day**, fill in yesterday in **Week**, then open **Matrix** to see which days you tend to miss.
 
-## Screenshots
+Liberture runs in a browser and can be installed on a phone. The interface is available in English and Spanish.
 
-| Statistics | Week view |
+## Beyond the daily checklist
+
+| [Habits](https://liberture.com/tracker/habits) · Look for patterns | [Ledger](https://liberture.com/tracker/habits) · Follow your spending |
 |---|---|
-| ![Habit statistics with completion rate per habit](public/screenshots/en/statistics.webp) | ![Week view with completed days ticked per habit](public/screenshots/en/tracker-week.webp) |
+| [![Completion matrix grouped by six areas of life](docs/images/matrix.png)](docs/images/matrix.png) | [![Combined account balances, a 30-day trend and an allocation chart](docs/images/ledger.png)](docs/images/ledger.png) |
+| Compare completion rates across work, sleep, nutrition, mind, exercise and finance. Select a day to log it or a habit to edit it. | Record expenses, transfers and recurring bills. See totals in USD, ARS, BTC or sats. The chart values past balances at **current** exchange rates. |
+| **Learn · Practice a question** | **Calendar · Plan the week** |
+| [![Learn flashcard asking why Bitcoin wallets use new addresses](docs/images/learn.png)](docs/images/learn.png) | [![Calendar with scheduled tasks, habits and events](public/screenshots/en/calendar.webp)](public/screenshots/en/calendar.webp) |
+| Reveal the answer and example, save a card or queue it for review. A daily batch ends after 12 cards. | Schedule tasks and projects alongside habits. Optionally [connect Google Calendar](docs/operations/google-calendar.md) to avoid busy times. |
+
+Find **Learn** and **Ledger** on either side of the view selector in Habits. Screenshots use example accounts and transactions.
+
+<details>
+<summary>More screenshots: statistics, protocols, permissions and mobile</summary>
+
+| Statistics | Todos |
+|---|---|
+| ![Habit statistics with completion rate per habit](public/screenshots/en/statistics.webp) | ![Todo list with due dates and priorities](public/screenshots/en/todos.webp) |
 | **Protocol catalog** | **Connected assistants and permissions** |
 | ![Catalog of 53 evidence-backed protocols with filters](public/screenshots/en/protocol-catalog.webp) | ![ChatGPT and Claude connected, with permission switches](public/screenshots/en/assistant-permissions.webp) |
-| **Calendar** | **Todos** |
-| ![Calendar with habits, todos and events](public/screenshots/en/calendar.webp) | ![Todo list with due dates and priorities](public/screenshots/en/todos.webp) |
 
 <p align="center">
   <img src="public/screenshots/en/mobile-today.webp" width="240" alt="The tracker on a phone">
@@ -31,14 +41,16 @@
   <img src="public/screenshots/en/mobile-todos.webp" width="240" alt="Todos on a phone">
 </p>
 
+</details>
+
 ## Connect ChatGPT or Claude
 
-The connector URL is the same for everyone: `https://liberture.com/mcp`.
+The hosted app exposes a [Model Context Protocol (MCP)](https://liberture.com/docs) server at `https://liberture.com/mcp`. Connect with OAuth, then choose what the assistant can do under **Settings → Assistants**. Ledger access and habit deletion are off by default.
 
 - **Claude:** Settings → Connectors → Add custom connector, paste the URL, press Connect and approve. [Guide](https://liberture.com/guides/connect-claude-to-your-habit-tracker)
 - **ChatGPT:** Settings → Apps → Advanced, turn on developer mode, Create, paste the URL, choose OAuth and approve. [Guide](https://liberture.com/guides/track-habits-with-chatgpt)
 
-Then ask "what's left today?". Technical reference: [/docs](https://liberture.com/docs) (MCP tools, scopes, the `/api/v1` REST API and the OpenAPI schema).
+Try a read first: **“What's left today?”** Then enable completion logging and ask **“Mark Walk after lunch done for yesterday.”** Keep Week open to see the change. The [API reference](https://liberture.com/docs) covers tools, scopes, REST endpoints and OpenAPI.
 
 When new tools ship, ChatGPT and Claude keep their old tool list until you refresh the connector. Settings → Assistants shows when each one is behind; steps: [/docs/updates](https://liberture.com/docs/updates). How the tracking works: [connector updates](docs/assistants/connector-updates.md).
 
@@ -52,19 +64,31 @@ When new tools ship, ChatGPT and Claude keep their old tool list until you refre
 
 ## Development
 
+Use Node.js 24, pnpm 10 and a dedicated PostgreSQL database. From a fresh clone:
+
 ```bash
+git clone https://github.com/Liberture/liberture.git
+cd liberture
 pnpm install
 cp .env.example .env          # set DATABASE_URL (PostgreSQL)
+```
+
+Set `DATABASE_URL` in `.env` to your local database before running:
+
+```bash
 pnpm exec prisma db push      # create/update tables
 pnpm exec tsx scripts/seed-marketplace-protocols.ts   # protocol library
 pnpm dev
 ```
+
+Open [localhost:3000/tracker/habits](http://localhost:3000/tracker/habits). Run `pnpm test` for the test suite and `pnpm exec tsc --noEmit` for type checking.
 
 Directory records and article bodies live in PostgreSQL. Use the Directory section in the admin panel to create and edit entries, or restore a database backup for a populated local preview.
 
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string (shared by Prisma and the tracker) |
+| `APP_ORIGIN` | Set the public origin on other hosts so Nostr sign-in can verify the request URL |
 | `ADMIN_NOSTR_PUBKEYS` | Optional. Comma-separated hex pubkeys allowed into `/admin` |
 | `ADMIN_SECRET` | Optional. Bearer secret for the tracker's admin endpoints |
 | `HABIT_TRACKER_TIME_ZONE` | Optional. Default time zone for "today" in the assistant API |
@@ -83,7 +107,7 @@ app/api/v1/        assistant REST API (also exposed as MCP tools at /mcp)
 app/oauth/         OAuth authorize/token/register for ChatGPT and Claude
 components/habits/ tracker, landing, docs and sign-in UI
 lib/habits/        tracker logic: storage, streaks, protocols, MCP, OAuth, Nostr
-lib/translations.ts  all UI copy, English and Spanish
+messages/           English and Spanish translations
 prisma/            schema (content and habit tables)
 ```
 
@@ -94,6 +118,10 @@ For production configuration, backup scheduling, and restore checks, see [Produc
 Publishing a stable GitHub Release deploys its tagged commit to liberture.com. See the [release procedure](docs/operations/releases.md) and [changelog](CHANGELOG.md). A Docker setup (`Dockerfile`, `compose.liberture-habits.yaml`) runs the same app with its own Postgres.
 
 Reminders that arrive with the app closed need VAPID keys in the server environment; setup, behaviour and testing are in [push reminders](docs/operations/reminders.md).
+
+## Contributing
+
+Browse [open issues](https://github.com/Liberture/liberture/issues) and [milestones](https://github.com/Liberture/liberture/milestones). For a bug, include the steps, expected result, browser and screen size. Use sample data in screenshots and keep private keys and tokens out of reports. See [AGENTS.md](AGENTS.md) for repository conventions.
 
 ## License
 

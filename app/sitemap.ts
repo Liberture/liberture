@@ -5,7 +5,7 @@ import { getEntitySlugMap } from "@/lib/i18n/entity-slugs.server"
 import { profilePath } from "@/lib/directory/profile-path"
 import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
-import { GUIDES_UPDATED, guideImages, guidesFor, screenshotSrc } from '@/lib/guides';
+import { GUIDES_UPDATED, guideDates, guideImages, guidesFor, screenshotSrc } from '@/lib/guides';
 import { absoluteUrl, protocolImage, standaloneHabitImage } from '@/lib/habits/protocols/images'
 import { STANDALONE_HABITS } from '@/lib/habits/protocols/catalog'
 
@@ -68,7 +68,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/guides`, lastModified: new Date(GUIDES_UPDATED), changeFrequency: 'weekly', priority: 0.8 },
     ...guidesFor('en').articles.map((guide) => ({
       url: `${baseUrl}/guides/${guide.slug}`,
-      lastModified: new Date(GUIDES_UPDATED),
+      lastModified: new Date(guideDates(guide.slug).modified),
       changeFrequency: 'monthly' as const,
       priority: 0.7,
       images: guideImages(guide),
@@ -82,7 +82,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/docs/updates` },
     { url: `${baseUrl}/about`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/contact`, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${baseUrl}/media-kit`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${baseUrl}/media-kit`, changeFrequency: 'monthly', priority: 0.4,
+      images: ['tracker-week','matrix','morning','ledger','learn','welcome'].map(key => `${baseUrl}${screenshotSrc('en', key)}`) },
     { url: `${baseUrl}/terms`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${baseUrl}/privacy`, changeFrequency: 'yearly', priority: 0.3 },
   ];

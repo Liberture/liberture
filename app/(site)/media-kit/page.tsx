@@ -1,5 +1,6 @@
 "use client"
-import { useTranslations as useUiCopy } from "next-intl"
+import { useLocale, useTranslations as useUiCopy } from "next-intl"
+import NextImage from 'next/image'
 
 import { HelpTooltip } from "@/components/ui/tooltip"
 import { useState, useCallback } from 'react'
@@ -405,6 +406,7 @@ function SVGPreview({ svg, className = '' }: { svg: string; className?: string }
 // ---------------------------------------------------------------------------
 
 export default function MediaKitPage() {
+  const locale = useLocale()
   const uiCopy = useUiCopy("publicCopy.mediaKit")
 
   const pillarCopy = useUiCopy("publicCopy.pillars")
@@ -487,6 +489,19 @@ export default function MediaKitPage() {
           </div>
 
           {/* ============================================================= */}
+          <section className="mb-16">
+            <h2 className="mb-3 text-2xl font-semibold">{uiCopy('screenshots')}</h2>
+            <p className="mb-6 text-muted-foreground">{uiCopy('demoData')}</p>
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {(['tracker-week', 'matrix', 'morning', 'ledger', 'learn', 'welcome'] as const).map(key => {
+                const src = `/screenshots/${locale}/${key}.webp`
+                return <a key={key} download={`liberture-${key}-${locale}.webp`} href={src} className="overflow-hidden rounded-xl border border-border hover:border-primary">
+                  <NextImage width={1600} height={1000} sizes="(min-width:1024px) 380px, 100vw" src={src} alt="" />
+                  <span className="flex items-center justify-between gap-2 p-4">{uiCopy(`shots.${key}`)}<Download aria-hidden className="size-4" /></span>
+                </a>
+              })}
+            </div>
+          </section>
           {/* 1. LOGO                                                       */}
           {/* ============================================================= */}
           <section className="mb-20">

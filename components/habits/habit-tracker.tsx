@@ -128,9 +128,10 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
 
   const [showArchived, setShowArchived] = useState(false)
   const [timeOfDayFilter, setTimeOfDayFilter] = useState<string | null>(null)
-  const tourStartedOn = useRef("")
+  const [quietDay, setQuietDay] = useState("")
   const [tourIds, setTourIds] = useState<string[] | null>(null)
   const [showMorningDashboard, setShowMorningDashboard] = useState(false)
+  const [expandedMorning, setExpandedMorning] = useState(false)
   const [dates, setDates] = useState<Date[]>([])
   // Stats period, shared by the summary and the detailed charts. Last 7 days.
   const [statsRange, setStatsRange] = useState<DateRange>(() => defaultRange())
@@ -233,29 +234,37 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
 
   // Morning dashboard: once per day between 05:00 and 11:00 unless turned off
   // in Preferences or already dismissed today (saved, so it follows the
-  // account). `?view=morning` opens it explicitly, at any hour.
+  // account). `?morning=1` opens it explicitly, at any hour.
   const morningHandledRef = useRef(false)
   useEffect(() => {
-    if (tourIds !== null || isLoading || !onboardingState.completed || habits.length === 0) return
+    if (activeView !== "habits" || linkedItemId) {
+      morningHandledRef.current = false
+      setExpandedMorning(false)
+      setShowMorningDashboard(false)
+      return
+    }
+    if (tourIds !== null || isLoading || !onboardingState.completed || !habits.length) return
     const today = format(new Date(), "yyyy-MM-dd")
     if (morningRequested && !morningHandledRef.current) {
       morningHandledRef.current = true
+      setExpandedMorning(true)
       setShowMorningDashboard(true)
       return
     }
-    if (tourStartedOn.current === today || !preferences.morningDashboard || preferences.morningDashboardDismissedOn === today) return
+    if (!preferences.morningDashboard || preferences.morningDashboardDismissedOn === today) return
     let legacyDismissed = false
     try {
       legacyDismissed = localStorage.getItem("morning-dashboard-shown") === today
     } catch {}
     const hour = new Date().getHours()
-    if (hour >= 5 && hour < 11 && !legacyDismissed) setShowMorningDashboard(true)
+    setShowMorningDashboard(hour >= 5 && hour < 11 && !legacyDismissed)
     // `dates` changes on day rollover, so a tab left open overnight
     // re-evaluates the morning dashboard for the new day.
-  }, [tourIds, isLoading, onboardingState.completed, habits.length, dates, morningRequested, preferences.morningDashboard, preferences.morningDashboardDismissedOn])
+  }, [activeView, linkedItemId, tourIds, isLoading, onboardingState.completed, habits.length, dates, morningRequested, preferences.morningDashboard, preferences.morningDashboardDismissedOn])
 
   const dismissMorningDashboard = useCallback(() => {
     setShowMorningDashboard(false)
+    setExpandedMorning(false)
     updatePreferences({ morningDashboardDismissedOn: format(new Date(), "yyyy-MM-dd") })
   }, [updatePreferences])
 
@@ -338,21 +347,30 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
   }
 
   // New users: the wizard — unless an assistant is already connected (handed off above).
-  if (activeView !== "challenges" && !onboardingState.completed && (connections?.length || (connections === null && !connectionCheckTimedOut))) {
+  const welcome = activeView === "habits" && !linkedItemId && !habits.length && !onboardingState.completed
+  if (welcome && (connections?.length || (connections === null && !connectionCheckTimedOut))) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background">
         <p className="text-muted-foreground">{t.loadingHabits}</p>
       </div>
     )
   }
-  if (activeView !== "challenges" && !onboardingState.completed) {
+  if (welcome) {
     return (
       <OnboardingFlow
+        onCreate={() => {
+          setQuietDay(format(new Date(), "yyyy-MM-dd"))
+          actions.handleOnboardingSkip()
+          openAddDialog()
+        }}
+        onBrowse={() => {
+          actions.handleOnboardingSkip()
+          switchActiveView("catalog")
+        }}
         onComplete={(selected, onboarding) => {
           actions.handleOnboardingComplete(selected, onboarding)
           switchActiveView("habits")
-          tourStartedOn.current = format(new Date(), "yyyy-MM-dd")
-          setTourIds(selected.map(habit => habit.id))
+          setQuietDay(format(new Date(), "yyyy-MM-dd"))
         }}
         onSkip={actions.handleOnboardingSkip}
       />
@@ -360,6 +378,23 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
   }
 
   const pending = isSaving || (isDirty && !saveFailed)
+  const today = format(new Date(), "yyyy-MM-dd")
+  const canPrompt = activeView === "habits" && !linkedItemId && !settingsTab && !habitDialog && tourIds === null &&
+    (quietDay !== today || morningRequested) && habits.some(h => !h.archived)
+  const morningVisible = canPrompt && showMorningDashboard &&
+    (expandedMorning || (preferences.morningDashboard && preferences.morningDashboardDismissedOn !== today))
+  const morning = morningVisible && (
+    <MorningDashboard
+      habits={habits}
+      completions={completions}
+      profile={storageData?.profile}
+      compact={!expandedMorning}
+      onExpand={() => setExpandedMorning(true)}
+      onDismiss={dismissMorningDashboard}
+      onToggleHabit={toggleToday}
+      weekStartsOn={preferences.weekStartsOn}
+    />
+  )
   const statusKind = pending ? "saving" : saveResult?.kind
   const StatusIcon = statusKind === "saving" ? Loader2 : statusKind === "saved" ? Check : CircleAlert
   const statusLabel = statusKind === "saving" ? t.saving : statusKind === "saved" ? t.saved
@@ -422,6 +457,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
               <AssistantStartCard connected={connectedKinds} onDismiss={actions.dismissAssistantCard} />
             )}
 
+            {!expandedMorning && morning}
             <BackupReminder habits={habits} lastBackupAt={storageData?.lastBackupAt} onExport={actions.exportData} />
 
             <TabsContent value={effectiveLayout} className={effectiveLayout !== "day" ? "lg:flex lg:flex-1 lg:flex-col" : undefined}>
@@ -607,7 +643,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
               className="grid size-11 place-items-center rounded-full border border-border bg-card text-foreground shadow-md hover:text-primary focus-visible:ring-2 focus-visible:ring-ring"
               onClick={() => {
                 setTimeOfDayFilter(null)
-                tourStartedOn.current = format(new Date(), "yyyy-MM-dd")
+                setQuietDay(format(new Date(), "yyyy-MM-dd"))
                 setTourIds(habits.filter(habit => !habit.archived).map(habit => habit.id))
               }}>
               <BookOpen aria-hidden className="size-5" />
@@ -686,20 +722,10 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {showMorningDashboard && (
-        <MorningDashboard
-          habits={habits}
-          completions={completions}
-          profile={storageData?.profile}
-          onStartDay={dismissMorningDashboard}
-          onDismiss={dismissMorningDashboard}
-          onToggleHabit={toggleToday}
-          weekStartsOn={preferences.weekStartsOn}
-        />
-      )}
+      {expandedMorning && morning}
 
       <NotificationManager
-        showPrompt={activeView !== "challenges"}
+        showPrompt={canPrompt && !morningVisible && preferences.morningDashboardDismissedOn !== today && completions.some(c => c.completed)}
         habits={habits}
         completions={completions}
         enabled={!isLoading && preferences.notifications}

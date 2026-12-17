@@ -593,7 +593,7 @@
         },
         {
           "title": "Agregá tus primeros hábitos",
-          "body": "Elegí un protocolo del catálogo (luz de la mañana, trabajo profundo, una caminata diaria) o agregá los tuyos. Empezá con dos o tres."
+          "body": "Elegí Armá tu primer hábito para registrar una caminata o Explorar rutinas para empezar con un protocolo. Con Explorar por mi cuenta entrás sin configurar nada."
         },
         {
           "title": "Conectá ChatGPT o Claude",
@@ -607,7 +607,7 @@
       "chatgptGuide": "Registrar hábitos con ChatGPT",
       "claudeGuide": "Conectar Claude",
       "voiceGuide": "Registrar hábitos por voz",
-      "shotAlt": "El registro de hábitos de Liberture con los hábitos de hoy, una mejor racha de 14 días y 67% de cumplimiento semanal",
+      "shotAlt": "Vista diaria con hábitos programados, progreso de hoy y cumplimiento de los últimos siete días",
       "faqTitle": "Preguntas",
       "faq": [
         {
@@ -628,7 +628,7 @@
         },
         {
           "q": "¿Qué puede ver el asistente?",
-          "a": "Solo tus datos de hábitos, dentro de los permisos que elijas. Borrar hábitos está apagado por defecto y podés desconectar cualquier asistente al instante."
+          "a": "Los permisos pueden incluir hábitos, tareas, eventos y exportaciones. Por defecto no se permite borrar, acceder al libro contable ni publicar tarjetas. Revisá Ajustes → Asistentes de voz."
         }
       ]
     },
@@ -637,7 +637,7 @@
       "eyebrow": "Guías",
       "title": "Guías",
       "heading": "Sacale más provecho a tu registro de hábitos",
-      "lead": "Guías paso a paso para registrar hábitos con ChatGPT y Claude, hacerlo por voz, armar rutinas con protocolos basados en evidencia y entender tu progreso.",
+      "lead": "Armá una rutina, revisá tu semana o registrá hábitos por voz con ChatGPT y Claude. Explorá las guías de tareas, aprendizaje y finanzas personales.",
       "metaTitle": "Guías del registro de hábitos: ChatGPT, Claude, voz y protocolos",
       "metaDescription": "Guías paso a paso para registrar tus hábitos con ChatGPT o Claude, hacerlo por voz, armar rutinas con protocolos basados en evidencia y leer tus estadísticas.",
       "readGuide": "Leer la guía",
@@ -659,7 +659,7 @@
           "excerpt": "Conectá ChatGPT una vez y va a poder leer tus hábitos, marcarlos como hechos y contarte cómo te fue en la semana.",
           "minutes": "4",
           "hero": "tracker-today",
-          "heroAlt": "Registro de hábitos de Liberture con los hábitos de hoy, una mejor racha de 14 días y 67% de cumplimiento en 7 días",
+          "heroAlt": "Vista diaria de Liberture con hábitos programados y cumplimiento semanal",
           "howTo": true,
           "sections": [
             {
@@ -672,7 +672,7 @@
             {
               "heading": "Paso 1: Creá tu tracker",
               "paragraphs": [
-                "Abrí el tracker y creá una cuenta. No hay email ni contraseña: tu clave Nostr es tu cuenta, así que guardala cuando aparezca. Agregá uno o dos hábitos, o un protocolo entero del catálogo. De eso te va a hablar ChatGPT."
+                "Entrá con tu clave Nostr o creá una y guardá una copia privada. Elegí Armá tu primer hábito y poné un nombre que lo distinga, como Caminar después de almorzar. Si ya usás el tracker, agregá el hábito desde la vista diaria. Nunca pegues tu clave privada en ChatGPT."
               ],
               "image": {
                 "key": "mobile-today",
@@ -813,7 +813,7 @@
           "excerpt": "Registro de hábitos sin manos: decilo en voz alta mientras hacés el café y el tracker se actualiza al instante.",
           "minutes": "3",
           "hero": "mobile-today",
-          "heroAlt": "Registro de hábitos de Liberture en un celular con los hábitos de hoy y una mejor racha de 14 días",
+          "heroAlt": "Hábitos programados y registros de hoy en el celular",
           "howTo": false,
           "sections": [
             {
@@ -825,7 +825,7 @@
             {
               "heading": "Antes de empezar",
               "paragraphs": [
-                "Conectá tu asistente una vez (mirá las guías de ChatGPT y Claude). En ChatGPT, elegí Always allow la primera vez que pida usar Liberture, así la voz nunca se frena a confirmar."
+                "Conectá el asistente con la guía de ChatGPT o Claude. Primero pedile que lea la lista de hoy. Si dos hábitos suenan parecidos, decí el nombre completo y la fecha. Revisá qué cambio te pide autorizar antes de aceptarlo."
               ]
             },
             {
@@ -925,6 +925,11 @@
               ]
             },
             {
+              "heading": "Consultá el resumen de la mañana",
+              "paragraphs": ["Abrí Hábitos entre las 5 y las 11. El resumen cuenta todos los hábitos de hoy, pero solo te propone los pendientes de la mañana. Tocá uno para registrarlo o abrí el resumen completo. La × lo oculta por hoy. Para desactivarlo, entrá en Preferencias."],
+              "image": {"key":"morning","alt":"Resumen matutino con un hábito pendiente sobre la vista diaria","caption":"El total incluye los hábitos de la tarde y la noche."}
+            },
+            {
               "heading": "Empezá de a poco",
               "paragraphs": [
                 "Arrancá con dos o tres hábitos. Después de dos semanas, la vista semanal te muestra cuáles quedaron. Sumá el siguiente protocolo recién cuando los primeros te salgan solos."
@@ -971,7 +976,7 @@
               ],
               "image": {
                 "key": "statistics",
-                "alt": "Barras de rendimiento de nueve hábitos entre 29% y 100% en siete días",
+                "alt": "Estadísticas de cumplimiento por hábito durante el período seleccionado",
                 "caption": "Rendimiento por hábito: los flojos saltan a la vista."
               }
             },
@@ -986,6 +991,11 @@
               "paragraphs": [
                 "La tendencia muestra los totales por día; el resumen del año es un mapa de calor de cada día; la constancia semanal marca las semanas perfectas y las que quedaron debajo del 50%. Juntas te dicen si una caída fue una mala semana o un bajón lento."
               ]
+            },
+            {
+              "heading": "Fijate si siempre queda libre el mismo día",
+              "paragraphs": ["En una pantalla amplia, abrí Hábitos → Matriz. Seguí una fila antes de comparar hábitos. Si las caminatas que faltan coinciden con días de reuniones, probá un recorrido más corto esos días. Una casilla vacía no distingue entre una caminata que no hiciste y una que olvidaste registrar."],
+              "image": {"key":"matrix","alt":"Matriz con una fila por hábito y una columna por fecha","caption":"Compará el mismo hábito a lo largo del tiempo antes de cambiar su frecuencia."}
             },
             {
               "heading": "En el celular",
@@ -1016,7 +1026,7 @@
           "slug": "habit-tracker-privacy-and-permissions",
           "title": "Controlá qué puede ver y hacer tu asistente de IA",
           "description": "Elegí exactamente qué puede hacer ChatGPT o Claude en tu registro de hábitos, desde leer estadísticas hasta borrar hábitos, y desconectá cualquier asistente al instante.",
-          "excerpt": "Diez interruptores deciden qué pueden hacer los asistentes conectados. Borrar cualquier cosa está apagado hasta que lo actives.",
+          "excerpt": "Revisá el acceso a hábitos, exportaciones y movimientos financieros antes de conectar un asistente.",
           "minutes": "3",
           "hero": "assistant-permissions",
           "heroAlt": "Asistentes conectados, ChatGPT y Claude, con permisos para leer, registrar, tareas, calendario y hábitos",
@@ -1036,7 +1046,7 @@
             {
               "heading": "Los permisos",
               "paragraphs": [
-                "Todos los permisos están activados por defecto, salvo los dos de borrar. Los cambios se aplican desde el siguiente pedido:"
+                "Por defecto no se permite borrar, acceder al libro contable ni publicar tarjetas. Los cambios se aplican desde el siguiente pedido:"
               ],
               "bullets": [
                 "Leer: hábitos, rachas, estadísticas, tareas, calendario, catálogo y recomendaciones.",
@@ -1047,6 +1057,8 @@
                 "Editar hábitos: renombrar, cambiar descripción, días u horario, archivar.",
                 "Borrar hábitos: apagado hasta que lo actives.",
                 "Borrar tareas, proyectos y eventos: apagado hasta que lo actives.",
+                "Libro contable: leer y modificar movimientos financieros. Dejalo desactivado si solo querés ayuda con los hábitos.",
+                "Publicar tarjetas: proporcionar un lote diario de tarjetas de aprendizaje.",
                 "Ajustes: ver y cambiar tu perfil, preferencias y avisos del coach.",
                 "Exportar: descargar una copia completa en JSON."
               ]
@@ -1179,7 +1191,7 @@
         "secretKeyTitle": "Clave secreta (nsec)",
         "secretKeyHint": "Entrá con una clave que ya tenés",
         "createTitle": "Soy nuevo — crear una cuenta",
-        "createHint": "Generá una clave, guardala y empezá",
+        "createHint": "Creá una clave de acceso y guardá una copia privada. No hay recuperación de contraseña.",
         "tabHaveKey": "Tengo una clave",
         "tabNew": "Soy nuevo",
         "nsecLabel": "Tu clave secreta (nsec)",
@@ -1236,6 +1248,10 @@
         "cancelSignature": "Cancelar inicio de sesión"
       },
       "onboardingFlow": {
+        "intro": "Empezá con un hábito sencillo. Podés cambiar el horario cuando quieras.",
+        "browse": "Explorar rutinas",
+        "guided": "Ayudame a elegir hábitos",
+        "explore": "Explorar por mi cuenta",
         "welcomeTitle": "Bienvenido a Liberture",
         "buildTitle": "Armá tu primer hábito",
         "stepOf": "Paso {current} de {total}",
@@ -1593,6 +1609,9 @@
         "allDone": "Todos los hábitos hechos. Día cumplido.",
         "percentDone": "{percent}% de los hábitos de hoy hechos.",
         "startMorningWith": "Arrancá la mañana con",
+        "expand": "Abrir resumen matutino",
+        "summary": "Resumen matutino",
+        "dayProgress": "Hoy: {completed} de {total} hábitos completados",
         "todaysPassage": "El pasaje de hoy",
         "todaysIntention": "La intención de hoy",
         "intentionBody": "Cada pequeña acción de hoy construye a la persona en la que te estás convirtiendo. Enfocate en la constancia, no en la perfección.",
@@ -2435,7 +2454,7 @@
             "matrix": "Matriz"
           },
           "morningDashboard": "Panel de la mañana",
-          "morningDashboardHint": "Un resumen de tu día cuando abrís la app a la mañana.",
+          "morningDashboardHint": "Mostrá un resumen en Hábitos de 5 a 11 de la mañana. Abrilo para ver los detalles.",
           "defaultReminderTime": "Hora de recordatorio predeterminada",
           "defaultReminderTimeHint": "Se completa sola al crear un hábito. Dejala vacía para no tener recordatorio.",
           "clearTime": "Borrar"
@@ -3747,7 +3766,7 @@
           "Agregá el protocolo de luz de la mañana."
         ],
         "privacyTitle": "Privacidad",
-        "privacy": "Conectarlo le da a tu asistente acceso solo a tus datos de hábitos, dentro de los permisos que elijas. Cuando lo usás, los datos viajan de este servidor al proveedor del asistente (OpenAI o Anthropic), bajo sus términos. Desconectalo en Ajustes → Asistentes de voz y el acceso se corta al instante."
+        "privacy": "En Ajustes → Asistentes de voz podés revisar el acceso a hábitos, tareas, eventos y exportaciones. Los datos pedidos por el asistente van a su proveedor bajo sus condiciones. Desconectalo para impedir nuevas consultas."
       },
       "chatgpt": {
         "title": "Conectar ChatGPT",
@@ -3897,7 +3916,7 @@
       },
       "permissions": {
         "title": "Permisos",
-        "lead": "Todos los permisos están activados hasta que los apagues, salvo los dos que borran cosas (hábitos; tareas, proyectos y eventos), que quedan apagados hasta que los actives. Los cambios aplican desde el siguiente pedido.",
+        "lead": "Por defecto no se permite borrar, acceder al libro contable ni publicar tarjetas. Revisá los demás permisos antes de conectar un asistente. Los cambios se aplican desde el siguiente pedido.",
         "where": "Se cambian en Ajustes → Asistentes de voz → Qué puede hacer tu asistente.",
         "tableScope": "Permiso",
         "tableAllows": "Permite",

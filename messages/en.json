@@ -593,7 +593,7 @@
         },
         {
           "title": "Add your first habits",
-          "body": "Pick a protocol from the catalog (morning light, deep work, a daily walk) or add your own. Start with two or three."
+          "body": "Choose Build Your First Habit to add a walk, or Browse routines to start with a protocol. Choose Explore on my own to open the tracker without setup."
         },
         {
           "title": "Connect ChatGPT or Claude",
@@ -607,7 +607,7 @@
       "chatgptGuide": "Track habits with ChatGPT",
       "claudeGuide": "Connect Claude",
       "voiceGuide": "Log habits by voice",
-      "shotAlt": "The Liberture habit tracker with today's habits, a 14-day best streak and a 67% weekly completion rate",
+      "shotAlt": "Day view showing scheduled habits, today's progress and the seven-day completion rate",
       "faqTitle": "Questions",
       "faq": [
         {
@@ -628,7 +628,7 @@
         },
         {
           "q": "What can the assistant see?",
-          "a": "Only your habit data, within the permissions you choose. Deleting habits is off by default, and you can disconnect any assistant instantly."
+          "a": "Permissions can include habits, tasks, calendar entries and exports. Deletion, Ledger access and publishing cards are off by default. Review access in Settings → Voice assistants."
         }
       ]
     },
@@ -637,7 +637,7 @@
       "eyebrow": "Guides",
       "title": "Guides",
       "heading": "Get more out of your habit tracker",
-      "lead": "Step-by-step guides for tracking habits with ChatGPT and Claude, logging them by voice, building routines from evidence-based protocols and reading your progress.",
+      "lead": "Start a routine, review your week or log habits by voice with ChatGPT and Claude. Explore practical guides to tasks, learning and personal finances.",
       "metaTitle": "Habit Tracker Guides: ChatGPT, Claude, Voice and Protocols",
       "metaDescription": "Step-by-step guides to track your habits with ChatGPT or Claude, log them by voice, build routines from evidence-based protocols and read your statistics.",
       "readGuide": "Read the guide",
@@ -659,7 +659,7 @@
           "excerpt": "Connect ChatGPT once and it can read your habits, mark them done and tell you how your week went.",
           "minutes": "4",
           "hero": "tracker-today",
-          "heroAlt": "Liberture habit tracker showing today's habits, a 14-day best streak and a 67% 7-day completion rate",
+          "heroAlt": "Liberture Day view with scheduled habits and weekly completion rate",
           "howTo": true,
           "sections": [
             {
@@ -672,7 +672,7 @@
             {
               "heading": "Step 1: Create your tracker",
               "paragraphs": [
-                "Open the tracker and create an account. There's no email or password: your Nostr key is your account, so save it when it's shown. Add a habit or two, or a whole protocol from the catalog. Those are what ChatGPT will talk about."
+                "Sign in with a Nostr key or create one and store a private backup. Choose Build Your First Habit and give it a distinct name, like Walk after lunch. If you already have a tracker, use Add habit. Never paste your private key into ChatGPT."
               ],
               "image": {
                 "key": "mobile-today",
@@ -813,7 +813,7 @@
           "excerpt": "Hands-free habit tracking: say it out loud while you make coffee, and the tracker updates instantly.",
           "minutes": "3",
           "hero": "mobile-today",
-          "heroAlt": "Liberture habit tracker on a phone showing today's habits and a 14-day best streak",
+          "heroAlt": "Today's scheduled habits and check-ins on a phone",
           "howTo": false,
           "sections": [
             {
@@ -825,7 +825,7 @@
             {
               "heading": "Before you start",
               "paragraphs": [
-                "Connect your assistant once (see the guides for ChatGPT and Claude). In ChatGPT, choose Always allow the first time it asks to use Liberture, so voice never pauses to confirm."
+                "Connect your assistant using the ChatGPT or Claude guide. First ask it to read today's list. If two habits sound similar, use the full name and date when you log one. Review any approval request before allowing a change."
               ]
             },
             {
@@ -925,6 +925,11 @@
               ]
             },
             {
+              "heading": "Check the morning summary",
+              "paragraphs": ["Open Habits between 5 and 11 a.m. The summary counts all habits due today but lists only unfinished morning habits. Tap one to log it, or open the briefing for a longer review. Dismiss the summary for today with the ×. You can turn it off in Preferences."],
+              "image": {"key":"morning","alt":"Inline morning summary with an unfinished habit above the daily tracker","caption":"The count covers the whole day, including evening habits."}
+            },
+            {
               "heading": "Keep it small",
               "paragraphs": [
                 "Start with two or three habits. After two weeks, the week view shows which ones stuck. Add the next protocol only when the first ones feel automatic."
@@ -971,7 +976,7 @@
               ],
               "image": {
                 "key": "statistics",
-                "alt": "Habit performance bars from 29% to 100% for nine habits over seven days",
+                "alt": "Habit statistics comparing completion rates for the selected period",
                 "caption": "Habit performance: the weak habits stand out immediately."
               }
             },
@@ -986,6 +991,11 @@
               "paragraphs": [
                 "The completion trend shows daily totals; the year overview is a heatmap of every day; weekly consistency marks perfect weeks and the ones under 50%. Together they tell you whether a dip was one bad week or a slow slide."
               ]
+            },
+            {
+              "heading": "Check whether the same day keeps slipping",
+              "paragraphs": ["On a wide screen, open Habits → Matrix. Read across a single row before comparing habits. If most gaps in your lunchtime walk fall on meeting days, try a shorter route on those days. A blank cell alone cannot tell you whether you missed the walk or forgot to log it."],
+              "image": {"key":"matrix","alt":"Completion matrix with one row per habit and a column for each date","caption":"Compare the same habit over time before changing the schedule."}
             },
             {
               "heading": "On your phone",
@@ -1016,7 +1026,7 @@
           "slug": "habit-tracker-privacy-and-permissions",
           "title": "Control what your AI assistant can see and do",
           "description": "Choose exactly what ChatGPT or Claude may do in your habit tracker, from reading stats to deleting habits, and disconnect any assistant instantly.",
-          "excerpt": "Ten switches decide what connected assistants may do. Deleting anything is off until you turn it on.",
+          "excerpt": "Review access to habits, exports and financial records before connecting an assistant.",
           "minutes": "3",
           "hero": "assistant-permissions",
           "heroAlt": "Connected assistants ChatGPT and Claude with permission switches for reading, logging, todos, calendar and habits",
@@ -1036,7 +1046,7 @@
             {
               "heading": "The permissions",
               "paragraphs": [
-                "Every permission is on by default except the two delete switches. Changes apply to the very next request:"
+                "Deletion, Ledger access and publishing cards are off by default. Changes apply to the next request:"
               ],
               "bullets": [
                 "Read: habits, streaks, stats, todos, calendar, catalog and recommendations.",
@@ -1047,6 +1057,8 @@
                 "Edit habits: rename, change description, days or time, archive.",
                 "Delete habits: off until you turn it on.",
                 "Delete todos, projects and events: off until you turn it on.",
+                "Ledger: read and update financial records. Leave this off if you only want help with habits.",
+                "Publish cards: supply a daily set of learning cards.",
                 "Settings: read and change your profile, preferences and coach check-ins.",
                 "Export: download a full JSON backup."
               ]
@@ -1179,7 +1191,7 @@
         "secretKeyTitle": "Secret Key (nsec)",
         "secretKeyHint": "Sign in with a key you already have",
         "createTitle": "I'm new — create an account",
-        "createHint": "Generate a key, save it, and start onboarding",
+        "createHint": "Create a sign-in key and save a private backup. There is no password reset.",
         "tabHaveKey": "I have a key",
         "tabNew": "I'm new",
         "nsecLabel": "Your secret key (nsec)",
@@ -1194,7 +1206,7 @@
         "backupWarningAfter": " your habits for you.",
         "newKeyLabel": "Your new secret key",
         "copyKey": "Copy",
-        "copiedKey": "Saved",
+        "copiedKey": "Copied to clipboard",
         "publicKey": "Public: {npub}",
         "backupConfirm": "I've saved my nsec somewhere safe and understand nobody can recover it for me.",
         "createAccount": "Create my account & start",
@@ -1236,6 +1248,10 @@
         "cancelSignature": "Cancel sign-in"
       },
       "onboardingFlow": {
+        "intro": "Start with one small habit. You can change its schedule anytime.",
+        "browse": "Browse routines",
+        "guided": "Help me choose habits",
+        "explore": "Explore on my own",
         "welcomeTitle": "Welcome to Liberture",
         "buildTitle": "Build Your First Habit",
         "stepOf": "Step {current} of {total}",
@@ -1593,6 +1609,9 @@
         "allDone": "Every habit done. That's the day.",
         "percentDone": "{percent}% of today's habits done.",
         "startMorningWith": "Start your morning with",
+        "expand": "Open morning briefing",
+        "summary": "Morning check-in",
+        "dayProgress": "Today: {completed} of {total} habits done",
         "todaysPassage": "Today’s passage",
         "todaysIntention": "Today's intention",
         "intentionBody": "Every small action today builds the person you’re becoming. Focus on consistency, not perfection.",
@@ -2435,7 +2454,7 @@
             "matrix": "Matrix"
           },
           "morningDashboard": "Morning dashboard",
-          "morningDashboardHint": "A summary of your day when you open the app in the morning.",
+          "morningDashboardHint": "Show a compact summary in Habits from 5 to 11 a.m. Open it for the full briefing.",
           "defaultReminderTime": "Default reminder time",
           "defaultReminderTimeHint": "Pre-filled when you create a habit. Leave empty for no reminder.",
           "clearTime": "Clear"
@@ -3747,7 +3766,7 @@
           "Add the morning light protocol."
         ],
         "privacyTitle": "Privacy",
-        "privacy": "Connecting gives your assistant access to your habit data only, within the permissions you choose. Data goes from this server to the assistant's provider (OpenAI or Anthropic) when you use it, under their terms. Disconnect it in Settings → Voice assistants and access stops immediately."
+        "privacy": "Check Settings → Voice assistants for access to habits, tasks, events and exports. Data requested by a connected assistant goes to its provider under that provider’s terms. Disconnect to stop future requests."
       },
       "chatgpt": {
         "title": "Connect ChatGPT",
@@ -3897,7 +3916,7 @@
       },
       "permissions": {
         "title": "Permissions",
-        "lead": "Every permission is on until you switch it off, except the two that delete things (habits; todos, projects and events), which stay off until you switch them on. Changes apply to the very next request.",
+        "lead": "Deletion, Ledger access and publishing cards are off by default. Review the remaining permissions before connecting an assistant. Changes apply to the next request.",
         "where": "Change them in Settings → Voice assistants → What your assistant can do.",
         "tableScope": "Permission",
         "tableAllows": "Allows",

@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Clock } from "lucide-react"
 import { BreadcrumbSchema, JsonLd } from "@/components/seo/JsonLd"
 import { getLocale } from "next-intl/server"
 import {
-  GUIDES_UPDATED,
+  guideDates,
   GUIDE_SLUGS,
   SITE_URL,
   findGuide,
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
   if (!guide) return {}
   const alternates = translatedAlternates(`/guides/${slug}`, locale)
   const url = alternates.canonical
-  const image = { url: guideOgImage(slug), width: 1200, height: 630, alt: guide.title }
+  const image = { url: guideOgImage(slug, locale), width: 1200, height: 630, alt: guide.title }
   return {
     title: guide.title,
     description: guide.description,
@@ -49,8 +49,8 @@ export async function generateMetadata({ params }: GuidePageProps): Promise<Meta
       url,
       siteName: "Liberture",
       type: "article",
-      publishedTime: GUIDES_UPDATED,
-      modifiedTime: GUIDES_UPDATED,
+      publishedTime: guideDates(slug).published,
+      modifiedTime: guideDates(slug).modified,
       images: [image],
     },
     twitter: { card: "summary_large_image", title: guide.title, description: guide.description, images: [image.url] },
@@ -98,8 +98,8 @@ export default async function GuidePage({ params }: GuidePageProps) {
           headline: guide.title,
           description: guide.description,
           image: guideImages(guide, locale),
-          datePublished: GUIDES_UPDATED,
-          dateModified: GUIDES_UPDATED,
+          datePublished: guideDates(slug).published,
+          dateModified: guideDates(slug).modified,
           author: { "@type": "Organization", name: "Liberture", url: SITE_URL },
           publisher: { "@type": "Organization", name: "Liberture", url: SITE_URL },
           mainEntityOfPage: url,
@@ -141,7 +141,7 @@ export default async function GuidePage({ params }: GuidePageProps) {
               <Clock className="h-3.5 w-3.5" aria-hidden />
               {formatMessage(t.minutes, { n: guide.minutes })}
             </span>
-            <time dateTime={GUIDES_UPDATED}>{formatMessage(t.updated, { date: GUIDES_UPDATED })}</time>
+            <time dateTime={guideDates(slug).modified}>{formatMessage(t.updated, { date: guideDates(slug).modified })}</time>
           </p>
         </header>
 

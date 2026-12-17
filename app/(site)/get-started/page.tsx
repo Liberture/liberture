@@ -8,7 +8,7 @@ import { FAQSchema } from "@/components/seo/JsonLd"
 import { GetStartedActions } from "@/components/habits/get-started-actions"
 import { getLocale } from "next-intl/server"
 import { findProtocol } from "@/lib/habits/protocols/catalog"
-import { screenshotSize, screenshotSrc } from "@/lib/guides"
+import { findGuide, screenshotSize, screenshotSrc } from "@/lib/guides"
 import { getSiteMessages } from "@/lib/i18n/messages.server"
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -92,6 +92,7 @@ export default async function GetStartedPage() {
           <h2 className="text-2xl font-bold text-foreground">{t.guidesTitle}</h2>
           <ul className="mt-6 grid gap-4 sm:grid-cols-3">
             {[
+              ...['create-your-first-habit', 'use-liberture-on-your-phone'].map(slug => ({href:`/guides/${slug}`,label:findGuide(locale,slug)!.title})),
               { href: "/guides/track-habits-with-chatgpt", label: t.chatgptGuide },
               { href: "/guides/connect-claude-to-your-habit-tracker", label: t.claudeGuide },
               { href: "/guides/log-habits-by-voice", label: t.voiceGuide },

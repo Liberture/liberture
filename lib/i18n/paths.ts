@@ -14,6 +14,12 @@ const children: Record<string, Record<string, string>> = {
   docs: { api: "api", chatgpt: "chatgpt", claude: "claude", permissions: "permisos", updates: "novedades" },
   pillars: { work: "trabajo", sleep: "sueno", nutrition: "nutricion", mind: "mente", exercise: "ejercicio", finance: "finanzas" } satisfies Record<PillarId, string>,
   guides: {
+    "use-liberture-on-your-phone": "usar-liberture-en-el-celular",
+    "create-your-first-habit": "crear-tu-primer-habito",
+    "plan-a-week-with-habits-and-todos": "organizar-la-semana-con-habitos-y-tareas",
+    "track-expenses-with-ledger": "registrar-gastos-en-el-libro-contable",
+    "understand-multi-currency-balances": "entender-saldos-en-pesos-dolares-y-bitcoin",
+    "practice-active-recall-with-learn": "practicar-la-recuperacion-activa-con-tarjetas",
     "track-habits-with-chatgpt": "registrar-habitos-con-chatgpt",
     "connect-claude-to-your-habit-tracker": "conectar-claude-al-registro-de-habitos",
     "log-habits-by-voice": "registrar-habitos-por-voz",

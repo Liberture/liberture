@@ -60,7 +60,7 @@ function IdentityAffirmations({ items }: { items: Affirmation[] }) {
 
 interface Step1EmotionalProps {
   page: 2 | 3 | 4 | 5 | 6
-  onPageChange: (page: 2 | 3 | 4 | 5 | 6) => void
+  onPageChange: (page: 1 | 2 | 3 | 4 | 5 | 6) => void
   onStart: (habits: Habit[]) => void
 }
 
@@ -248,6 +248,7 @@ export function Step1Emotional({ page, onPageChange, onStart }: Step1EmotionalPr
         })}
       </div>
       <div className="onboarding-actions">
+        <Button variant="ghost" onClick={() => onPageChange(1)}>{app.onboardingStep2.back}</Button>
         <Button type="button" disabled={!selectedCategories.length} onClick={() => onPageChange(3)}>{t.continue}</Button>
       </div>
     </div>

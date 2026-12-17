@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.16.0
+
+Released 2026-12-17.
+
+- Start with one habit, browse routines, choose guided setup or explore the tracker directly. Assistant setup and the tutorial are optional.
+- See a compact morning check-in in Habits and open the full briefing on demand. Direct visits to other sections skip the briefing. Reminder prompts wait until after a check-in.
+- Read six new guides in English and Spanish covering first habits, mobile sign-in, weekly planning, expense tracking, multicurrency balances and learning cards. Existing guide URLs and publication dates are preserved.
+- Download updated product screenshots from the media kit. Refreshed the README, social previews, sitemap and assistant permission guidance.
+- No database migration or new server configuration is required.
+
 ## 0.15.0
 
 Released 2026-12-16.

@@ -259,6 +259,9 @@
       "contactForm": "Formulario de contacto"
     },
     "mediaKit": {
+      "screenshots": "Capturas de la aplicación",
+      "demoData": "Descargá imágenes WebP de 1600 × 1000. Las cuentas, los movimientos y las cotizaciones son de ejemplo.",
+      "shots": {"tracker-week":"Hábitos semanales","matrix":"Matriz de cumplimiento","morning":"Resumen matutino","ledger":"Libro contable","learn":"Aprender","welcome":"Bienvenida"},
       "mediaKit": "Kit de prensa",
       "brandAssetsColorsAndUsageGuidelinesForLiberture": "Recursos de marca, colores y pautas de uso de Liberture",
       "downloadAllSvg": "Descargar todos los SVG",

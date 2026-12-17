@@ -3,7 +3,7 @@
 import { HelpTooltip } from "@/components/ui/tooltip"
 import { useEffect, useId, useMemo, useRef } from "react"
 import { format } from "date-fns"
-import { ArrowRight, Check, Sunrise } from "lucide-react"
+import { ArrowRight, Check, Sunrise, X } from "lucide-react"
 
 import { Button } from "@/components/habits/ui/button"
 import { getDailyQuote } from "@/lib/habits/philosophy"
@@ -20,7 +20,7 @@ import {
 } from "@/lib/habits/pillars"
 import { isHabitDueOnDate, type WeekStart } from "@/lib/habits/habit-utils"
 import { cn } from "@/lib/utils"
-import { useDateLocale, useTranslations } from "@/components/i18n/locale-provider"
+import { useDateLocale, useLocale, useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
 
 /**
@@ -34,7 +34,8 @@ interface MorningDashboardProps {
   habits: Habit[]
   completions: HabitCompletion[]
   profile?: UserProfile
-  onStartDay: () => void
+  compact: boolean
+  onExpand: () => void
   /** Hides it for the rest of today (persisted by the parent). Escape does the same. */
   onDismiss: () => void
   /** Ticks a habit for today from the dashboard. */
@@ -47,7 +48,8 @@ export function MorningDashboard({
   habits,
   completions,
   profile,
-  onStartDay,
+  compact,
+  onExpand,
   onDismiss,
   onToggleHabit,
   weekStartsOn = 1,
@@ -58,7 +60,8 @@ export function MorningDashboard({
   const today = format(now, "yyyy-MM-dd")
   // Keyed off the date string rather than `now`, so it stays stable across
   // renders and matches what a reading habit shows for the same day.
-  const dailyQuote = useMemo(() => getDailyQuote(today), [today])
+  const locale = useLocale()
+  const dailyQuote = useMemo(() => !compact && locale === 'en' ? getDailyQuote(today) : undefined, [today, compact, locale])
   const doneIds = new Set(
     completions.filter((c) => c.date === today && c.completed).map((c) => c.habitId)
   )
@@ -78,6 +81,7 @@ export function MorningDashboard({
   const onDismissRef = useRef(onDismiss)
   onDismissRef.current = onDismiss
   useEffect(() => {
+    if (compact) return
     const previouslyFocused = document.activeElement as HTMLElement | null
     panelRef.current?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
@@ -88,15 +92,12 @@ export function MorningDashboard({
       window.removeEventListener("keydown", onKeyDown)
       previouslyFocused?.focus?.()
     }
-  }, [])
+  }, [compact])
 
-  // Morning habits first; with none tagged morning, the earliest of today's
-  // so the list is never empty while something is still due.
-  const morningTagged = activeHabits.filter((h) => h.timeOfDay === "morning")
-  const morningHabits = (morningTagged.length > 0
-    ? [...morningTagged].sort((a, b) => (b.priority || 3) - (a.priority || 3))
-    : [...activeHabits].sort((a, b) => (a.time || "").localeCompare(b.time || ""))
-  ).slice(0, 3)
+  const morningHabits = activeHabits
+    .filter(h => h.timeOfDay ? h.timeOfDay === 'morning' : h.time && h.time < '12:00')
+    .sort((a,b) => Number(doneIds.has(a.id)) - Number(doneIds.has(b.id)) || (a.time || '').localeCompare(b.time || ''))
+    .slice(0, 3)
 
   const total = activeHabits.length
   const completed = activeHabits.filter((h) => doneIds.has(h.id)).length
@@ -114,6 +115,22 @@ export function MorningDashboard({
 
   const greeting = profile?.name ? formatMessage(t.greetingWithName, { name: profile.name }) : t.greeting
 
+  const close = <Button variant="ghost" size="icon" aria-label={t.dismiss} onClick={onDismiss}><X /></Button>
+  if (compact) return (
+    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-border bg-card/70 p-4">
+      <div className="flex items-center gap-2"><Sunrise className="size-5 text-exercise" />
+        <h2 className="flex-1 font-semibold">{t.summary}</h2>{close}</div>
+      <p className="mb-2 text-sm text-muted-foreground">{formatMessage(t.dayProgress, { completed, total })}</p>
+      <ul>{morningHabits.filter(habit => !doneIds.has(habit.id)).map(habit => (
+        <li key={habit.id}><button type="button" className="flex w-full min-h-11 items-center gap-3 border-t border-border text-left text-sm hover:text-primary"
+          aria-label={formatMessage(t.markDone, { name: habit.name })} onClick={() => onToggleHabit?.(habit.id)}>
+          <span className="size-4 shrink-0 rounded-full border border-current" /><span className="flex-1 break-words">{habit.name}</span><span className="font-mono">{habit.time}</span>
+        </button></li>
+      ))}</ul>
+      <Button variant="ghost" className="mt-2" onClick={onExpand}>{t.expand}<ArrowRight /></Button>
+    </section>
+  )
+
   return (
     <div
       ref={panelRef}
@@ -129,6 +146,7 @@ export function MorningDashboard({
         <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-border bg-card/70 shadow-2xl backdrop-blur-xl">
           {/* ── Header ── */}
           <header className="border-b border-border/60 px-6 py-6 sm:px-8">
+            <div className="float-right">{close}</div>
             <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
               <Sunrise className="h-3.5 w-3.5 text-exercise" aria-hidden />
               {format(now, "EEEE, d MMMM", { locale: dateLocale })}
@@ -233,10 +251,7 @@ export function MorningDashboard({
 
           {/* ── Actions ── */}
           <footer className="flex items-center justify-between gap-3 border-t border-border/60 px-6 py-4 sm:px-8">
-            <Button variant="ghost" onClick={onDismiss} className="text-muted-foreground">
-              {t.dismiss}
-            </Button>
-            <Button onClick={onStartDay} size="lg" className="gap-2">
+            <Button onClick={onDismiss} size="lg" className="gap-2">
               {t.startDay}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </Button>

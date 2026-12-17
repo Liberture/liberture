@@ -18,4 +18,5 @@ For local setup, start with the [repository README](../README.md). For the publi
 
 - [Content and search](content/README.md) identifies the directory tools and the sources for search metadata.
 - [Brand assets](design/brand.md) lists the logos, pillar icons and design tokens.
+- [Screenshots](images/README.md) and [Reddit outreach notes](content/reddit.md) pair short project introductions with demo images.
 - [Topographic patterns](design/patterns/topographic-pattern-guide.md) describes the six background illustrations.

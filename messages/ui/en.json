@@ -259,6 +259,9 @@
       "contactForm": "Contact Form"
     },
     "mediaKit": {
+      "screenshots": "Product screenshots",
+      "demoData": "Download full-size WebP images (1600 × 1000). Accounts, transactions and rates are examples.",
+      "shots": {"tracker-week":"Weekly habits","matrix":"Completion matrix","morning":"Morning summary","ledger":"Ledger","learn":"Learn","welcome":"Welcome screen"},
       "mediaKit": "Media Kit",
       "brandAssetsColorsAndUsageGuidelinesForLiberture": "Brand assets, colors, and usage guidelines for Liberture",
       "downloadAllSvg": "Download All SVG",

@@ -1,0 +1,282 @@
+[
+  {
+    "slug": "use-liberture-on-your-phone",
+    "title": "How to use Liberture on your phone without losing your account",
+    "description": "Back up your Nostr key, add Liberture to your home screen and check that your phone opens the same habits as your computer.",
+    "excerpt": "The difference between installing the app, signing in and backing up your data.",
+    "minutes": "3",
+    "hero": "mobile-today",
+    "heroAlt": "Daily habits and navigation in the mobile tracker",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Keep the same identity",
+        "paragraphs": [
+          "Already tracking habits on a computer? Leave that session open while you set up the phone. A new Nostr key creates a separate identity. Sign in with the same signer or the secret key you backed up. A public identifier beginning with npub cannot sign you in.",
+          "If this is your first device, choose the new account option. Save the secret key in a secure location such as a password manager. Copying it to the clipboard is only an intermediate step. Verify that you can retrieve it before closing the screen. Never send it to support or an assistant."
+        ]
+      },
+      {
+        "heading": "Add the tracker to your home screen",
+        "paragraphs": [
+          "Open the tracker in the phone’s browser rather than inside a messaging app. In Safari on iPhone, open Share and choose Add to Home Screen. In Chrome on Android, look in the menu for Add to Home screen or Install app. The wording depends on your browser and version. A normal bookmark works too.",
+          "Launch the new icon. If it asks you to sign in again, use the same identity. Installing an icon does not move your key or your account."
+        ]
+      },
+      {
+        "heading": "Verify one check-in before switching devices",
+        "paragraphs": [
+          "Open Week and compare yesterday’s entries with the computer. If you see an empty tracker, verify the identity and connection before creating habits again. When both views agree, log your next real check-in and confirm it appears on the other device.",
+          "A data export and a sign-in key serve different purposes. An export is a copy of records; it cannot sign a request. If the key and all access to its signer are lost, there is no email reset."
+        ],
+        "image": {
+          "key": "mobile-week",
+          "alt": "A week of check-ins displayed on a phone",
+          "caption": "Compare a familiar date and habit before recording anything new."
+        }
+      }
+    ],
+    "steps": [
+      "Back up your key or confirm access to your existing signer.",
+      "Add the tracker to your home screen from the browser menu.",
+      "Sign in with the same identity and compare a past check-in."
+    ],
+    "related": ["create-your-first-habit", "habit-tracker-privacy-and-permissions", "log-habits-by-voice"]
+  },
+  {
+    "slug": "create-your-first-habit",
+    "title": "How to start tracking one habit in Liberture",
+    "description": "Create a habit without an AI assistant, choose a schedule and check that your first entry landed on the right day.",
+    "excerpt": "Go from the welcome screen to a first check-in with a walk after lunch.",
+    "minutes": "3",
+    "hero": "welcome",
+    "heroAlt": "Liberture welcome screen offering a first habit, routines, guided setup or direct access",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Start with a decision you can make tonight",
+        "paragraphs": [
+          "If you wrote ‘move more’ on a checklist, would a trip to the store count? Decide before you start. Try ‘Walk for ten minutes after lunch’. At the end of the day you can answer yes or no without renegotiating the goal.",
+          "Sign in with your Nostr key or generate one and save a private backup. A new key opens a different account. Choose Build Your First Habit on the welcome screen, or Add habit if you already see your day. You don't need to connect an assistant."
+        ]
+      },
+      {
+        "heading": "Choose a schedule that matches the promise",
+        "paragraphs": [
+          "Enter the name and choose an area such as Exercise. Open the schedule settings. If lunch breaks vary, try three times a week. If you walk with a friend every Monday, Wednesday and Friday, choose those days instead. A flexible target and three appointments measure different things."
+        ],
+        "image": {
+          "key": "create-habit",
+          "alt": "New habit form with name, description, area and schedule controls",
+          "caption": "Use the name for the action and the description for any exceptions."
+        }
+      },
+      {
+        "heading": "Record the walk after it happens",
+        "paragraphs": [
+          "Create the habit. In Day, tap its completion control after your walk. Open Week and check the date. If you walked yesterday and forgot to record it, select yesterday’s cell rather than today’s. Check an existing mark before tapping: a second tap can undo it.",
+          "If the habit is missing, clear the time-of-day filter and check its schedule before creating a duplicate. On the next walk, try logging from the same screen without changing any settings."
+        ],
+        "image": {
+          "key": "mobile-week",
+          "alt": "Weekly check-ins on a phone with a separate cell for each day",
+          "caption": "Use Week to correct the date of a simple check-in."
+        }
+      }
+    ],
+    "steps": [
+      "Choose Build Your First Habit or Add habit.",
+      "Enter a specific action and choose its schedule.",
+      "Create the habit, mark it done and verify the date in Week."
+    ],
+    "related": [
+      "plan-a-week-with-habits-and-todos",
+      "build-a-morning-routine-with-protocols",
+      "read-your-habit-statistics"
+    ]
+  },
+  {
+    "slug": "plan-a-week-with-habits-and-todos",
+    "title": "How to plan a week with habits, todos and a calendar",
+    "description": "Separate routines from one-off jobs, reserve time for them and review a week without counting the same work twice.",
+    "excerpt": "A weekly plan for three walks, one appointment and a project with a deadline.",
+    "minutes": "3",
+    "hero": "tracker-week",
+    "heroAlt": "Weekly habit grid with check-ins on different days",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Separate repetition from a finish line",
+        "paragraphs": [
+          "Imagine your list says ‘walk three times’, ‘replace shoes’ and ‘meet Sam at the park on Friday’. Put the walks in Habits. Put the shoes in Todos: once bought, they should disappear from the list. Put the meeting on the calendar because another person expects you at a particular time.",
+          "The meeting can also be one of the walks. A calendar entry holds the time; mark the habit only after you walk. A second habit for the meeting would inflate your total."
+        ]
+      },
+      {
+        "heading": "Give a project one next action",
+        "paragraphs": [
+          "For something larger, like preparing for a move, group the tasks under a project. Replace ‘move house’ with ‘call two movers for quotes’. Give it a due date if there’s a deadline. A deadline tells you when the quotes are needed, not when you’ll make the calls."
+        ],
+        "image": {
+          "key": "todos",
+          "alt": "Todos grouped with priority and date information",
+          "caption": "A task should have an observable finish line."
+        }
+      },
+      {
+        "heading": "Look for collisions before Monday",
+        "paragraphs": [
+          "Open Calendar. Find a free slot during business hours for the calls and keep Friday’s meeting visible. Leave at least one alternative slot for the walks if you chose a weekly target.",
+          "At the end of the week, read the check-ins in Week and the unfinished tasks in Todos separately. Two walks out of three might call for a different time. An unanswered call needs a follow-up task, not a new daily habit."
+        ],
+        "image": {
+          "key": "calendar",
+          "alt": "Calendar showing dated activities alongside scheduled work",
+          "caption": "Reserve time for the work that has to happen at a particular hour."
+        }
+      }
+    ],
+    "steps": [
+      "Put recurring actions in Habits and one-off jobs in Todos.",
+      "Reserve fixed commitments in Calendar.",
+      "Compare actual check-ins with unfinished tasks at the end of the week."
+    ],
+    "related": ["create-your-first-habit", "read-your-habit-statistics", "log-habits-by-voice"]
+  },
+  {
+    "slug": "track-expenses-with-ledger",
+    "title": "How to start a personal expense ledger without double-counting",
+    "description": "Set an opening balance, record income and expenses, and handle recurring bills in Liberture Ledger with a worked example.",
+    "excerpt": "Reconcile your first week of cash and bank activity by hand.",
+    "minutes": "3",
+    "hero": "ledger-account",
+    "heroAlt": "Ledger account with a balance, recent activity and entry controls",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Pick the moment your records begin",
+        "paragraphs": [
+          "Open Habits → Ledger. Add an account for one real place you hold money, such as your checking account. Choose its currency and enter the balance immediately before the first transaction you plan to record.",
+          "Suppose you had $500 on Monday morning, received $100 on Tuesday and spent $35 on Wednesday. If you start Monday, enter $500. If you start after Wednesday’s purchase, enter $565 and leave those two transactions out. Entering $565 plus both transactions would show $630."
+        ]
+      },
+      {
+        "heading": "Record money in and money out",
+        "paragraphs": [
+          "With the Monday opening balance, choose Income and record $100 on Tuesday. Then choose Expense, name the $35 purchase Groceries, select Food and use Wednesday’s date. Enter positive amounts: the entry type supplies the direction.",
+          "Check that the account now reads $565. If it doesn't, search Activity for the purchase and check its date, amount and account. Edit an incorrect transaction instead of inventing an expense to make the numbers match."
+        ]
+      },
+      {
+        "heading": "Keep scheduled bills separate from payments",
+        "paragraphs": [
+          "Choose Recurring expense for a monthly $15 subscription. Scheduling it should leave the balance at $565. Once you see the charge on the statement, open Recurring and confirm the payment. The balance should now be $550.",
+          "Confirmation records a payment in Liberture. It does not send money to the merchant. If you already recorded the expense manually, avoid confirming the same charge again. Compare your balance with the same cutoff on your statement before moving to another account."
+        ],
+        "image": {
+          "key": "ledger",
+          "alt": "Combined accounts view with net flow and spending by category",
+          "caption": "The overview uses sample balances. Verify each individual account before interpreting the combined chart."
+        }
+      }
+    ],
+    "steps": [
+      "Create an account with its currency and opening balance.",
+      "Record income and expenses dated after that balance.",
+      "Confirm recurring payments only after they happen."
+    ],
+    "related": [
+      "understand-multi-currency-balances",
+      "plan-a-week-with-habits-and-todos",
+      "habit-tracker-privacy-and-permissions"
+    ]
+  },
+  {
+    "slug": "understand-multi-currency-balances",
+    "title": "How to read balances in dollars, pesos and bitcoin",
+    "description": "Record a transfer between your own accounts, distinguish cash flow from account value and understand the limits of current-rate charts.",
+    "excerpt": "Why moving money can change two balances without changing your income.",
+    "minutes": "3",
+    "hero": "ledger",
+    "heroAlt": "All accounts with USD, ARS, BTC and sats display options, trend and allocation",
+    "howTo": false,
+    "steps": [],
+    "sections": [
+      {
+        "heading": "What actually changed hands?",
+        "paragraphs": [
+          "Suppose you exchange USD 100 from your checking account for ARS 145,000 in cash. In Ledger, create separate USD and ARS accounts. From checking choose Transfer, select the cash account and enter the amount sent and the actual amount received. Use the receipt rather than a reference quote.",
+          "Checking falls by USD 100 and cash rises by ARS 145,000. Nothing was earned. Recording an expense and a second income would distort both reports. If a fee appears as a separate statement charge, record that charge once. Do not subtract it again if it’s already reflected in the amount you received."
+        ]
+      },
+      {
+        "heading": "Read the units before comparing totals",
+        "paragraphs": [
+          "Open All accounts. Switch the display between USD, ARS, BTC and sats. The underlying account entries stay in their original currencies. A satoshi is one hundred-millionth of a bitcoin, so 0.001 BTC and 100,000 sats represent the same holding.",
+          "Allocation shows positive balances. Net flow excludes transfers. Neither chart is a statement of investment returns."
+        ],
+        "image": {
+          "key": "mobile-ledger",
+          "alt": "Mobile Ledger showing the combined balance, period selector and cash flow",
+          "caption": "Check the selected display unit and rate timestamp before comparing figures."
+        }
+      },
+      {
+        "heading": "Why yesterday’s value can change",
+        "paragraphs": [
+          "The trend converts each day’s balances using current reference rates and includes opening balances across the selected period. If bitcoin changes price overnight, yesterday’s converted value can change even if you made no entries. It answers ‘What would those balances be worth at these rates?’",
+          "For the value at the time of an exchange, consult the statement or trade receipt. If a reference rate is missing, check the individual account in its original currency rather than treating the missing value as zero."
+        ]
+      }
+    ],
+    "related": ["track-expenses-with-ledger", "habit-tracker-privacy-and-permissions"]
+  },
+  {
+    "slug": "practice-active-recall-with-learn",
+    "title": "How to practice active recall with Liberture Learn",
+    "description": "Try a question before revealing the answer, use the example to check your reasoning and build a small review queue.",
+    "excerpt": "Use the difference between recognizing an answer and explaining it from memory.",
+    "minutes": "2",
+    "hero": "learn",
+    "heroAlt": "A daily Learn card with its answer hidden",
+    "howTo": true,
+    "sections": [
+      {
+        "heading": "Make a prediction first",
+        "paragraphs": [
+          "Open Learn from Habits. Pick a deck and read one question. Before you reveal the answer, say your explanation in a sentence. For example: why might a fixed-rate bond lose value even if the borrower is still likely to repay?",
+          "‘Because rates changed’ names the topic. A more useful answer explains the mechanism: when new bonds pay more, buyers will pay less for the old fixed payments."
+        ]
+      },
+      {
+        "heading": "Use the example as a second question",
+        "paragraphs": [
+          "Choose Reveal answer. Compare the explanation with your prediction, then change one number or assumption. What if new bonds paid less? Try to explain the reverse case without looking. If you can repeat the example but cannot explain that change, choose Review again."
+        ],
+        "image": {
+          "key": "learn-answer",
+          "alt": "Revealed bond question with an explanation, numerical example and review control",
+          "caption": "Compare your reasoning with the explanation, not just the final answer."
+        }
+      },
+      {
+        "heading": "Keep a short review list",
+        "paragraphs": [
+          "Save a card you want as a reference. Queue one for review when you want to try it again. These are separate choices. Use the filters in the same deck to find each group; check which deck is selected if the list looks empty.",
+          "A daily batch has twelve cards. The revealed count measures answers opened, not answers correct. Tomorrow, start by explaining one difficult idea from memory before you open more cards."
+        ],
+        "image": {
+          "key": "mobile-learn",
+          "alt": "Learn on a phone with a revealed explanation and example",
+          "caption": "A single question is enough for a short practice session."
+        }
+      }
+    ],
+    "steps": [
+      "Open Learn and answer one question from memory.",
+      "Reveal the answer and test your explanation with a variation.",
+      "Save references and mark difficult questions for review."
+    ],
+    "related": ["create-your-first-habit", "plan-a-week-with-habits-and-todos"]
+  }
+]
