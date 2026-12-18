@@ -14,7 +14,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion"
  * SVG geometry attributes (r, points) back from the DOM logs console errors.
  */
 
-const PILLARS = ["#8B5CF6", "#06B6D4", "#10B981", "#EC4899", "#F59E0B", "#EAB308"]
+import { hexPositions, LOGO_DOTS as PILLARS } from "@/lib/constants/pillars"
 const W = 240
 const H = 120
 
@@ -315,10 +315,7 @@ export function ControlArt() {
 /** Assistants: two chat apps wired into Liberture's hexagon, data flowing both ways. */
 export function AssistantsArt() {
   const { ref, play } = useAnimate()
-  const hex = Array.from({ length: 6 }, (_, i) => {
-    const a = (Math.PI / 3) * i - Math.PI / 2
-    return { x: 120 + 22 * Math.cos(a), y: 60 + 22 * Math.sin(a) }
-  })
+  const hex = hexPositions(120, 60, 22)
   return (
     <Canvas svgRef={ref}>
       <defs>

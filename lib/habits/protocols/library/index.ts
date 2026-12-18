@@ -5,6 +5,7 @@ import { nutritionProtocols } from "./nutrition"
 import { sleepProtocols } from "./sleep"
 import type { SeedProtocol } from "./types"
 import { workProtocols } from "./work"
+import { PILLAR_IDS } from "../../../constants/pillars"
 
 /**
  * The protocol library.
@@ -21,11 +22,8 @@ import { workProtocols } from "./work"
 export type { SeedProtocol, SeedHabitBlueprint } from "./types"
 export { daily, on, timesPerWeek, weekdays } from "./schedule"
 
-export const protocols: SeedProtocol[] = [
-  ...workProtocols,
-  ...sleepProtocols,
-  ...nutritionProtocols,
-  ...mindProtocols,
-  ...exerciseProtocols,
-  ...financeProtocols,
-]
+const library = {
+  sleep: sleepProtocols, nutrition: nutritionProtocols, exercise: exerciseProtocols,
+  work: workProtocols, mind: mindProtocols, finance: financeProtocols,
+}
+export const protocols: SeedProtocol[] = PILLAR_IDS.flatMap(id => library[id])

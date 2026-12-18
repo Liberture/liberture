@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Grease the Groove — Exercise protocol</title>
+<title id="t">Grease the Groove</title>
 <desc id="d">Practise one lift often, never to failure — strength as a skill.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#f2a15a" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#f2a15a" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#f2a15a" stroke-linecap="round" stroke-linejoin="round"><path d="M14.4 14.4 9.6 9.6"></path><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"></path><path d="m21.5 21.5-1.4-1.4"></path><path d="M3.9 3.9 2.5 2.5"></path><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"></path></g>
-<circle cx="1148.4" cy="305.3" r="10.8" fill="#8B5CF6" filter="url(#soft)"/><circle cx="1021.9" cy="487.3" r="11.7" fill="#06B6D4" filter="url(#soft)"/><circle cx="805.5" cy="469.6" r="11.1" fill="#10B981" filter="url(#soft)"/><circle cx="718.9" cy="277.4" r="8.6" fill="#EC4899" filter="url(#soft)"/><circle cx="833.3" cy="112.3" r="10.4" fill="#F59E0B" filter="url(#soft)"/><circle cx="1051.8" cy="117.2" r="11.7" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1148.4" cy="305.3" r="10.8" fill="#06B6D4" filter="url(#soft)"/><circle cx="1021.9" cy="487.3" r="11.7" fill="#10B981" filter="url(#soft)"/><circle cx="805.5" cy="469.6" r="11.1" fill="#F59E0B" filter="url(#soft)"/><circle cx="718.9" cy="277.4" r="8.6" fill="#8B5CF6" filter="url(#soft)"/><circle cx="833.3" cy="112.3" r="10.4" fill="#EC4899" filter="url(#soft)"/><circle cx="1051.8" cy="117.2" r="11.7" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="242" height="32" rx="16" fill="#f2a15a" fill-opacity="0.14" stroke="#f2a15a" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#f2a15a"/>

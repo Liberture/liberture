@@ -1,4 +1,5 @@
 import { POMODORO_OPERATIONS } from "./pomodoro-operations"
+import { PILLAR_IDS as PILLARS } from "@/lib/constants/pillars"
 import { createHash } from "node:crypto"
 import type { ApiScope } from "@/lib/habits/api-scopes"
 
@@ -93,8 +94,6 @@ const CURSOR_PARAM: ApiParam = {
   description: "nextCursor from the previous page, to get the next one. Omit for the first page.",
   schema: { type: "string" },
 }
-
-const PILLARS = ["work", "sleep", "nutrition", "mind", "exercise", "finance"] as const
 
 const HABIT_NAME = (verb: string): JsonSchema => ({ type: "string", description: `The habit to ${verb}, as the user said it, or its id.` })
 const TODO_NAME = (verb: string): JsonSchema => ({ type: "string", description: `The todo to ${verb}: its title as the user said it, or its id.` })

@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/habits/db"
+import { PILLAR_IDS } from "@/lib/constants/pillars"
 
 /**
  * The first conversation with a newly connected assistant.
@@ -20,7 +21,7 @@ export const WELCOME_GUIDE =
   "FIRST CONVERSATION with this assistant: welcome the user before (or right after a quick answer to) whatever they asked. " +
   "1) In one or two sentences, say what you can do with Liberture: log habits by text or voice, today's plan and streaks, weekly stats, " +
   "todos and calendar, reminders, and a coach that checks in. " +
-  "2) Ask up to three short questions, one at a time: which area they want to improve (work, sleep, nutrition, mind, exercise, finance), " +
+  `2) Ask up to three short questions, one at a time: which area they want to improve (${PILLAR_IDS.join(", ")}), ` +
   "when their day usually starts, and what they already do. " +
   "3) Call search_catalog with what they said and offer 2–3 protocols, each with its infoUrl. Add one with adopt_habit only when they say yes, " +
   "or create_habit for something of their own. " +

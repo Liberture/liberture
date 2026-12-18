@@ -8,14 +8,19 @@ const date = (n) => new Date(Date.UTC(2026, 11, 16 - n)).toISOString().slice(0, 
 async function shareCards(browser, lang) {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 } })
   const logo = fs.readFileSync("public/media-kit/logos/liberture-logo-static.svg", "base64")
-  for (const { slug, title, hero } of require(`../messages/tracker-guides-${lang}.json`)) {
+  const messages = require(`../messages/${lang}.json`)
+  const guides = [...messages.habits.guides.articles, ...require(`../messages/tracker-guides-${lang}.json`)]
+  guides.push({ slug: "home", title: messages.habits.preview.heading, hero: "tracker-week" })
+  for (const { slug, title, hero } of guides) {
     const screenshot = fs.readFileSync(`public/screenshots/${lang}/${hero}.webp`, "base64")
     await page.setContent(`<style>
      body{margin:0;background:radial-gradient(ellipse at 88% 30%,#372065,#0c0b19 73%);color:white;font:600 32px Arial;display:flex;align-items:center;justify-content:space-between;padding:0 54px;height:630px}
      main{width:500px} header{display:flex;align-items:center;gap:10px}h1{font-size:51px;letter-spacing:-1.6px;line-height:1.08;text-wrap:balance;margin:30px 0}img{display:block}aside{width:555px;display:flex;justify-content:center}aside img{max-width:100%;max-height:530px;border-radius:16px;border:1px solid #746797}small{color:#9dd7ff;font-size:23px}
    </style><main><header><img width="48" src="data:image/svg+xml;base64,${logo}">Liberture</header><h1></h1><small>liberture.com</small></main><aside><img src="data:image/webp;base64,${screenshot}"></aside>`)
     await page.locator("h1").evaluate((h, title) => (h.textContent = title), title)
-    await page.screenshot({ path: `public/og/guides/${slug}${lang === "es" ? "-es" : ""}.jpg`, quality: 92 })
+    const file = slug === "home" ? "public/og-image" : `public/og/guides/${slug}`
+    const path = `${file}${lang === "es" ? "-es" : ""}.jpg`
+    await page.screenshot({ path, quality: 92 })
   }
   await page.close()
 }
@@ -47,6 +52,13 @@ async function capture(browser, lang) {
   })
   let welcome = true,
     morning = false
+  let connections = []
+  const permissions = Object.fromEntries(
+    Object.keys(app.assistantAccessSection.scopes).map((scope) => [
+      scope,
+      !["delete_habits", "delete_items", "ledger", "publish_cards"].includes(scope),
+    ]),
+  )
   const createdAt = date(3) + "T10:00:00Z"
   const projects = [{ id: "move", name: pick("Moving day", "Mudanza"), createdAt, color: "#659DFB" }]
   const todos = pick(
@@ -92,6 +104,7 @@ async function capture(browser, lang) {
       "Morning sunlight",
       "Read 10 pages",
       "Deep work",
+      "Eat more greens",
       "Walk after lunch",
       "Strength training",
       "Plan tomorrow",
@@ -102,6 +115,7 @@ async function capture(browser, lang) {
       "Luz solar",
       "Leer 10 páginas",
       "Trabajo profundo",
+      "Comer más verduras",
       "Caminar después de comer",
       "Entrenamiento de fuerza",
       "Planificar mañana",
@@ -111,9 +125,9 @@ async function capture(browser, lang) {
   ).map((name, i) => ({
     name,
     id: "demo" + i,
-    time: ["07:30", "08:00", "09:00", "13:00", "17:30", "18:30", "19:00", "22:00"][i],
-    category: ["sleep", "mind", "work", "exercise", "exercise", "work", "finance", "sleep"][i],
-    color: ["#4fc7d9", "#f472b6", "#8b93f8", "#f2a15a", "#f2a15a", "#8b93f8", "#d4b23c", "#4fc7d9"][i],
+    time: ["07:30", "08:00", "09:00", "12:30", "13:00", "17:30", "18:30", "19:00", "22:00"][i],
+    category: ["sleep", "mind", "work", "nutrition", "exercise", "exercise", "work", "finance", "sleep"][i],
+    color: ["#4fc7d9", "#f472b6", "#8b93f8", "#3fcf8e", "#f2a15a", "#f2a15a", "#8b93f8", "#d4b23c", "#4fc7d9"][i],
     schedule: { type: "daily" },
     createdAt: date(100) + "T08:00:00Z",
   }))
@@ -157,9 +171,12 @@ async function capture(browser, lang) {
     .map(([topic, question, answer, example]) => ({ topic, question, answer, example }))
   await page.route("**/api/**", (r) => {
     const path = new URL(r.request().url()).pathname
+    const cover = path.match(/^\/api\/media\/protocols\/([a-z0-9-]+)$/)
+    if (cover) return r.fulfill({ path: `public/protocols/images/readers/${cover[1]}.webp` })
     const data = {
       "/api/auth/verify": { valid: true },
-      "/api/v1/connections": { connections: [] },
+      "/api/v1/connections": { connections },
+      "/api/v1/auth/permissions": { permissions },
       "/api/agent/status": { available: false, configured: false },
       "/api/storage": {
         habits: welcome ? [] : habits,
@@ -195,6 +212,13 @@ async function capture(browser, lang) {
     await page.mouse.move(1, 1)
     await page.waitForTimeout(450)
     const image = await el.screenshot({ animations: "disabled" })
+    if (!es && ["tracker-week", "matrix", "ledger", "learn"].includes(key)) {
+      const capture = ["ledger", "learn"].includes(key) ? await dialog.screenshot({ animations: "disabled" }) : image
+      await sharp(capture)
+        .resize({ width: 1800, withoutEnlargement: true })
+        .png()
+        .toFile(`docs/images/${key.replace("tracker-", "")}.png`)
+    }
     const out = await sharp(image)
       .resize(key.startsWith("mobile-") ? 780 : 1600)
       .webp({ quality: 88 })
@@ -202,6 +226,11 @@ async function capture(browser, lang) {
     console.log(lang, key, out.width, out.height)
   }
   try {
+    await page.goto(origin + (es ? "/es" : "/"))
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" })
+    await page.locator("h1").first().waitFor()
+    await page.waitForTimeout(1200)
+    await snap("landing")
     await go()
     await btn(app.onboardingFlow.buildTitle).waitFor()
     await snap("welcome")
@@ -213,6 +242,40 @@ async function capture(browser, lang) {
     await page.setViewportSize(desktop)
     await snap("create-habit")
     welcome = false
+    await go("catalog")
+    await page.locator('img[src^="/api/media/protocols/"]').first().waitFor()
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('img[src^="/api/media/protocols/"]')]
+        .filter((img) => img.getBoundingClientRect().top < innerHeight)
+        .every((img) => img.naturalWidth > 0),
+    )
+    await snap("protocol-catalog")
+    const openAssistants = async () => {
+      await go()
+      await btn(app.accountHeader.accountLabel.replace("{name}", "Alex")).click()
+      await page.getByRole("menuitem", { name: app.accountHeader.assistants }).click()
+      await dialog.getByText(app.assistantAccessSection.connectTitle, { exact: true }).waitFor()
+    }
+    await openAssistants()
+    // The setup component derives the connector address from the local dev server.
+    await dialog.getByText(`${origin}/mcp`, { exact: true }).evaluate((el) => {
+      el.textContent = "https://liberture.com/mcp"
+    })
+    await snap("connect-assistant")
+    connections = ["ChatGPT", "Claude"].map((name) => ({
+      id: name,
+      name,
+      createdAt,
+      lastUsedAt: date(0) + "T11:15:00Z",
+      tools: { syncedAt: createdAt, upToDate: true },
+    }))
+    await openAssistants()
+    await dialog.locator("#scope-read").waitFor()
+    await dialog
+      .getByText(app.assistantAccessSection.permissionsTitle, { exact: true })
+      .evaluate((el) => el.scrollIntoView({ block: "center" }))
+    await snap("assistant-permissions")
+    connections = []
     morning = true
     await go()
     await btn(app.morningDashboard.expand).waitFor()

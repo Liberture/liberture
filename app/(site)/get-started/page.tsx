@@ -1,4 +1,4 @@
-import { translatedAlternates } from "@/lib/seo/translated-routes"
+import { sitePreview, translatedAlternates } from "@/lib/seo/translated-routes"
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "@/components/i18n/localized-link"
@@ -25,9 +25,9 @@ export async function generateMetadata(): Promise<Metadata> {
       url: alternates.canonical,
       siteName: "Liberture",
       type: "website",
-      images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: t.metaTitle }],
+      images: [{ url: sitePreview(locale), width: 1200, height: 630, alt: t.metaTitle }],
     },
-    twitter: { card: "summary_large_image", title: t.metaTitle, description: t.metaDescription, images: ["/og-image.jpg"] },
+    twitter: { card: "summary_large_image", title: t.metaTitle, description: t.metaDescription, images: [sitePreview(locale)] },
   }
 }
 

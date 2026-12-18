@@ -1,4 +1,5 @@
 import { getLocale, getTranslations as getUiCopy } from "next-intl/server"
+import { sitePreview } from "@/lib/seo/translated-routes"
 import { CoverArtwork } from "@/components/habits/marketplace/protocol-artwork"
 import Markdown from "react-markdown"
 import { PillarIcon } from "@/components/pillars/PillarIcon"
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const [alternates, uiCopy] = await Promise.all([currentPageAlternates(), getUiCopy("publicCopy.article")])
   const description = article.description || uiCopy("about", { title: article.title })
+  const images = [article.previewImageUrl || article.imageUrl || sitePreview(await getLocale())]
   return {
     alternates,
     title: article.title,
@@ -54,11 +56,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: alternates?.canonical,
       type: 'article',
-      images: [article.previewImageUrl || article.imageUrl || "/og-image.jpg"],
+      images,
     },
     twitter: {
       card: 'summary_large_image',
-      images: [article.previewImageUrl || article.imageUrl || "/og-image.jpg"],
+      images,
       title: article.title,
       description,
     },
@@ -111,7 +113,7 @@ export default async function ArticlePage({ params }: PageProps) {
       orderBy: [{ publishedAt: "desc" }, { slug: "asc" }],
     }),
   ])
-  const categories = [...new Set(entries.flatMap(entry => profilePillars(entry.pillar)))].sort()
+  const categories = profilePillars(entries.map(entry => entry.pillar).join(','))
   const { articleReader: copy, pillarTag } = (await getSiteMessages()).habits.app
   const topicSet = new Set(tags.map(tag => tag.toLowerCase()))
   const currentPillar = article.pillar

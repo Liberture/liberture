@@ -12,7 +12,7 @@ const sections: Record<string, string> = {
 
 const children: Record<string, Record<string, string>> = {
   docs: { api: "api", chatgpt: "chatgpt", claude: "claude", permissions: "permisos", updates: "novedades" },
-  pillars: { work: "trabajo", sleep: "sueno", nutrition: "nutricion", mind: "mente", exercise: "ejercicio", finance: "finanzas" } satisfies Record<PillarId, string>,
+  pillars: { sleep: "sueno", nutrition: "nutricion", exercise: "ejercicio", work: "trabajo", mind: "mente", finance: "finanzas" } satisfies Record<PillarId, string>,
   guides: {
     "use-liberture-on-your-phone": "usar-liberture-en-el-celular",
     "create-your-first-habit": "crear-tu-primer-habito",

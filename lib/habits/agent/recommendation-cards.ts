@@ -1,4 +1,5 @@
-import { PILLAR_LABELS, PILLAR_IDS, type PillarId } from "@/lib/habits/pillars"
+import { PILLAR_LABELS, type PillarId } from "@/lib/habits/pillars"
+import { isPillar } from "@/lib/constants/pillars"
 import { findCatalogHabit, findProtocol, scheduleLabel, type CatalogHabit } from "@/lib/habits/protocols/catalog"
 import { COST_TIER_LABEL, costSummary } from "@/lib/habits/protocols/cost"
 import { formatSourceMeta } from "@/lib/habits/protocols/sources"
@@ -52,7 +53,7 @@ export interface RecommendationCard {
  * an undefined pillar label downstream.
  */
 const asPillar = (value: string): PillarId =>
-  (PILLAR_IDS as string[]).includes(value) ? (value as PillarId) : "mind"
+  isPillar(value) ? value : "mind"
 
 function habitRow(habit: CatalogHabit) {
   return {

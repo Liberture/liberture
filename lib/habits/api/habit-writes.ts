@@ -1,4 +1,5 @@
 import { getDb } from "@/lib/habits/db"
+import { isPillar } from "@/lib/constants/pillars"
 import { inferTimeOfDay } from "@/lib/habits/habit-utils"
 import { PILLAR_HEX, PILLAR_IDS, pillarForHabit, type PillarId } from "@/lib/habits/pillars"
 import { PILLAR_TAG, freshStreakData } from "@/lib/habits/protocols/adopt"
@@ -231,7 +232,7 @@ export function applyHabitDetails(next: Habit, input: HabitDetailsInput, changes
 
 /** Pillar change: area, color and the pillar's tag move together, as in the app. */
 function applyPillar(next: Habit, pillar: PillarId): void {
-  const previous = next.category && (PILLAR_IDS as string[]).includes(next.category) ? (next.category as PillarId) : null
+  const previous = isPillar(next.category) ? next.category : null
   next.category = pillar
   next.color = PILLAR_HEX[pillar]
   const tags = (next.tags ?? []).filter((t) => !previous || t !== PILLAR_TAG[previous])
@@ -265,10 +266,7 @@ export function buildCustomHabit(input: CustomHabitInput): BuildResult {
   if (parsedTime === null) return { error: "time must be HH:MM (24h), or omitted for no reminder" }
   const time = parsedTime
 
-  const pillar: PillarId =
-    typeof input.pillar === "string" && (PILLAR_IDS as string[]).includes(input.pillar)
-      ? (input.pillar as PillarId)
-      : pillarForHabit({ name, category: undefined, tags: [] })
+  const pillar = isPillar(input.pillar) ? input.pillar : pillarForHabit({ name, category: undefined, tags: [] })
 
   const habit: Habit = {
     id: crypto.randomUUID(),
@@ -388,10 +386,10 @@ export function applyHabitEdit(habit: Habit, input: HabitEditInput): { habit: Ha
     changes.push(time ? `time ${time}` : "no reminder")
   }
   if (input.pillar !== undefined && input.pillar !== null && input.pillar !== "") {
-    if (typeof input.pillar !== "string" || !(PILLAR_IDS as string[]).includes(input.pillar)) {
+    if (!isPillar(input.pillar)) {
       return { error: `pillar must be one of ${PILLAR_IDS.join(", ")}` }
     }
-    applyPillar(next, input.pillar as PillarId)
+    applyPillar(next, input.pillar)
     changes.push(`area ${input.pillar}`)
   }
   const detailsError = applyHabitDetails(next, input, changes)

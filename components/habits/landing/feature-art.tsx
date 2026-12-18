@@ -11,7 +11,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion"
  * reduced motion.
  */
 
-const COLORS = ["#8B5CF6", "#06B6D4", "#10B981", "#EC4899", "#F59E0B", "#EAB308"]
+import { hexPositions, LOGO_DOTS as COLORS } from "@/lib/constants/pillars"
 const W = 160
 const H = 96
 
@@ -40,7 +40,7 @@ export function PillarsArt() {
   const uiCopy = useUiCopy("publicCopy.featureArt")
 
   const { ref, play } = useAnimate()
-  const pts = COLORS.map((_, i) => hex(80, 48, 32, i))
+  const pts = hexPositions(80, 48, 32)
   return (
     <Canvas svgRef={ref} label={uiCopy("sixConnectedPillars")}>
       <motion.g

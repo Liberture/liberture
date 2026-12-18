@@ -1,29 +1,10 @@
 "use client"
 
+import { hexPositions, LOGO_DOTS } from "@/lib/constants/pillars"
+
 interface LibertureWordmarkProps {
   height?: number
   className?: string
-}
-
-const PILLAR_COLORS = [
-  "#8B5CF6", // Cognition - purple
-  "#06B6D4", // Recovery - cyan
-  "#10B981", // Fueling - green
-  "#EC4899", // Mental - pink
-  "#F59E0B", // Physicality - orange
-  "#EAB308", // Finance - yellow
-]
-
-// Hexagon positions relative to center (cx, cy) with radius r
-function hexPositions(cx: number, cy: number, r: number) {
-  return [
-    { x: cx - 0.5 * r, y: cy - 0.866 * r },
-    { x: cx + 0.5 * r, y: cy - 0.866 * r },
-    { x: cx + r, y: cy },
-    { x: cx + 0.5 * r, y: cy + 0.866 * r },
-    { x: cx - 0.5 * r, y: cy + 0.866 * r },
-    { x: cx - r, y: cy },
-  ]
 }
 
 export function LibertureWordmark({ height = 32, className = "" }: LibertureWordmarkProps) {
@@ -47,7 +28,7 @@ export function LibertureWordmark({ height = 32, className = "" }: LibertureWord
       aria-label="Liberture"
     >
       <defs>
-        <filter id="wm-glow" x="-50%" y="-50%" width="200%" height="200%">
+        <filter id="wm-glow" colorInterpolationFilters="sRGB" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="2" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
@@ -61,7 +42,7 @@ export function LibertureWordmark({ height = 32, className = "" }: LibertureWord
           cx={pos.x.toFixed(2)}
           cy={pos.y.toFixed(2)}
           r={dotR}
-          fill={PILLAR_COLORS[i]}
+          fill={LOGO_DOTS[i]}
           filter="url(#wm-glow)"
         />
       ))}

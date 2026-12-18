@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Gratitude Journaling — Mind protocol</title>
+<title id="t">Gratitude Journaling</title>
 <desc id="d">Three specific things, three times a week. Specificity is the active ingredient.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#f472b6" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#f472b6" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#f472b6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></g>
-<circle cx="1123.5" cy="377.8" r="7.1" fill="#8B5CF6" filter="url(#soft)"/><circle cx="1017.4" cy="486.5" r="9.2" fill="#06B6D4" filter="url(#soft)"/><circle cx="810.9" cy="472.2" r="9.8" fill="#10B981" filter="url(#soft)"/><circle cx="711.9" cy="256.4" r="10.0" fill="#EC4899" filter="url(#soft)"/><circle cx="887.3" cy="85.0" r="8.5" fill="#F59E0B" filter="url(#soft)"/><circle cx="1070.8" cy="137.1" r="11.0" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1123.5" cy="377.8" r="7.1" fill="#06B6D4" filter="url(#soft)"/><circle cx="1017.4" cy="486.5" r="9.2" fill="#10B981" filter="url(#soft)"/><circle cx="810.9" cy="472.2" r="9.8" fill="#F59E0B" filter="url(#soft)"/><circle cx="711.9" cy="256.4" r="10.0" fill="#8B5CF6" filter="url(#soft)"/><circle cx="887.3" cy="85.0" r="8.5" fill="#EC4899" filter="url(#soft)"/><circle cx="1070.8" cy="137.1" r="11.0" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="199" height="32" rx="16" fill="#f472b6" fill-opacity="0.14" stroke="#f472b6" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#f472b6"/>

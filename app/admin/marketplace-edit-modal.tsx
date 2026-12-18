@@ -1,5 +1,6 @@
 "use client";
 import { useTranslations as useUiCopy } from "next-intl"
+import { PILLAR_IDS } from "@/lib/constants/pillars"
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -36,11 +37,12 @@ type Props = {
   onSave: () => void;
 };
 
-const PILLARS = ["Cognition", "Recovery", "Fueling", "Mental", "Physicality", "Finance"];
+const marketplaceValues = { sleep: "Recovery", nutrition: "Fueling", exercise: "Physicality", work: "Cognition", mind: "Mental", finance: "Finance" };
 const TYPES = ["premium", "opensource"];
 
 export default function MarketplaceEditModal({ item, onClose, onSave }: Props) {
   const uiCopy = useUiCopy("publicCopy.marketEdit")
+  const pillarCopy = useUiCopy("publicCopy.pillars")
 
   const [formData, setFormData] = useState({
     title: "",
@@ -145,9 +147,9 @@ export default function MarketplaceEditModal({ item, onClose, onSave }: Props) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {PILLARS.map((pillar) => (
-                    <SelectItem key={pillar} value={pillar}>
-                      {pillar}
+                  {PILLAR_IDS.map((pillar) => (
+                    <SelectItem key={pillar} value={marketplaceValues[pillar]}>
+                      {pillarCopy(`${pillar}Name`)}
                     </SelectItem>
                   ))}
                 </SelectContent>

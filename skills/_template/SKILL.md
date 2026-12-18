@@ -1,6 +1,6 @@
 # Skill Name
 
-**Pillar:** [Cognition | Recovery | Fueling | Mental | Physicality | Finance]  
+**Pillar:** [Sleep | Nutrition | Exercise | Work | Mind | Finance]\
 **Author:** @your-github-username  
 **Version:** 1.0.0
 

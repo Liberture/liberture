@@ -19,6 +19,7 @@ import { createElement, type ComponentType } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import sharp from "sharp"
 import * as Icons from "lucide-react"
+import { LOGO_DOTS } from "../lib/constants/pillars"
 
 import { CATALOG_PROTOCOLS, STANDALONE_HABITS, type CatalogHabit, type CatalogProtocol } from "@/lib/habits/protocols/catalog"
 import { PILLAR_HEX, PILLAR_LABELS, type PillarId } from "@/lib/habits/pillars"
@@ -96,16 +97,13 @@ const ICON_BY_SLUG: Record<string, string> = {
 }
 
 const PILLAR_FALLBACK_ICON: Record<PillarId, string> = {
-  work: "Brain",
   sleep: "Moon",
   nutrition: "Leaf",
-  mind: "Sparkles",
   exercise: "Dumbbell",
+  work: "Briefcase",
+  mind: "Brain",
   finance: "Wallet",
 }
-
-/** Brand dot colours, the same six as the logo. */
-const LOGO_DOTS = ["#8B5CF6", "#06B6D4", "#10B981", "#EC4899", "#F59E0B", "#EAB308"]
 
 // ---------------------------------------------------------------- helpers
 

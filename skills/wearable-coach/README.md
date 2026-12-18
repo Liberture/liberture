@@ -1,6 +1,6 @@
 # Wearable Coach Skill
 
-**Pillar:** Recovery, Physicality, Cognition  
+**Pillar:** Sleep, Exercise, Work\
 **Author:** @liberture  
 **Version:** 1.0.0
 

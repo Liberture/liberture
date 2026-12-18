@@ -13,14 +13,7 @@ import { PILLAR_HEX, PILLAR_ICON_MAP, PILLAR_IDS, PILLAR_STYLES, type PillarId }
  * framer-motion code. Pillar buttons open that pillar's protocols here.
  */
 
-const PILLAR_GLOW: Record<PillarId, string> = {
-  work: "#8B5CF6",
-  sleep: "#06B6D4",
-  nutrition: "#10B981",
-  mind: "#EC4899",
-  exercise: "#F59E0B",
-  finance: "#EAB308",
-}
+import { LOGO_COLORS as PILLAR_GLOW } from "@/lib/constants/pillars"
 
 function getOrbitKeyframes(index: number, total: number) {
   const a = 480

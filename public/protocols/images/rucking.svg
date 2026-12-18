@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Rucking — Exercise protocol</title>
+<title id="t">Rucking</title>
 <desc id="d">Walking with load. Cardio and strength in the same free hour.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#f2a15a" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#f2a15a" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#f2a15a" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path><path d="M8 10h8"></path><path d="M8 18h8"></path><path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6"></path><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path></g>
-<circle cx="1142.6" cy="369.1" r="7.3" fill="#8B5CF6" filter="url(#soft)"/><circle cx="1011.7" cy="504.3" r="7.0" fill="#06B6D4" filter="url(#soft)"/><circle cx="760.8" cy="438.4" r="11.6" fill="#10B981" filter="url(#soft)"/><circle cx="724.8" cy="298.5" r="7.7" fill="#EC4899" filter="url(#soft)"/><circle cx="856.3" cy="88.3" r="8.2" fill="#F59E0B" filter="url(#soft)"/><circle cx="1048.2" cy="128.3" r="8.9" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1142.6" cy="369.1" r="7.3" fill="#06B6D4" filter="url(#soft)"/><circle cx="1011.7" cy="504.3" r="7.0" fill="#10B981" filter="url(#soft)"/><circle cx="760.8" cy="438.4" r="11.6" fill="#F59E0B" filter="url(#soft)"/><circle cx="724.8" cy="298.5" r="7.7" fill="#8B5CF6" filter="url(#soft)"/><circle cx="856.3" cy="88.3" r="8.2" fill="#EC4899" filter="url(#soft)"/><circle cx="1048.2" cy="128.3" r="8.9" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="242" height="32" rx="16" fill="#f2a15a" fill-opacity="0.14" stroke="#f2a15a" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#f2a15a"/>

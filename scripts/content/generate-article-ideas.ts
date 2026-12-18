@@ -126,7 +126,7 @@ Format as JSON array:
 }
 
 async function main() {
-  const pillars = ['Cognition', 'Recovery', 'Fueling', 'Mental', 'Physicality', 'Finance'];
+  const pillars = ['Recovery', 'Fueling', 'Physicality', 'Cognition', 'Mental', 'Finance'];
   const pillar = process.argv[2] || pillars[Math.floor(Math.random() * pillars.length)];
   
   await generateIdeas(pillar);

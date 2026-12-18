@@ -1,7 +1,7 @@
 {
   "name": "Liberture",
   "short_name": "Liberture",
-  "description": "Track the habits that move Work, Sleep, Nutrition, Mind, Exercise and Finance.",
+  "description": "Track the habits that move Sleep, Nutrition, Exercise, Work, Mind and Finance.",
   "id": "/",
   "start_url": "/tracker?source=pwa",
   "scope": "/",

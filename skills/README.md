@@ -13,26 +13,26 @@ A skill is a packaged capability that an OpenClaw agent can use. It has:
 
 | Pillar | Icon | Focus |
 |--------|------|-------|
-| Cognition | 🧠 | Focus, learning, productivity |
-| Recovery | 😴 | Sleep, rest, restoration |
-| Fueling | 🥗 | Nutrition, fasting, hydration |
-| Mental | 🧘 | Stress, meditation, habits |
-| Physicality | 🏋️ | Strength, cardio, mobility |
+| Sleep | 😴 | Sleep, rest, restoration |
+| Nutrition | 🥗 | Nutrition, fasting, hydration |
+| Exercise | 🏋️ | Strength, cardio, mobility |
+| Work | 💼 | Focus, learning, productivity |
+| Mind | 🧘 | Stress, meditation, habits |
 | Finance | 💰 | Savings, investing, independence |
 
 ## Available Skills
 
 | Skill | Pillar | Description |
 |-------|--------|-------------|
-| [habit-tracker](./habit-tracker/) | 🧘 Mental | Track habits, log completions, generate charts |
+| [habit-tracker](./habit-tracker/) | 🧘 Mind | Track habits, log completions, generate charts |
 | [protocol-executor](./protocol-executor/) | All | Turn protocols into trackable daily actions |
-| [wearable-coach](./wearable-coach/) | 😴🏋️🧠 | Analyze wearable data, find patterns, recommend protocols |
+| [wearable-coach](./wearable-coach/) | 😴🏋️💼 | Analyze wearable data, find patterns, recommend protocols |
 
 ### Coming Soon
 
 - Study summarizer (Research) — Summarize papers, extract methodology
 - Progress reporter (All) — Weekly rollup across pillars
-- Fasting timer (🥗 Fueling) — Smart fasting with pattern tracking
+- Fasting timer (🥗 Nutrition) — Smart fasting with pattern tracking
 
 ## The Ecosystem
 

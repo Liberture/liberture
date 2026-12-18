@@ -9,6 +9,7 @@ import { Inter, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import { NextIntlClientProvider } from "next-intl"
 import { getLocale, getTranslations } from "next-intl/server"
+import { sitePreview } from "@/lib/seo/translated-routes"
 import { currentPageAlternates } from "@/lib/i18n/route-metadata.server"
 import { ServiceWorkerRegister } from "@/components/habits/service-worker-register"
 import { HabitsSessionProvider } from "@/components/habits/session-provider"
@@ -29,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = t("title")
   const description = t("description")
   const indexable = isIndexableHost((await headers()).get("host"))
-  const images = [{ url: "/og-image.jpg", width: 1200, height: 630, alt: t("imageAlt") }]
+  const images = [{ url: sitePreview(locale), width: 1200, height: 630, alt: t("imageAlt") }]
   return {
     metadataBase: new URL("https://liberture.com"),
     title: { default: title, template: "%s | Liberture" },

@@ -15,6 +15,8 @@
  * protocol this page doesn't speak.
  */
 
+import { PILLAR_HEX, PILLAR_IDS } from "@/lib/habits/pillars"
+
 export const CATALOG_WIDGET_URI = "ui://widget/liberture-catalog-v1.html"
 export const WIDGET_MIME_TYPE = "text/html+skybridge"
 
@@ -77,7 +79,7 @@ export function catalogWidgetHtml(): string {
 <body><div id="root" class="row"></div>
 <script>
 (function () {
-  var PILLAR = { work:"#8b93f8", sleep:"#4fc7d9", nutrition:"#3fcf8e", mind:"#f472b6", exercise:"#f2a15a", finance:"#d4b23c" };
+  var PILLAR = ${JSON.stringify(PILLAR_HEX, [...PILLAR_IDS])};
   function items(out) {
     if (!out || typeof out !== "object") return [];
     var list = [];

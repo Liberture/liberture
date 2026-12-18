@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Premeditatio Malorum — Mind protocol</title>
+<title id="t">Premeditatio Malorum</title>
 <desc id="d">Name what could go wrong before it does. Then start anyway.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#f472b6" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#f472b6" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#f472b6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="M12 8v4"></path><path d="M12 16h.01"></path></g>
-<circle cx="1142.1" cy="341.7" r="8.5" fill="#8B5CF6" filter="url(#soft)"/><circle cx="966.7" cy="512.9" r="10.6" fill="#06B6D4" filter="url(#soft)"/><circle cx="804.6" cy="479.8" r="8.6" fill="#10B981" filter="url(#soft)"/><circle cx="724.3" cy="264.1" r="9.7" fill="#EC4899" filter="url(#soft)"/><circle cx="862.6" cy="93.9" r="10.2" fill="#F59E0B" filter="url(#soft)"/><circle cx="1080.7" cy="140.5" r="8.0" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1142.1" cy="341.7" r="8.5" fill="#06B6D4" filter="url(#soft)"/><circle cx="966.7" cy="512.9" r="10.6" fill="#10B981" filter="url(#soft)"/><circle cx="804.6" cy="479.8" r="8.6" fill="#F59E0B" filter="url(#soft)"/><circle cx="724.3" cy="264.1" r="9.7" fill="#8B5CF6" filter="url(#soft)"/><circle cx="862.6" cy="93.9" r="10.2" fill="#EC4899" filter="url(#soft)"/><circle cx="1080.7" cy="140.5" r="8.0" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="199" height="32" rx="16" fill="#f472b6" fill-opacity="0.14" stroke="#f472b6" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#f472b6"/>

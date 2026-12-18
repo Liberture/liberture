@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.16.1
+
+Released 2026-12-18.
+
+- Corrected the pillar order across the website, tracker, directory, catalog and assistant tools: Sleep, Nutrition, Exercise, Work, Mind, Finance.
+- Updated the six-dot logo, app icons, wordmarks and media kit. The dots follow the same order clockwise from the upper left.
+- Refreshed protocol artwork, product screenshots and social previews. Spanish pages now use Spanish previews and localized media kit downloads.
+- Existing pillar IDs and URLs are preserved. No database migration or new server configuration is required.
+
 ## 0.16.0
 
 Released 2026-12-17.

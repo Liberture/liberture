@@ -288,11 +288,6 @@
     },
     "pillars": [
       {
-        "id": "work",
-        "name": "Trabajo",
-        "description": "Mejorá tu productividad, tu concentración y tu entorno de trabajo para avanzar en tus objetivos profesionales."
-      },
-      {
         "id": "sleep",
         "name": "Sueño",
         "description": "Conocé las fases del sueño, el ritmo circadiano y las rutinas que favorecen el descanso."
@@ -303,14 +298,19 @@
         "description": "Explorá la digestión, la microbiota, los macronutrientes y los suplementos para cuidar tu energía y tu salud metabólica."
       },
       {
-        "id": "mind",
-        "name": "Mente",
-        "description": "Explorá el funcionamiento del cerebro, los neurotransmisores, los nootrópicos y la resiliencia mental."
-      },
-      {
         "id": "exercise",
         "name": "Ejercicio",
         "description": "Desarrollá fuerza, resistencia cardiovascular y movilidad con entrenamiento basado en evidencia."
+      },
+      {
+        "id": "work",
+        "name": "Trabajo",
+        "description": "Mejorá tu productividad, tu concentración y tu entorno de trabajo para avanzar en tus objetivos profesionales."
+      },
+      {
+        "id": "mind",
+        "name": "Mente",
+        "description": "Explorá el funcionamiento del cerebro, los neurotransmisores, los nootrópicos y la resiliencia mental."
       },
       {
         "id": "finance",
@@ -366,7 +366,7 @@
       "items": [
         {
           "title": "Seis pilares",
-          "description": "Trabajo, sueño, nutrición, mente, ejercicio y finanzas en un mismo sistema."
+          "description": "Sueño, nutrición, ejercicio, trabajo, mente y finanzas en un mismo sistema."
         },
         {
           "title": "Progreso por niveles",
@@ -886,7 +886,7 @@
             {
               "heading": "Empezá por protocolos, no de cero",
               "paragraphs": [
-                "Un protocolo es una rutina con la investigación detrás: qué hacer, cuándo, cuánto cuesta y de dónde sale la evidencia. El catálogo de Liberture tiene 53, repartidos en seis pilares (trabajo, sueño, nutrición, mente, ejercicio y finanzas), de investigadores y referentes como Andrew Huberman, Peter Attia, Matthew Walker y Cal Newport."
+                "Un protocolo es una rutina con la investigación detrás: qué hacer, cuándo, cuánto cuesta y de dónde sale la evidencia. El catálogo de Liberture tiene 53, repartidos en seis pilares (sueño, nutrición, ejercicio, trabajo, mente y finanzas), de investigadores y referentes como Andrew Huberman, Peter Attia, Matthew Walker y Cal Newport."
               ],
               "image": {
                 "key": "protocol-catalog",
@@ -3666,7 +3666,7 @@
       "features": [
         {
           "title": "Seis pilares de optimización",
-          "body": "Trabajo, Sueño, Nutrición, Mente, Ejercicio y Finanzas, todo unificado en un solo sistema."
+          "body": "Sueño, Nutrición, Ejercicio, Trabajo, Mente y Finanzas, todo unificado en un solo sistema."
         },
         {
           "title": "Rachas y subidas de nivel",

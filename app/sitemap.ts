@@ -1,4 +1,5 @@
 import { headers } from "next/headers"
+import { PILLAR_IDS as pillarSlugs } from '@/lib/constants/pillars'
 import { isIndexableHost } from "@/lib/seo/indexing.mjs"
 import { languageAlternates } from "@/lib/seo/translated-routes"
 import { getEntitySlugMap } from "@/lib/i18n/entity-slugs.server"
@@ -15,9 +16,6 @@ const baseUrl = 'https://liberture.com';
 // reachable) would freeze the sitemap without any article, person, book,
 // organization or protocol URL.
 export const dynamic = 'force-dynamic';
-
-// Valid pillar slugs (must match VALID_PILLARS in /app/(site)/pillars/[pillar]/page.tsx)
-const pillarSlugs = ['work', 'sleep', 'nutrition', 'mind', 'exercise', 'finance'];
 
 /**
  * Runs a sitemap query, degrading to an empty section if the database is

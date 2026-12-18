@@ -19,7 +19,7 @@
 
 ## Public resources
 
-- [Pillars](https://liberture.com/pillars): Cognition, Recovery, Fueling, Mental, Physicality and Finance.
+- [Pillars](https://liberture.com/pillars): Sleep, Nutrition, Exercise, Work, Mind and Finance.
 - [Protocol library](https://liberture.com/protocols): Explore, share or download structured routines and add their habits to the tracker.
 - [Directory](https://liberture.com/directory): Browse [people](https://liberture.com/people), [books](https://liberture.com/books) and [projects](https://liberture.com/projects) and their [organizations](https://liberture.com/organizations).
 - [Articles](https://liberture.com/articles) and [guides](https://liberture.com/guides): Editorial content and practical instructions.

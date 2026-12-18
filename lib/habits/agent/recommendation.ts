@@ -1,6 +1,6 @@
 import { catalogHabitToHabit } from "@/lib/habits/protocols/adopt"
 import type { CatalogHabit, Difficulty } from "@/lib/habits/protocols/catalog"
-import { PILLAR_IDS, type PillarId } from "@/lib/habits/pillars"
+import { isPillar, type PillarId } from "@/lib/constants/pillars"
 import type { CoachRecommendationEntry, Habit } from "@/lib/habits/types"
 
 /**
@@ -34,9 +34,6 @@ export interface AgentReply {
   answer: string
   recommendations: Recommendation[]
 }
-
-const isPillar = (value: unknown): value is PillarId =>
-  typeof value === "string" && (PILLAR_IDS as string[]).includes(value)
 
 function toRecommendation(raw: unknown): Recommendation | null {
   if (!raw || typeof raw !== "object") return null

@@ -4,11 +4,11 @@ import { profilePillars } from "@/lib/pillars"
 
 export function ArticleTopicTags({ topics }: { topics: string[] }) {
   const seen = new Set<string>()
-  return <>{topics.map(topic => {
+  return <>{profilePillars(topics.join(',')).map(id => <PillarTag key={id} pillar={id} />)}{topics.map(topic => {
     const [pillar] = profilePillars(topic)
-    const key = pillar ?? topic.trim().toLowerCase()
-    if (!key || seen.has(key)) return null
+    const key = topic.trim().toLowerCase()
+    if (pillar || !key || seen.has(key)) return null
     seen.add(key)
-    return pillar ? <PillarTag key={key} pillar={pillar} /> : <Badge key={key} variant="secondary">{topic}</Badge>
+    return <Badge key={key} variant="secondary">{topic}</Badge>
   })}</>
 }

@@ -4,7 +4,7 @@
 
 **[Open the tracker](https://liberture.com/tracker/habits)** · [Getting started](https://liberture.com/get-started) · [Browse protocols](https://liberture.com/protocols) · [Run locally](#development) · [API & MCP](https://liberture.com/docs)
 
-[![Liberture Week view with ten habits, daily checkmarks, schedules and streaks](docs/images/week.png)](https://liberture.com/tracker/habits)
+[![Liberture Week view with daily checkmarks, schedules and streaks](docs/images/week.png)](https://liberture.com/tracker/habits)
 
 ## Try one routine
 
@@ -19,9 +19,9 @@ Liberture runs in a browser and can be installed on a phone. The interface is av
 | [Habits](https://liberture.com/tracker/habits) · Look for patterns | [Ledger](https://liberture.com/tracker/habits) · Follow your spending |
 |---|---|
 | [![Completion matrix grouped by six areas of life](docs/images/matrix.png)](docs/images/matrix.png) | [![Combined account balances, a 30-day trend and an allocation chart](docs/images/ledger.png)](docs/images/ledger.png) |
-| Compare completion rates across work, sleep, nutrition, mind, exercise and finance. Select a day to log it or a habit to edit it. | Record expenses, transfers and recurring bills. See totals in USD, ARS, BTC or sats. The chart values past balances at **current** exchange rates. |
+| Compare completion rates across sleep, nutrition, exercise, work, mind and finance. Select a day to log it or a habit to edit it. | Record expenses, transfers and recurring bills. See totals in USD, ARS, BTC or sats. The chart values past balances at **current** exchange rates. |
 | **Learn · Practice a question** | **Calendar · Plan the week** |
-| [![Learn flashcard asking why Bitcoin wallets use new addresses](docs/images/learn.png)](docs/images/learn.png) | [![Calendar with scheduled tasks, habits and events](public/screenshots/en/calendar.webp)](public/screenshots/en/calendar.webp) |
+| [![Learn flashcard asking why a bond can lose value](docs/images/learn.png)](docs/images/learn.png) | [![Calendar with scheduled tasks, habits and events](public/screenshots/en/calendar.webp)](public/screenshots/en/calendar.webp) |
 | Reveal the answer and example, save a card or queue it for review. A daily batch ends after 12 cards. | Schedule tasks and projects alongside habits. Optionally [connect Google Calendar](docs/operations/google-calendar.md) to avoid busy times. |
 
 Find **Learn** and **Ledger** on either side of the view selector in Habits. Screenshots use example accounts and transactions.

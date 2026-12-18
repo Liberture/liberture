@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Check one number — Finance habit</title>
+<title id="t">Check one number</title>
 <desc id="d">One financial number a week. Not all of them — that's why you stop.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#d4b23c" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#d4b23c" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#d4b23c" stroke-linecap="round" stroke-linejoin="round"><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></g>
-<circle cx="1142.4" cy="311.3" r="8.7" fill="#8B5CF6" filter="url(#soft)"/><circle cx="981.1" cy="512.9" r="8.3" fill="#06B6D4" filter="url(#soft)"/><circle cx="753.4" cy="434.9" r="9.1" fill="#10B981" filter="url(#soft)"/><circle cx="734.2" cy="237.3" r="10.7" fill="#EC4899" filter="url(#soft)"/><circle cx="834.5" cy="107.4" r="9.0" fill="#F59E0B" filter="url(#soft)"/><circle cx="1083.5" cy="136.2" r="10.1" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1142.4" cy="311.3" r="8.7" fill="#06B6D4" filter="url(#soft)"/><circle cx="981.1" cy="512.9" r="8.3" fill="#10B981" filter="url(#soft)"/><circle cx="753.4" cy="434.9" r="9.1" fill="#F59E0B" filter="url(#soft)"/><circle cx="734.2" cy="237.3" r="10.7" fill="#8B5CF6" filter="url(#soft)"/><circle cx="834.5" cy="107.4" r="9.0" fill="#EC4899" filter="url(#soft)"/><circle cx="1083.5" cy="136.2" r="10.1" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="196" height="32" rx="16" fill="#d4b23c" fill-opacity="0.14" stroke="#d4b23c" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#d4b23c"/>

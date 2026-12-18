@@ -1,4 +1,4 @@
-import { translatedAlternates } from "@/lib/seo/translated-routes"
+import { sitePreview, translatedAlternates } from "@/lib/seo/translated-routes"
 import { getLocale } from "next-intl/server"
 import type { Metadata } from "next"
 import { BreadcrumbSchema, JsonLd } from "@/components/seo/JsonLd"
@@ -6,21 +6,13 @@ import { getSiteMessages } from "@/lib/i18n/messages.server"
 
 const path = "/how-it-works"
 
-// Next merges metadata shallowly — a child `openGraph`/`twitter` object replaces
-// the root one outright, so the shared image has to be repeated here.
-const ogImage = {
-  url: "/og-image.jpg",
-  width: 1200,
-  height: 630,
-  alt: "Liberture — a habit tracker you actually own",
-}
-
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale()
   const t = (await getSiteMessages()).habits
   const title = t.landing.how.heading
   const description = t.docs.overview.lead
   const alternates = translatedAlternates(path, locale)
+  const ogImage = { url: sitePreview(locale), width: 1200, height: 630, alt: t.preview.heading }
   return {
     title,
     description,
@@ -38,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: ["/og-image.jpg"],
+      images: [ogImage],
       site: "@liberture",
       creator: "@liberture",
     },

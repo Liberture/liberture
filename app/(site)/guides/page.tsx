@@ -24,13 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
       url: alternates.canonical,
       siteName: "Liberture",
       type: "website",
-      images: [{ url: guideOgImage(t.articles[0].slug), width: 1200, height: 630, alt: t.metaTitle }],
+      images: [{ url: guideOgImage(t.articles[0].slug, locale), width: 1200, height: 630, alt: t.metaTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: t.metaTitle,
       description: t.metaDescription,
-      images: [guideOgImage(t.articles[0].slug)],
+      images: [guideOgImage(t.articles[0].slug, locale)],
     },
   }
 }

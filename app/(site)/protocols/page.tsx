@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache"
 import type { Metadata } from "next"
 
 import { getLocale, getTranslations } from "next-intl/server"
-import { translatedAlternates } from "@/lib/seo/translated-routes"
+import { sitePreview, translatedAlternates } from "@/lib/seo/translated-routes"
 import { directoryClientForLocale } from "@/lib/i18n/directory-records.server"
 import { catalogProtocols } from "@/lib/habits/protocols/localized-catalog"
 import { type CatalogProtocol } from "@/lib/habits/protocols/catalog"
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const description = t("description")
   const imageAlt = t("imageAlt")
   const alternates = translatedAlternates("/protocols", locale)
-  const images = [{ url: "/og-image.jpg", width: 1200, height: 630, alt: imageAlt }]
+  const images = [{ url: sitePreview(locale), width: 1200, height: 630, alt: imageAlt }]
   return {
     title, description, alternates,
     openGraph: {

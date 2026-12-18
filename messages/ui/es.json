@@ -374,8 +374,8 @@
       "placeOnLightBackgroundsWithoutTheDarkBackgroundVersion": "Colocar la versión sin fondo oscuro sobre un fondo claro",
       "addDropShadowsOrEffectsBeyondTheBuiltInGlow": "Añadir sombras u otros efectos al brillo original",
       "pressCopyTagline": "Conoce tu biología. Desarrolla tu potencial.",
-      "pressCopyOneliner": "Liberture es un sistema operativo biológico que reúne prácticas basadas en evidencia en seis pilares: trabajo, sueño, nutrición, mente, ejercicio y finanzas.",
-      "pressCopyPress": "Liberture es una plataforma gratuita y abierta dedicada al rendimiento humano. Ofrece protocolos basados en evidencia, un directorio de especialistas y organizaciones y una biblioteca de artículos sobre trabajo, sueño, nutrición, mente, ejercicio y finanzas. Leon Acosta (director ejecutivo) y Fabricio Acosta (director de tecnología) fundaron Liberture para que cualquier persona pueda consultar la evidencia y tomar sus propias decisiones sobre su bienestar.",
+      "pressCopyOneliner": "Liberture es un sistema operativo biológico que reúne prácticas basadas en evidencia en seis pilares: sueño, nutrición, ejercicio, trabajo, mente y finanzas.",
+      "pressCopyPress": "Liberture es una plataforma gratuita y abierta dedicada al rendimiento humano. Ofrece protocolos basados en evidencia, un directorio de especialistas y organizaciones y una biblioteca de artículos sobre sueño, nutrición, ejercicio, trabajo, mente y finanzas. Leon Acosta (director ejecutivo) y Fabricio Acosta (director de tecnología) fundaron Liberture para que cualquier persona pueda consultar la evidencia y tomar sus propias decisiones sobre su bienestar.",
       "downloadSize": "Descargar PNG de {size}"
     },
     "about": {
@@ -384,7 +384,7 @@
       "forHumanBiology": "para la biología humana",
       "libertureStartedWithASimpleQuestionWhatIf": "Liberture nació de una pregunta: ¿y si optimizar tu cuerpo fuera tan sencillo como optimizar tu computadora?",
       "ourMission": "Nuestra misión",
-      "weReBuildingTheUnifiedPlatformForHuman": "Creamos una plataforma donde puedes seguir tus hábitos, descubrir protocolos, conectar con especialistas y trabajar en seis áreas: trabajo, sueño, nutrición, mente, ejercicio y finanzas.",
+      "weReBuildingTheUnifiedPlatformForHuman": "Creamos una plataforma donde puedes seguir tus hábitos, descubrir protocolos, conectar con especialistas y trabajar en seis áreas: sueño, nutrición, ejercicio, trabajo, mente y finanzas.",
       "meetTheFounders": "Conoce a los fundadores",
       "ourValues": "Nuestros valores",
       "joinTheMovement": "Súmate",
@@ -765,7 +765,7 @@
       },
       "pillars": {
         "title": "Los seis pilares",
-        "description": "Explora los seis pilares: trabajo, sueño, nutrición, mente, ejercicio y finanzas."
+        "description": "Explora los seis pilares: sueño, nutrición, ejercicio, trabajo, mente y finanzas."
       },
       "projects": {
         "title": "Proyectos",

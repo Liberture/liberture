@@ -6,6 +6,7 @@
  */
 
 import { WELCOME_GUIDE } from "@/lib/habits/api/welcome"
+import { PILLAR_IDS } from "@/lib/constants/pillars"
 
 export interface McpPromptArgument {
   name: string
@@ -83,7 +84,7 @@ const DEFINITIONS: PromptDefinition[] = [
     description: "Find a catalog protocol that fits a goal, and add it if wanted.",
     arguments: [
       { name: "goal", description: "What to improve, e.g. \"sleep better\" or \"more focus\".", required: false },
-      { name: "pillar", description: "Optional area: work, sleep, nutrition, mind, exercise or finance.", required: false },
+      { name: "pillar", description: `Optional area: ${PILLAR_IDS.join(", ")}.`, required: false },
     ],
     text: (args) =>
       `Help me pick a protocol${args.goal ? ` to ${args.goal}` : ""}. Call get_profile to see my focus, then search_catalog` +

@@ -149,7 +149,7 @@ async function getOrCreateAuthor(authorName: string): Promise<string> {
       title: 'Author',
       category: 'author',
       bio: `Author of biohacking and health optimization books.`,
-      pillars: 'cognition,recovery,fueling', // Default pillars for biohacking authors
+      pillars: 'recovery,fueling,cognition', // Default pillars for biohacking authors
       expertise: 'Writing, Research',
     },
   });
@@ -195,7 +195,7 @@ async function importBook(bookData: BookData): Promise<void> {
         author: bookData.author,
         authorId,
         description: bookData.description || `A book about biohacking and health optimization by ${bookData.author}.`,
-        pillars: 'cognition,recovery,fueling', // Default biohacking pillars
+        pillars: 'recovery,fueling,cognition', // Default biohacking pillars
         isbn: bookData.isbn,
         rating: bookData.rating,
         goodreadsUrl: bookData.goodreadsUrl,

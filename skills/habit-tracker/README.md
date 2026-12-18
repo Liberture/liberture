@@ -1,6 +1,6 @@
 # Habit Tracker Skill
 
-**Pillar:** 🧘 Mental  
+**Pillar:** 🧘 Mind\
 **Author:** @topolino-claw  
 **Version:** 1.0.0
 

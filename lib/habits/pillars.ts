@@ -1,6 +1,3 @@
-import type { LucideIcon } from "lucide-react"
-import { Brain, Dumbbell, Heart, Leaf, Wallet, Zap } from "lucide-react"
-
 import type { Habit, HabitTag } from "@/lib/habits/types"
 
 /**
@@ -30,14 +27,7 @@ export const PILLAR_DESCRIPTIONS: Record<PillarId, string> = {
   finance: "Saving, spending, and long-term security.",
 }
 
-export const PILLAR_ICON_MAP: Record<PillarId, LucideIcon> = {
-  work: Brain,
-  sleep: Heart,
-  nutrition: Leaf,
-  mind: Zap,
-  exercise: Dumbbell,
-  finance: Wallet,
-}
+export { PILLAR_ICON_MAP } from "@/lib/constants/pillar-icons"
 
 /**
  * Tailwind class sets per pillar. Kept as literal strings (not interpolated)

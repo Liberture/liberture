@@ -1,4 +1,5 @@
-export type PillarId = 'work' | 'sleep' | 'nutrition' | 'mind' | 'exercise' | 'finance'
+import type { PillarId } from '@/lib/constants/pillars'
+export type { PillarId }
 // Legacy alias - use PillarId instead
 export type PillarSlug = PillarId
 

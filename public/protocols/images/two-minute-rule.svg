@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">The Two-Minute Rule — Work protocol</title>
+<title id="t">The Two-Minute Rule</title>
 <desc id="d">Make the start so small it can't be refused. The start is the whole problem.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#8b93f8" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#8b93f8" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#8b93f8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"></path><path d="M5 2h14"></path><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"></path><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"></path></g>
-<circle cx="1137.6" cy="369.3" r="8.5" fill="#8B5CF6" filter="url(#soft)"/><circle cx="1032.9" cy="482.9" r="9.2" fill="#06B6D4" filter="url(#soft)"/><circle cx="781.9" cy="455.6" r="9.2" fill="#10B981" filter="url(#soft)"/><circle cx="729.4" cy="255.9" r="11.3" fill="#EC4899" filter="url(#soft)"/><circle cx="861.9" cy="102.6" r="7.3" fill="#F59E0B" filter="url(#soft)"/><circle cx="1099.7" cy="162.3" r="9.8" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1137.6" cy="369.3" r="8.5" fill="#06B6D4" filter="url(#soft)"/><circle cx="1032.9" cy="482.9" r="9.2" fill="#10B981" filter="url(#soft)"/><circle cx="781.9" cy="455.6" r="9.2" fill="#F59E0B" filter="url(#soft)"/><circle cx="729.4" cy="255.9" r="11.3" fill="#8B5CF6" filter="url(#soft)"/><circle cx="861.9" cy="102.6" r="7.3" fill="#EC4899" filter="url(#soft)"/><circle cx="1099.7" cy="162.3" r="9.8" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="199" height="32" rx="16" fill="#8b93f8" fill-opacity="0.14" stroke="#8b93f8" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#8b93f8"/>

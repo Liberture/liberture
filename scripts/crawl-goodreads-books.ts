@@ -171,7 +171,7 @@ async function getOrCreateAuthor(authorName: string): Promise<string> {
         name: authorName,
         title: 'Author',
         bio: `Author of biohacking literature.`,
-        pillars: 'cognition,recovery,fueling,mental,physicality', // Default pillars for biohacking authors
+        pillars: 'recovery,fueling,physicality,cognition,mental', // Default pillars for biohacking authors
         expertise: 'Writing, Research',
       },
     })
@@ -204,7 +204,7 @@ async function saveBook(bookData: BookData) {
       title: bookData.title,
       author: bookData.author,
       description: bookData.description || `A book on biohacking and human optimization.`,
-      pillars: 'cognition,recovery,fueling,mental,physicality', // Default pillars
+      pillars: 'recovery,fueling,physicality,cognition,mental', // Default pillars
       year: bookData.year,
       pages: bookData.pages,
       isbn: bookData.isbn,

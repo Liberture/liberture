@@ -2,9 +2,12 @@
 import { useLocale, useTranslations as useUiCopy } from "next-intl"
 import NextImage from 'next/image'
 
+import { PILLAR_IDS, type PillarId } from '@/lib/constants/pillars'
+import { pillarColors, generatePillarsOverviewSVG, generateLogoSVG, generateWordmarkSVG, generateLockupSVG, generateBannerSVG, generateIconSVG } from '@/lib/brand-assets'
+import { PILLAR_ICON_MAP } from '@/lib/constants/pillar-icons'
 import { HelpTooltip } from "@/components/ui/tooltip"
 import { useState, useCallback } from 'react'
-import { Download, Copy, Check, Package, Image, Type, Palette, FileText, Monitor, Brain, Briefcase, Leaf, Moon, Dumbbell, Wallet, Layers, FileJson } from 'lucide-react'
+import { Download, Copy, Check, Package, Image, Type, Palette, FileText, Monitor, Layers, FileJson } from 'lucide-react'
 import { LandingSection } from '../(landing)/landing-section'
 import { LibertureLogo, LibertureLogoStatic } from '@/components/branding/LibertureLogo'
 import { Button } from '@/components/ui/button'
@@ -12,15 +15,6 @@ import { Button } from '@/components/ui/button'
 // ---------------------------------------------------------------------------
 // Data
 // ---------------------------------------------------------------------------
-
-const PILLAR_COLORS = [
-  { id: 'work', name: 'Work', hex: '#659DFB', rgb: '101, 157, 251' },
-  { id: 'sleep', name: 'Sleep', hex: '#00CACB', rgb: '0, 202, 203' },
-  { id: 'nutrition', name: 'Nutrition', hex: '#45CD55', rgb: '69, 205, 85' },
-  { id: 'mind', name: 'Mind', hex: '#FF78BE', rgb: '255, 120, 190' },
-  { id: 'exercise', name: 'Exercise', hex: '#FF823F', rgb: '255, 130, 63' },
-  { id: 'finance', name: 'Finance', hex: '#E1A200', rgb: '225, 162, 0' },
-] as const
 
 const BRAND_COLORS = [
   { nameKey: 'assetBackground', hex: '#0a0a0a', rgb: '10, 10, 10', useKey: 'assetMainBackgroundColor' },
@@ -50,17 +44,7 @@ const BANNER_CONFIGS = [
   { id: 'discord', nameKey: 'assetDiscordBanner', width: 960, height: 540, descKey: 'assetServerBannerImage' },
 ] as const
 
-// Ids and names follow PillarId; colors are the --work..--finance tokens from
-// globals.css. The cognition/recovery/fueling/mental/physicality spellings are
-// database values only — see DB_PILLAR_TO_FRONTEND in lib/pillars.ts.
-const PILLAR_ICON_DATA = [
-  { id: 'work', name: 'Work', color: '#659DFB', icon: 'Briefcase', file: '/media-kit/pillars/work.svg' },
-  { id: 'sleep', name: 'Sleep', color: '#00CACB', icon: 'Moon', file: '/media-kit/pillars/sleep.svg' },
-  { id: 'nutrition', name: 'Nutrition', color: '#45CD55', icon: 'Leaf', file: '/media-kit/pillars/nutrition.svg' },
-  { id: 'mind', name: 'Mind', color: '#FF78BE', icon: 'Brain', file: '/media-kit/pillars/mind.svg' },
-  { id: 'exercise', name: 'Exercise', color: '#FF823F', icon: 'Dumbbell', file: '/media-kit/pillars/exercise.svg' },
-  { id: 'finance', name: 'Finance', color: '#E1A200', icon: 'Wallet', file: '/media-kit/pillars/finance.svg' },
-] as const
+const PILLAR_ICON_DATA = pillarColors.map(({ id, hex }) => ({ id, color: hex, Icon: PILLAR_ICON_MAP[id], file: `/media-kit/pillars/${id}.svg` }))
 
 const STATIC_ASSETS = [
   { nameKey: 'assetLogoTransparent', file: '/media-kit/logos/liberture-logo-static.svg', dims: '512 x 512', w: 512, h: 512 },
@@ -86,213 +70,6 @@ const ICON_SIZES = [
 ]
 
 
-
-// ---------------------------------------------------------------------------
-// SVG Generators
-// ---------------------------------------------------------------------------
-
-const COLORS = ['#8B5CF6', '#06B6D4', '#10B981', '#EC4899', '#F59E0B', '#EAB308']
-
-// Hexagon positions: top-left, top-right, right, bottom-right, bottom-left, left
-function hexPositions(cx: number, cy: number, r: number) {
-  return [
-    { x: cx - 0.5 * r, y: cy - 0.866 * r },
-    { x: cx + 0.5 * r, y: cy - 0.866 * r },
-    { x: cx + r,        y: cy },
-    { x: cx + 0.5 * r, y: cy + 0.866 * r },
-    { x: cx - 0.5 * r, y: cy + 0.866 * r },
-    { x: cx - r,        y: cy },
-  ]
-}
-
-function hexCircles(cx: number, cy: number, r: number, dotR: number, filterId: string) {
-  return hexPositions(cx, cy, r).map((p, i) =>
-    `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${dotR}" fill="${COLORS[i]}" filter="url(#${filterId})"/>`
-  ).join('\n    ')
-}
-
-function generateLogoSVG(size: number, withBg = false): string {
-  const dotSize = size * 0.08
-  const r = size * 0.3
-  const glowSize = dotSize * 0.5
-  const circles = hexCircles(size / 2, size / 2, r, dotSize, `glow-${size}`)
-
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <filter id="glow-${size}" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="${glowSize}" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-  ${withBg ? `<rect width="${size}" height="${size}" rx="${size * 0.1875}" fill="#0a0a0a"/>` : ''}
-    ${circles}
-</svg>`
-}
-
-function generateWordmarkSVG(variant: 'white' | 'gradient' = 'white'): string {
-  const w = 400, h = 80
-
-  const fill = variant === 'gradient'
-    ? 'url(#wm-grad)'
-    : '#ffffff'
-
-  const gradDef = variant === 'gradient'
-    ? `<linearGradient id="wm-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#8B5CF6"/>
-      <stop offset="50%" stop-color="#06B6D4"/>
-      <stop offset="100%" stop-color="#10B981"/>
-    </linearGradient>`
-    : ''
-
-  const circles = hexCircles(30, h / 2, 16, 4, 'wm-glow')
-
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <filter id="wm-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    ${gradDef}
-  </defs>
-    ${circles}
-  <text x="62" y="${h / 2 + 10}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="${fill}">Liberture</text>
-</svg>`
-}
-
-function generateLockupSVG(orientation: 'horizontal' | 'vertical'): string {
-  if (orientation === 'horizontal') {
-    const w = 460, h = 100
-    const circles = hexCircles(55, h / 2, 24, 5, 'lu-glow')
-
-    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <filter id="lu-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-    ${circles}
-  <text x="110" y="${h / 2 + 2}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#ffffff" dominant-baseline="middle">Liberture</text>
-  <text x="110" y="${h / 2 + 22}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="12" fill="#999999" dominant-baseline="middle">Your Biological Operating System</text>
-</svg>`
-  }
-
-  // Vertical
-  const w = 240, h = 220
-  const circles = hexCircles(w / 2, 75, 30, 6, 'luv-glow')
-
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <filter id="luv-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="2" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-    ${circles}
-  <text x="${w / 2}" y="150" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="32" font-weight="700" fill="#ffffff" text-anchor="middle">Liberture</text>
-  <text x="${w / 2}" y="170" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="10" fill="#999999" text-anchor="middle">Your Biological Operating System</text>
-</svg>`
-}
-
-function generateBannerSVG(width: number, height: number): string {
-  const hexR = Math.min(height * 0.18, 50)
-  const dotR = hexR * 0.28
-  const logoX = width * 0.12
-  const logoY = height / 2
-
-  const circles = hexCircles(logoX, logoY, hexR, dotR, 'b-glow')
-
-  // Decorative background orbs
-  const orb1X = width * 0.15, orb1Y = height * 0.25
-  const orb2X = width * 0.85, orb2Y = height * 0.75
-  const orb3X = width * 0.6, orb3Y = height * 0.2
-  const orbR = height * 0.3
-
-  const textX = logoX + hexR + dotR + 30
-  const textY = height / 2
-
-  const fontSize = Math.max(Math.min(height * 0.14, 72), 28)
-  const subSize = Math.max(Math.min(height * 0.06, 28), 12)
-  const tagSize = Math.max(Math.min(height * 0.045, 22), 10)
-
-  return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="50%" stop-color="#581c87"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
-    <filter id="b-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="${dotR * 0.8}" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-    <filter id="orb-blur">
-      <feGaussianBlur stdDeviation="${orbR * 0.5}"/>
-    </filter>
-  </defs>
-  <rect width="${width}" height="${height}" fill="url(#bg-grad)"/>
-  <circle cx="${orb1X}" cy="${orb1Y}" r="${orbR}" fill="#8B5CF6" opacity="0.15" filter="url(#orb-blur)"/>
-  <circle cx="${orb2X}" cy="${orb2Y}" r="${orbR}" fill="#06B6D4" opacity="0.15" filter="url(#orb-blur)"/>
-  <circle cx="${orb3X}" cy="${orb3Y}" r="${orbR * 0.6}" fill="#10B981" opacity="0.1" filter="url(#orb-blur)"/>
-    ${circles}
-  <text x="${textX}" y="${textY - subSize * 0.3}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="${fontSize}" font-weight="700" fill="#ffffff" dominant-baseline="middle">Liberture</text>
-  <text x="${textX}" y="${textY + fontSize * 0.55}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="${subSize}" fill="#a78bfa" dominant-baseline="middle">Your Biological Operating System</text>
-  <text x="${textX}" y="${textY + fontSize * 0.55 + subSize * 1.6}" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="${tagSize}" fill="#94a3b8" dominant-baseline="middle">Master your biology. Unlock your potential.</text>
-</svg>`
-}
-
-function generatePillarsOverviewSVG(): string {
-  const w = 1200, h = 320
-  const pillars = [
-    { name: 'Work', color: '#A78BFA' },
-    { name: 'Sleep', color: '#67E8F9' },
-    { name: 'Nutrition', color: '#4ADE80' },
-    { name: 'Mind', color: '#F472B6' },
-    { name: 'Exercise', color: '#FB923C' },
-    { name: 'Finance', color: '#FACC15' },
-  ]
-
-  const circles = pillars.map((p, i) => {
-    const cx = 100 + i * 200
-    return `<circle cx="${cx}" cy="130" r="52" fill="${p.color}" filter="url(#po-glow)"/>
-    <text x="${cx}" y="228" fill="white" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="26" font-weight="500" text-anchor="middle">${p.name}</text>`
-  }).join('\n    ')
-
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="po-bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#120825"/>
-      <stop offset="30%" stop-color="#2d1b69"/>
-      <stop offset="50%" stop-color="#3b1f8e"/>
-      <stop offset="70%" stop-color="#2d1b69"/>
-      <stop offset="100%" stop-color="#120825"/>
-    </linearGradient>
-    <filter id="po-glow" x="-100%" y="-100%" width="300%" height="300%">
-      <feGaussianBlur stdDeviation="12" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
-  </defs>
-  <rect width="${w}" height="${h}" fill="url(#po-bg)"/>
-  <rect x="30" y="28" width="1140" height="264" rx="12" fill="none" stroke="rgba(139,92,246,0.25)" stroke-width="1.5"/>
-    ${circles}
-</svg>`
-}
-
-function generateIconSVG(size: number): string {
-  const r = size * 0.1875
-  const dotR = size * 0.08
-  const hexR = size * 0.28
-  const positions = hexPositions(size / 2, size / 2, hexR)
-
-  const circles = positions.map((p, i) =>
-    `<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${dotR}" fill="${COLORS[i]}"/>`
-  ).join('\n  ')
-
-  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="${size}" height="${size}" rx="${r}" fill="#0a0a0a"/>
-  ${circles}
-</svg>`
-}
 
 // ---------------------------------------------------------------------------
 // Download helpers
@@ -410,6 +187,16 @@ export default function MediaKitPage() {
   const uiCopy = useUiCopy("publicCopy.mediaKit")
 
   const pillarCopy = useUiCopy("publicCopy.pillars")
+  const subtitle = pillarCopy('yourBiologicalOperatingSystem')
+  const horizontal = generateLockupSVG('horizontal', subtitle)
+  const vertical = generateLockupSVG('vertical', subtitle)
+  const bannerSVG = (width: number, height: number) => generateBannerSVG(width, height, subtitle, uiCopy('pressCopyTagline'))
+  const staticAssets = STATIC_ASSETS.map(asset => locale === 'es' && (asset.file.includes('/lockups/') || asset.nameKey === 'assetPillarsOverview')
+    ? { ...asset, file: asset.file.replace('.svg', '-es.svg') }
+    : asset)
+  const overview = generatePillarsOverviewSVG(Object.fromEntries(
+    PILLAR_IDS.map(id => [id, pillarCopy(`${id}Name`)])
+  ) as Record<PillarId, string>)
   const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const copyToClipboard = useCallback((text: string, id: string) => {
@@ -448,13 +235,13 @@ export default function MediaKitPage() {
                     { svg: generateLogoSVG(512, true), name: 'liberture-logo-bg-512.svg' },
                     { svg: generateWordmarkSVG('white'), name: 'liberture-wordmark-white.svg' },
                     { svg: generateWordmarkSVG('gradient'), name: 'liberture-wordmark-gradient.svg' },
-                    { svg: generateLockupSVG('horizontal'), name: 'liberture-lockup-horizontal.svg' },
-                    { svg: generateLockupSVG('vertical'), name: 'liberture-lockup-vertical.svg' },
-                    { svg: generateBannerSVG(1200, 630), name: 'liberture-og-banner.svg' },
-                    { svg: generateBannerSVG(1500, 500), name: 'liberture-twitter-banner.svg' },
-                    { svg: generateBannerSVG(1584, 396), name: 'liberture-linkedin-banner.svg' },
+                    { svg: horizontal, name: 'liberture-lockup-horizontal.svg' },
+                    { svg: vertical, name: 'liberture-lockup-vertical.svg' },
+                    { svg: bannerSVG(1200, 630), name: 'liberture-og-banner.svg' },
+                    { svg: bannerSVG(1500, 500), name: 'liberture-twitter-banner.svg' },
+                    { svg: bannerSVG(1584, 396), name: 'liberture-linkedin-banner.svg' },
                     { svg: generateIconSVG(512), name: 'liberture-icon-512.svg' },
-                    { svg: generatePillarsOverviewSVG(), name: 'liberture-pillars-overview.svg' },
+                    { svg: overview, name: 'liberture-pillars-overview.svg' },
                   ]
                   assets.forEach(({ svg, name }, i) => {
                     setTimeout(() => downloadSVG(svg, name), i * 200)
@@ -472,12 +259,12 @@ export default function MediaKitPage() {
                     { svg: generateLogoSVG(512, true), name: 'liberture-logo-bg-512.png', w: 512, h: 512 },
                     { svg: generateWordmarkSVG('white'), name: 'liberture-wordmark-white.png', w: 400, h: 80 },
                     { svg: generateWordmarkSVG('gradient'), name: 'liberture-wordmark-gradient.png', w: 400, h: 80 },
-                    { svg: generateLockupSVG('horizontal'), name: 'liberture-lockup-horizontal.png', w: 460, h: 100 },
-                    { svg: generateLockupSVG('vertical'), name: 'liberture-lockup-vertical.png', w: 240, h: 220 },
-                    { svg: generateBannerSVG(1200, 630), name: 'liberture-og-banner.png', w: 1200, h: 630 },
-                    { svg: generateBannerSVG(1500, 500), name: 'liberture-twitter-banner.png', w: 1500, h: 500 },
+                    { svg: horizontal, name: 'liberture-lockup-horizontal.png', w: 460, h: 100 },
+                    { svg: vertical, name: 'liberture-lockup-vertical.png', w: 240, h: 220 },
+                    { svg: bannerSVG(1200, 630), name: 'liberture-og-banner.png', w: 1200, h: 630 },
+                    { svg: bannerSVG(1500, 500), name: 'liberture-twitter-banner.png', w: 1500, h: 500 },
                     { svg: generateIconSVG(512), name: 'liberture-icon-512.png', w: 512, h: 512 },
-                    { svg: generatePillarsOverviewSVG(), name: 'liberture-pillars-overview.png', w: 1200, h: 320 },
+                    { svg: overview, name: 'liberture-pillars-overview.png', w: 1200, h: 320 },
                   ]
                   assets.forEach(({ svg, name, w, h }, i) => {
                     setTimeout(() => downloadPNG(svg, name, w, h), i * 300)
@@ -643,20 +430,20 @@ export default function MediaKitPage() {
               {/* Horizontal Lockup */}
               <div className="p-8 rounded-2xl bg-card border border-border/50">
                 <h3 className="text-lg font-semibold mb-6">{uiCopy("lockupHorizontal")}</h3>
-                <SVGPreview svg={generateLockupSVG('horizontal')} className="h-36 p-4 mb-4" />
+                <SVGPreview svg={horizontal} className="h-36 p-4 mb-4" />
                 <div className="flex gap-3">
-                  <DownloadButton label="SVG" variant="svg" onClick={() => downloadSVG(generateLockupSVG('horizontal'), 'liberture-lockup-horizontal.svg')} />
-                  <DownloadButton label="PNG" variant="png" onClick={() => downloadPNG(generateLockupSVG('horizontal'), 'liberture-lockup-horizontal.png', 460, 100)} />
+                  <DownloadButton label="SVG" variant="svg" onClick={() => downloadSVG(horizontal, 'liberture-lockup-horizontal.svg')} />
+                  <DownloadButton label="PNG" variant="png" onClick={() => downloadPNG(horizontal, 'liberture-lockup-horizontal.png', 460, 100)} />
                 </div>
               </div>
 
               {/* Vertical Lockup */}
               <div className="p-8 rounded-2xl bg-card border border-border/50">
                 <h3 className="text-lg font-semibold mb-6">{uiCopy("lockupVertical")}</h3>
-                <SVGPreview svg={generateLockupSVG('vertical')} className="h-56 p-4 mb-4" />
+                <SVGPreview svg={vertical} className="h-56 p-4 mb-4" />
                 <div className="flex gap-3">
-                  <DownloadButton label="SVG" variant="svg" onClick={() => downloadSVG(generateLockupSVG('vertical'), 'liberture-lockup-vertical.svg')} />
-                  <DownloadButton label="PNG" variant="png" onClick={() => downloadPNG(generateLockupSVG('vertical'), 'liberture-lockup-vertical.png', 240, 220)} />
+                  <DownloadButton label="SVG" variant="svg" onClick={() => downloadSVG(vertical, 'liberture-lockup-vertical.svg')} />
+                  <DownloadButton label="PNG" variant="png" onClick={() => downloadPNG(vertical, 'liberture-lockup-vertical.png', 240, 220)} />
                 </div>
               </div>
             </div>
@@ -671,7 +458,7 @@ export default function MediaKitPage() {
 
             <div className="space-y-8">
               {BANNER_CONFIGS.map((banner) => {
-                const svg = generateBannerSVG(banner.width, banner.height)
+                const svg = bannerSVG(banner.width, banner.height)
                 const aspectRatio = `${banner.width} / ${banner.height}`
                 return (
                   <div key={banner.id} className="p-8 rounded-2xl bg-card border border-border/50">
@@ -753,7 +540,7 @@ export default function MediaKitPage() {
                 <div
                   className="w-full h-full"
                   dangerouslySetInnerHTML={{
-                    __html: generatePillarsOverviewSVG().replace(
+                    __html: overview.replace(
                       'width="1200" height="320"',
                       'width="100%" height="100%" preserveAspectRatio="xMidYMid meet"'
                     ),
@@ -764,12 +551,12 @@ export default function MediaKitPage() {
                 <DownloadButton
                   label="SVG"
                   variant="svg"
-                  onClick={() => downloadSVG(generatePillarsOverviewSVG(), 'liberture-pillars-overview.svg')}
+                  onClick={() => downloadSVG(overview, 'liberture-pillars-overview.svg')}
                 />
                 <DownloadButton
                   label="PNG"
                   variant="png"
-                  onClick={() => downloadPNG(generatePillarsOverviewSVG(), 'liberture-pillars-overview.png', 1200, 320)}
+                  onClick={() => downloadPNG(overview, 'liberture-pillars-overview.png', 1200, 320)}
                 />
               </div>
             </div>
@@ -790,12 +577,7 @@ export default function MediaKitPage() {
                     style={{ backgroundColor: `${pillar.color}10` }}
                   >
                     <div className="w-16 h-16 rounded-full flex items-center justify-center" style={{ backgroundColor: pillar.color }}>
-                      {pillar.icon === 'Brain' && <Brain className="h-8 w-8 text-white" />}
-                      {pillar.icon === 'Briefcase' && <Briefcase className="h-8 w-8 text-white" />}
-                      {pillar.icon === 'Leaf' && <Leaf className="h-8 w-8 text-white" />}
-                      {pillar.icon === 'Moon' && <Moon className="h-8 w-8 text-white" />}
-                      {pillar.icon === 'Dumbbell' && <Dumbbell className="h-8 w-8 text-white" />}
-                      {pillar.icon === 'Wallet' && <Wallet className="h-8 w-8 text-white" />}
+                      <pillar.Icon className="h-8 w-8 text-white" />
                     </div>
                   </div>
                   <div className="flex items-center justify-between mb-3">
@@ -833,7 +615,7 @@ export default function MediaKitPage() {
 
             <div className="p-8 rounded-2xl bg-card border border-border/50">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {STATIC_ASSETS.map((asset) => (
+                {staticAssets.map((asset) => (
                   <DownloadLink
                     key={asset.file}
                     href={asset.file}
@@ -857,7 +639,7 @@ export default function MediaKitPage() {
           <section className="mb-20">
             <SectionTitle icon={Palette} title={uiCopy("pillarColors")} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {PILLAR_COLORS.map((color) => (
+              {pillarColors.map((color) => (
                 <div key={color.id} className="p-6 rounded-2xl bg-card border border-border/50">
                   <div
                     className="h-24 rounded-xl mb-4"

@@ -7,7 +7,7 @@ description: "Analyze fitness data from smartwatches/wearables, detect patterns,
 
 Your data + community knowledge = personalized recommendations.
 
-**Pillar:** Recovery, Physicality, Cognition  
+**Pillar:** Sleep, Exercise, Work\
 **Author:** @liberture  
 **Version:** 1.0.0  
 **Integrates with:** protocol-executor, Nostr trust layer

@@ -1,11 +1,11 @@
 import type { LucideIcon } from "lucide-react"
-import { Brain, Briefcase, Dumbbell, Leaf, Moon, Wallet } from "lucide-react"
+import { PILLAR_ICON_MAP } from "./constants/pillar-icons"
 
 import { translations, type PillarId } from "./translations"
+import { PILLAR_IDS } from "./constants/pillars"
 
 /**
- * Maps DB pillar names (cognition, recovery, fueling, mental, physicality)
- * to frontend PillarId values (work, sleep, nutrition, mind, exercise).
+ * Accept legacy DB pillar names as well as current public IDs.
  */
 const DB_PILLAR_TO_FRONTEND: Record<string, PillarId> = {
   cognition: "work",
@@ -23,21 +23,15 @@ const DB_PILLAR_TO_FRONTEND: Record<string, PillarId> = {
 }
 
 export function profilePillars(value: string): PillarId[] {
-  return [...new Set(value.toLowerCase().split(",").map(tag => DB_PILLAR_TO_FRONTEND[tag.trim()]).filter(Boolean))]
+  const tags = new Set(value.toLowerCase().split(",").map(tag => DB_PILLAR_TO_FRONTEND[tag.trim()]))
+  return PILLAR_IDS.filter(id => tags.has(id))
 }
 
 export function normalizePillarId(dbPillar: string): PillarId {
   return DB_PILLAR_TO_FRONTEND[dbPillar.toLowerCase()] ?? "work"
 }
 
-export const PILLAR_ICON_MAP: Record<PillarId, LucideIcon> = {
-  work: Briefcase,
-  sleep: Moon,
-  nutrition: Leaf,
-  mind: Brain,
-  exercise: Dumbbell,
-  finance: Wallet,
-}
+export { PILLAR_ICON_MAP }
 
 export const PILLAR_STYLES: Record<
   PillarId,

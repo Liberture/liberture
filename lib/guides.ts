@@ -86,7 +86,7 @@ export function findGuide(locale: Locale, slug: string): Guide | undefined {
 
 /** Share image per guide (public/og/guides/<slug>.jpg), 1200×630. */
 export function guideOgImage(slug: string, locale: Locale = "en"): string {
-  const localized = locale === "es" && en.some((article) => article.slug === slug)
+  const localized = locale === "es"
   return `/og/guides/${slug}${localized ? "-es" : ""}.jpg`
 }
 

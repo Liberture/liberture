@@ -1,4 +1,5 @@
 import crypto from "node:crypto"
+import { PILLAR_IDS } from "@/lib/constants/pillars"
 
 import { CATALOG_PROTOCOLS, STANDALONE_HABITS, scheduleLabel, type CatalogHabit, type CatalogProtocol } from "@/lib/habits/protocols/catalog"
 import { COST_TIER_LABEL } from "@/lib/habits/protocols/cost"
@@ -50,9 +51,9 @@ function buildIndex(adoptedHabits: Set<string>, adoptedProtocols: Set<string>): 
   for (const protocol of CATALOG_PROTOCOLS) bucket(protocol.pillar).protocols.push(protocol)
   for (const habit of STANDALONE_HABITS) bucket(habit.pillar).habits.push(habit)
 
-  const sections = [...byPillar.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([pillar, { protocols, habits }]) => {
+  const sections = PILLAR_IDS.filter(id => byPillar.has(id))
+    .map(pillar => {
+      const { protocols, habits } = bucket(pillar)
       const parts = [`## ${pillar}`]
       if (protocols.length > 0) {
         parts.push("", "Protocols:", ...protocols.map((p) => protocolLine(p, adoptedProtocols.has(p.slug))))

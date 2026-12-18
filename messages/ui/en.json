@@ -374,8 +374,8 @@
       "placeOnLightBackgroundsWithoutTheDarkBackgroundVersion": "Place on light backgrounds without the dark background version",
       "addDropShadowsOrEffectsBeyondTheBuiltInGlow": "Add drop shadows or effects beyond the built-in glow",
       "pressCopyTagline": "Master your biology. Unlock your potential.",
-      "pressCopyOneliner": "Liberture is the Biological Operating System — a unified platform for evidence-based human optimization across six pillars: Work, Sleep, Nutrition, Mind, Exercise, and Finance.",
-      "pressCopyPress": "Liberture is a free, open-access platform for human optimization. Built around six core pillars — Work, Sleep, Nutrition, Mind, Exercise, and Finance — Liberture provides science-backed protocols, a curated directory of experts and organizations, and a growing knowledge base. Founded by Leon Acosta (CEO) and Fabricio Acosta (CTO), Liberture is committed to radical self-ownership, evidence-first health optimization, and open access for all.",
+      "pressCopyOneliner": "Liberture is the Biological Operating System — a unified platform for evidence-based human optimization across six pillars: Sleep, Nutrition, Exercise, Work, Mind, and Finance.",
+      "pressCopyPress": "Liberture is a free, open-access platform for human optimization. Built around six core pillars — Sleep, Nutrition, Exercise, Work, Mind, and Finance — Liberture provides science-backed protocols, a curated directory of experts and organizations, and a growing knowledge base. Founded by Leon Acosta (CEO) and Fabricio Acosta (CTO), Liberture is committed to radical self-ownership, evidence-first health optimization, and open access for all.",
       "downloadSize": "Download {size} PNG"
     },
     "about": {
@@ -384,7 +384,7 @@
       "forHumanBiology": "for Human Biology",
       "libertureStartedWithASimpleQuestionWhatIf": "Liberture started with a simple question: What if optimizing your body was as easy as optimizing your computer?",
       "ourMission": "Our Mission",
-      "weReBuildingTheUnifiedPlatformForHuman": "We're building the unified platform for human optimization. A place where you can track your biology, discover protocols that work, connect with experts, and unlock peak performance across all six pillars of health: Cognition, Recovery, Fueling, Mental, Physicality, and Finance.",
+      "weReBuildingTheUnifiedPlatformForHuman": "We're building the unified platform for human optimization. A place where you can track your biology, discover protocols that work, connect with experts, and unlock peak performance across all six pillars of health: Sleep, Nutrition, Exercise, Work, Mind, and Finance.",
       "meetTheFounders": "Meet the Founders",
       "ourValues": "Our Values",
       "joinTheMovement": "Join the Movement",
@@ -765,7 +765,7 @@
       },
       "pillars": {
         "title": "The six pillars",
-        "description": "Explore work, sleep, nutrition, mind, exercise and finance."
+        "description": "Explore sleep, nutrition, exercise, work, mind and finance."
       },
       "projects": {
         "title": "Projects",

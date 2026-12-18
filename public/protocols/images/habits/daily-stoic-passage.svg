@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Daily Stoic passage — Mind habit</title>
+<title id="t">Daily Stoic passage</title>
 <desc id="d">One minute of Marcus Aurelius. Read it, apply it once, close the app.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#f472b6" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#f472b6" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#f472b6" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></g>
-<circle cx="1142.3" cy="330.4" r="9.0" fill="#8B5CF6" filter="url(#soft)"/><circle cx="1036.4" cy="498.2" r="9.0" fill="#06B6D4" filter="url(#soft)"/><circle cx="774.6" cy="448.4" r="11.5" fill="#10B981" filter="url(#soft)"/><circle cx="723.4" cy="269.7" r="9.1" fill="#EC4899" filter="url(#soft)"/><circle cx="895.1" cy="85.0" r="9.3" fill="#F59E0B" filter="url(#soft)"/><circle cx="1048.7" cy="114.8" r="11.2" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1142.3" cy="330.4" r="9.0" fill="#06B6D4" filter="url(#soft)"/><circle cx="1036.4" cy="498.2" r="9.0" fill="#10B981" filter="url(#soft)"/><circle cx="774.6" cy="448.4" r="11.5" fill="#F59E0B" filter="url(#soft)"/><circle cx="723.4" cy="269.7" r="9.1" fill="#8B5CF6" filter="url(#soft)"/><circle cx="895.1" cy="85.0" r="9.3" fill="#EC4899" filter="url(#soft)"/><circle cx="1048.7" cy="114.8" r="11.2" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="165" height="32" rx="16" fill="#f472b6" fill-opacity="0.14" stroke="#f472b6" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#f472b6"/>

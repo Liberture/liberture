@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Pay Yourself First — Finance protocol</title>
+<title id="t">Pay Yourself First</title>
 <desc id="d">Savings that leave the account first never have to survive the month.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#d4b23c" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#d4b23c" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#d4b23c" stroke-linecap="round" stroke-linejoin="round"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path><path d="M2 9v1c0 1.1.9 2 2 2h1"></path><path d="M16 11h.01"></path></g>
-<circle cx="1146.8" cy="352.8" r="9.4" fill="#8B5CF6" filter="url(#soft)"/><circle cx="994.4" cy="495.4" r="7.2" fill="#06B6D4" filter="url(#soft)"/><circle cx="821.3" cy="480.7" r="10.5" fill="#10B981" filter="url(#soft)"/><circle cx="717.9" cy="277.8" r="7.9" fill="#EC4899" filter="url(#soft)"/><circle cx="881.5" cy="82.6" r="10.9" fill="#F59E0B" filter="url(#soft)"/><circle cx="1083.2" cy="160.3" r="11.0" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1146.8" cy="352.8" r="9.4" fill="#06B6D4" filter="url(#soft)"/><circle cx="994.4" cy="495.4" r="7.2" fill="#10B981" filter="url(#soft)"/><circle cx="821.3" cy="480.7" r="10.5" fill="#F59E0B" filter="url(#soft)"/><circle cx="717.9" cy="277.8" r="7.9" fill="#8B5CF6" filter="url(#soft)"/><circle cx="881.5" cy="82.6" r="10.9" fill="#EC4899" filter="url(#soft)"/><circle cx="1083.2" cy="160.3" r="11.0" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="231" height="32" rx="16" fill="#d4b23c" fill-opacity="0.14" stroke="#d4b23c" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#d4b23c"/>

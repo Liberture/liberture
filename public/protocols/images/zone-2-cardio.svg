@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, 'Helvetica Neue', Arial, sans-serif" role="img" aria-labelledby="t d">
-<title id="t">Zone 2 Base Building — Exercise protocol</title>
+<title id="t">Zone 2 Base Building</title>
 <desc id="d">Conversational-pace cardio. Boring on purpose, and the base everything else sits on.</desc>
 <defs>
   <radialGradient id="glow" cx="930" cy="300" r="520" gradientUnits="userSpaceOnUse">
@@ -24,8 +24,8 @@
 <circle cx="930" cy="300" r="120" fill="#f2a15a" fill-opacity="0.35" filter="url(#halo)"/>
 <rect x="818" y="188" width="224" height="224" rx="48" fill="url(#tile)" stroke="#f2a15a" stroke-opacity="0.55" stroke-width="2"/>
 <g transform="translate(858 228) scale(6)" fill="none" stroke="#f2a15a" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"></path></g>
-<circle cx="1127.8" cy="355.8" r="8.9" fill="#8B5CF6" filter="url(#soft)"/><circle cx="977.3" cy="504.6" r="9.7" fill="#06B6D4" filter="url(#soft)"/><circle cx="771.4" cy="442.2" r="9.6" fill="#10B981" filter="url(#soft)"/><circle cx="716.4" cy="271.9" r="11.8" fill="#EC4899" filter="url(#soft)"/><circle cx="871.9" cy="100.4" r="8.5" fill="#F59E0B" filter="url(#soft)"/><circle cx="1060.5" cy="123.7" r="8.5" fill="#EAB308" filter="url(#soft)"/>
-<circle cx="80" cy="68" r="5.5" fill="#8B5CF6"/><circle cx="96" cy="68" r="5.5" fill="#06B6D4"/><circle cx="104" cy="81" r="5.5" fill="#10B981"/><circle cx="96" cy="94" r="5.5" fill="#EC4899"/><circle cx="80" cy="94" r="5.5" fill="#F59E0B"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
+<circle cx="1127.8" cy="355.8" r="8.9" fill="#06B6D4" filter="url(#soft)"/><circle cx="977.3" cy="504.6" r="9.7" fill="#10B981" filter="url(#soft)"/><circle cx="771.4" cy="442.2" r="9.6" fill="#F59E0B" filter="url(#soft)"/><circle cx="716.4" cy="271.9" r="11.8" fill="#8B5CF6" filter="url(#soft)"/><circle cx="871.9" cy="100.4" r="8.5" fill="#EC4899" filter="url(#soft)"/><circle cx="1060.5" cy="123.7" r="8.5" fill="#EAB308" filter="url(#soft)"/>
+<circle cx="80" cy="68" r="5.5" fill="#06B6D4"/><circle cx="96" cy="68" r="5.5" fill="#10B981"/><circle cx="104" cy="81" r="5.5" fill="#F59E0B"/><circle cx="96" cy="94" r="5.5" fill="#8B5CF6"/><circle cx="80" cy="94" r="5.5" fill="#EC4899"/><circle cx="72" cy="81" r="5.5" fill="#EAB308"/>
 <text x="122" y="90" font-size="26" font-weight="700" fill="#ffffff">Liberture</text>
 <rect x="72" y="118" width="242" height="32" rx="16" fill="#f2a15a" fill-opacity="0.14" stroke="#f2a15a" stroke-opacity="0.5"/>
 <circle cx="90" cy="134" r="5" fill="#f2a15a"/>
