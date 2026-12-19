@@ -13,6 +13,12 @@
     "title":"Libro contable", "account":"Cuenta", "income":"Ingreso", "expense":"Gasto", "transfer":"Transferencia", "schedule":"Gasto recurrente", "edit":"Editar", "pause":"Pausar", "resume":"Reanudar", "cancel":"Cancelar programación", "confirm":"Confirmar pago", "name":"Nombre", "currency":"Moneda", "opening":"Saldo inicial", "amount":"Importe", "date":"Fecha", "destination":"Cuenta de destino", "weekly":"Semanal", "monthly":"Mensual", "yearly":"Anual", "save":"Guardar", "planned":"Próximos gastos", "posted":"Movimientos confirmados", "error":"Verifica los datos o actualiza el libro.", "refresh":"Actualizar", "action":"Tipo de movimiento", "frequency":"Frecuencia", "retry":"Reintentar la última solicitud", "remove":"¿Cancelar esta programación?"
   },
   "planner": {
+    "search": "Buscar tareas o proyectos",
+    "noMatches": "No hay tareas que coincidan.",
+    "dragHint": "Elegí una tarea para programarla o arrastrala al calendario.",
+    "clearDay": "No hay eventos ni vencimientos para este día.",
+    "pickTodo": "Programar una tarea",
+    "allHabits": "Todos los hábitos",
     "connect":"Conectar Google Calendar", "disconnect":"Desconectar Google Calendar", "unavailable":"No se pudo actualizar la disponibilidad de Google. Las sugerencias solo usan Liberture.", "failed":"Falló la conexión con Google. Revisa el acceso en tu cuenta de Google.", "checking":"Consultando disponibilidad…",
     "plan": "Planificar mi día",
     "backlog": "Sin programar",

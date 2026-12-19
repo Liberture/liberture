@@ -4,17 +4,19 @@ import { useLocale, useTranslations as useIntl } from "next-intl"
 import { overlaps, planDay, type Hours } from "@/lib/habits/planner"
 import { ScheduleTodoDialog } from "./todos/schedule-todo-dialog"
 import { useFocusTimer } from "./todos/pomodoro-card"
-import { memo, useEffect, useMemo, useState } from "react"
-import { useHabitsSession } from './session-provider'
+import { memo, useEffect, useMemo, useRef, useState } from "react"
+import { useHabitsSession } from "./session-provider"
+import type { View } from "react-big-calendar"
 import dynamic from "next/dynamic"
-import { Plus } from "lucide-react"
+import { Check, Plus, WandSparkles } from "lucide-react"
 import { isSameDay, isValid, parseISO, startOfDay } from "date-fns"
 import type { AddProject, CalendarEvent, Habit, HabitCompletion, Project, Todo } from "@/lib/habits/types"
 import { EditTodoDialog } from "@/components/habits/edit-todo-dialog"
 import type { BoardEntry, BoardSlotAction } from "@/components/habits/calendar-board"
 import { Button } from "@/components/habits/ui/button"
 import { notify } from "@/components/habits/ui/toast"
-import { DayPanel } from "@/components/habits/calendar/day-panel"
+import { DayPanel, type CalendarTab } from "@/components/habits/calendar/day-panel"
+import { TodoBacklog } from "./calendar/todo-backlog"
 import { EventDialog, type EventDraft } from "@/components/habits/calendar/event-dialog"
 import { QuickCreateDialog, type QuickCreateKind } from "@/components/habits/calendar/quick-create-dialog"
 import {
@@ -26,6 +28,7 @@ import {
   nextHourDate,
   parseDay,
   toTimeInputValue,
+  type BusyTime,
   type TimeFormat,
   type WeekStart,
 } from "@/components/habits/calendar/calendar-utils"
@@ -45,13 +48,10 @@ function CalendarLoading() {
 // react-big-calendar plus its CSS is the single largest chunk in the app, and
 // it only matters once the calendar is opened. Loading it on demand keeps it
 // off the initial parse, which is what made the first switch here cost ~3.5s.
-const CalendarBoard = dynamic(
-  () => import("@/components/habits/calendar-board").then((m) => m.CalendarBoard),
-  {
-    ssr: false,
-    loading: () => <CalendarLoading />,
-  }
-)
+const CalendarBoard = dynamic(() => import("@/components/habits/calendar-board").then((m) => m.CalendarBoard), {
+  ssr: false,
+  loading: () => <CalendarLoading />,
+})
 
 interface CalendarViewProps {
   hours: Hours
@@ -105,7 +105,9 @@ type EventDialogState = { event?: CalendarEvent; start: Date; end: Date; title?:
  * waste — this component is one of the expensive ones to rebuild.
  */
 export const CalendarView = memo(function CalendarView({
-  hours, saveHours, schedule,
+  hours,
+  saveHours,
+  schedule,
   events,
   todos,
   habits,
@@ -125,7 +127,12 @@ export const CalendarView = memo(function CalendarView({
 }: CalendarViewProps) {
   const t = useTranslations().habits.app.calendarView
   const [selectedDay, setSelectedDay] = useState(() => startOfDay(new Date()))
-  const [boardDate, setBoardDate] = useState(() => new Date())
+  const [view, setView] = useState<View>(() =>
+    typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches ? "day" : "week"
+  )
+  const [tab, setTab] = useState<CalendarTab>("agenda")
+  const [habitGroup, setHabitGroup] = useState<string[]>([])
+  const panel = useRef<HTMLDivElement>(null)
   const [showTodos, setShowTodos] = useState(true)
   const [showHabits, setShowHabits] = useState(true)
   const [quickCreate, setQuickCreate] = useState<{ start: Date; end: Date } | null>(null)
@@ -135,7 +142,7 @@ export const CalendarView = memo(function CalendarView({
   const todoById = useMemo(() => new Map(todos.map((todo) => [todo.id, todo])), [todos])
   const completionByDayAndHabit = useMemo(
     () => new Map(completions.map((completion) => [completion.date + ":" + completion.habitId, completion])),
-    [completions],
+    [completions]
   )
   const locale = useLocale()
   const planner = useIntl("planner")
@@ -147,7 +154,9 @@ export const CalendarView = memo(function CalendarView({
   const sortedEvents = useMemo(() => [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt)), [events])
 
   const now = Date.now()
-  const upcomingEvents = sortedEvents.filter((event) => new Date(event.endsAt).getTime() >= now)
+  const upcomingEvents = sortedEvents.filter(
+    (event) => Date.parse(event.startsAt) > now && !eventIntersectsDay(event, selectedDay)
+  )
   const accountStart = accountCreatedAt ? startOfDay(new Date(accountCreatedAt)).getTime() : undefined
   const selectedKey = dateKey(selectedDay)
   const selectedEvents = sortedEvents.filter((event) => eventIntersectsDay(event, selectedDay))
@@ -161,57 +170,77 @@ export const CalendarView = memo(function CalendarView({
     .filter((habit) => !habit.archived)
     .map((habit) => ({ habit, completion: completionByDayAndHabit.get(selectedKey + ":" + habit.id) }))
     .filter(({ habit, completion }) => habitRunsOnDate(habit, selectedDay, Boolean(completion?.completed), accountStart))
-    .sort((a, b) => (a.habit.time || "00:00").localeCompare(b.habit.time || "00:00"))
+    .sort((a, b) => (a.habit.time || "24:00").localeCompare(b.habit.time || "24:00"))
 
   /** Day click / panel arrows: select the day and bring the board along. */
   const selectDay = (day: Date) => {
     setSelectedDay(startOfDay(day))
     setDismissed([])
-    setBoardDate(day)
+    setHabitGroup([])
   }
 
-  const {authHeaders}=useHabitsSession()
-  const [google,setGoogle]=useState<{key:string;status:string;busy:{startsAt:string;endsAt:string}[]}>()
-  const [failed,setFailed]=useState(false)
-  const key=new URLSearchParams({date:selectedKey,zone:hours.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone}).toString()
-  useEffect(()=>{
-    if(new URLSearchParams(location.search).get('google')==='failed') {setFailed(true);setPlanning(true)}
-  },[])
-  useEffect(()=>{
-    if(!planning) { setGoogle(undefined); return }
-    let active=true
-    fetch('/api/google-calendar?'+key,{headers:authHeaders}).then(async response=>{
-      if(!response.ok) throw Error()
-      const data=await response.json()
-      if(active) setGoogle({...data,key})
-    }).catch(()=>{ if(active) setGoogle({key,status:'unavailable',busy:[]}) })
-    return ()=>{active=false}
-  },[key,planning,authHeaders])
-  async function linkCalendar(disconnect:boolean) {
+  function openTab(next: CalendarTab, group: string[] = []) {
+    setTab(next)
+    setHabitGroup(group)
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "start" }))
+    }
+  }
+  const { authHeaders } = useHabitsSession()
+  const [google, setGoogle] = useState<{ key: string; status: string; busy: BusyTime[] }>()
+  const [failed, setFailed] = useState(false)
+  const key = new URLSearchParams({ date: selectedKey, zone: hours.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone }).toString()
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("google") === "failed") {
+      setFailed(true)
+      setPlanning(true)
+    }
+  }, [])
+  useEffect(() => {
+    if (!planning) {
+      setGoogle(undefined)
+      return
+    }
+    let active = true
+    fetch("/api/google-calendar?" + key, { headers: authHeaders })
+      .then(async response => {
+        if (!response.ok) throw Error()
+        const data = await response.json()
+        if (active) setGoogle({ ...data, key })
+      })
+      .catch(() => {
+        if (active) setGoogle({ key, status: "unavailable", busy: [] })
+      })
+    return () => { active = false }
+  }, [key, planning, authHeaders])
+  async function linkCalendar(disconnect: boolean) {
     setFailed(false)
     try {
-      const response=await fetch('/api/google-calendar',{method:'POST',headers:{...authHeaders,'Content-Type':'application/json'},body:JSON.stringify({disconnect})})
-      if(!response.ok) throw Error()
-      if(disconnect) setGoogle({key,status:'disconnected',busy:[]})
+      const response = await fetch("/api/google-calendar", {
+        method: "POST", headers: { ...authHeaders, "Content-Type": "application/json" }, body: JSON.stringify({ disconnect }),
+      })
+      if (!response.ok) throw Error()
+      if (disconnect) setGoogle({ key, status: "disconnected", busy: [] })
       else location.assign((await response.json()).url)
-    } catch {setFailed(true)}
+    } catch {
+      setFailed(true)
+    }
   }
-  const current=google?.key===key?google:undefined
-  const { unscheduled, suggestions } = planDay(selectedKey, todos.filter(todo => !dismissed.includes(todo.id)), [...events,...current?.busy??[]], hours)
+  const current = google?.key === key ? google : undefined
+  const { unscheduled, suggestions } = planDay(
+    selectedKey,
+    todos.filter((todo) => !dismissed.includes(todo.id)),
+    [...events, ...(current?.busy ?? [])],
+    hours
+  )
   const suggestion = suggestions[0]
   const backlog = dismissed.length ? planDay(selectedKey, todos, events, hours).unscheduled : unscheduled
   const confirmSlot = (start: number, end: number, except?: string) =>
     !overlaps(events, start, end, except) || window.confirm(planner("conflict"))
   function book(id: string, start: string, minutes: number) {
-    if (!confirmSlot(Date.parse(start), Date.parse(start) + minutes * 60000)) return
+    if (!confirmSlot(Date.parse(start), Date.parse(start) + minutes * 60000)) return false
     schedule(id, start, minutes)
     selectDay(new Date(start))
-  }
-
-  const handleNavigate = (date: Date) => {
-    setDismissed([])
-    setBoardDate(date)
-    setSelectedDay(startOfDay(date))
   }
 
   /**
@@ -220,18 +249,23 @@ export const CalendarView = memo(function CalendarView({
    * "event or todo?" dialog right away.
    */
   const handleSelectSlot = (start: Date, end: Date, { action, view }: BoardSlotAction) => {
-    setSelectedDay(startOfDay(start))
+    selectDay(start)
     const singleDay = end.getTime() - start.getTime() <= 24 * 60 * 60_000
-    if (view === "month" && (action === "click" || singleDay)) return
+    if (view === "month" && (action === "click" || singleDay)) return openTab("agenda")
     setQuickCreate({ start, end })
   }
 
   const handleSelectEntry = (entry: BoardEntry) => {
-    setSelectedDay(startOfDay(entry.start))
+    selectDay(entry.start)
+    if (entry.kind === "habit") return openTab("habits", entry.habitIds)
     if (entry.kind === "event" && entry.source) {
       const start = parseISO(entry.source.startsAt)
       const end = parseISO(entry.source.endsAt)
-      setEventDialog({ event: entry.source, start: isValid(start) ? start : entry.start, end: isValid(end) ? end : entry.end })
+      setEventDialog({
+        event: entry.source,
+        start: isValid(start) ? start : entry.start,
+        end: isValid(end) ? end : entry.end,
+      })
       return
     }
     // Todo entries carry a "todo-" prefixed id (see calendar-board.tsx).
@@ -258,65 +292,128 @@ export const CalendarView = memo(function CalendarView({
   const createFromQuick = (kind: QuickCreateKind, title: string, start: Date, end: Date) => {
     const untimed = isUntimed(start, end)
     if (kind === "event") {
-      if (!confirmSlot(+start, +end)) return
+      if (!confirmSlot(+start, +end)) return false
       onAddEvent({ title, startsAt: start.toISOString(), endsAt: end.toISOString(), tags: [] })
       notify.success(formatMessage(t.eventAdded, { title }))
     } else {
-      onCreateTodo({ title, dueDate: dateKey(start), dueTime: untimed ? undefined : toTimeInputValue(start), priority: 3, status: "incomplete" })
+      onCreateTodo({
+        title,
+        dueDate: dateKey(start),
+        dueTime: untimed ? undefined : toTimeInputValue(start),
+        priority: 3,
+        status: "incomplete",
+      })
       notify.success(formatMessage(t.todoAdded, { title }))
     }
   }
 
   const filterButton = (active: boolean, toggle: () => void, dot: string, label: string) => (
-    <Button type="button" size="sm" variant={active ? "default" : "outline"} aria-pressed={active} onClick={toggle} className="gap-2">
-      <span className={cn("h-2 w-2 rounded-full", dot)} aria-hidden />
+    <Button
+      type="button"
+      size="sm"
+      variant="outline"
+      aria-pressed={active}
+      onClick={toggle}
+      className={cn("gap-2", !active && "text-muted-foreground")}
+    >
+      <span
+        className={cn("grid size-3.5 place-items-center rounded-[4px]", active ? dot : "border border-muted-foreground")}
+        aria-hidden
+      >
+        {active && <Check className="size-3 text-black" strokeWidth={3} />}
+      </span>
       {label}
     </Button>
   )
 
   return (
-    <div className="mx-auto max-w-7xl space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="group" aria-label={t.filters} className="flex flex-wrap items-center gap-2">
+    <div className="mx-auto max-w-[1600px] space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs">
+        <div role="group" aria-label={t.filters} className="flex flex-wrap items-center gap-2 max-sm:-order-2">
           {filterButton(showTodos, () => setShowTodos((v) => !v), "bg-finance", t.todos)}
           {filterButton(showHabits, () => setShowHabits((v) => !v), "bg-nutrition", t.habits)}
         </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden text-xs text-muted-foreground md:inline">{t.boardHint}</span>
-          <Button size="sm" variant="outline" onClick={() => {
-            setDismissed([])
-            setPlanning(!planning)
-          }}>{planner("plan")}</Button>
-          <Button onClick={openAdd} size="sm" className="gap-2" aria-label={t.addAria}>
+        <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+          <Button
+            size="sm"
+            variant={planning ? "secondary" : "outline"}
+            aria-pressed={planning}
+            onClick={() => {
+              setDismissed([])
+              setPlanning(!planning)
+              if (!planning) setTab("backlog")
+            }}
+          >
+            <WandSparkles />
+            {planner("plan")}
+          </Button>
+          <Button onClick={openAdd} size="sm" className="gap-2 max-sm:-order-1" aria-label={t.addAria}>
             <Plus className="h-4 w-4" />
             {t.add}
           </Button>
         </div>
       </div>
 
-      {planning && <section className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-        {failed && <p role="alert">{planner('failed')}</p>}
-        {current?.status==='unavailable' && <p role="status">{planner('unavailable')}</p>}
-        {current && current.status!=='disabled' && <Button variant="outline" onClick={()=>linkCalendar(current.status!=='disconnected')}>{planner(current.status==='disconnected'?'connect':'disconnect')}</Button>}
-        {!current ? <p>{planner('checking')}</p> : <>
-        {suggestion ? <>
-          <div className="min-w-0 basis-full sm:flex-1">
-            <strong className="block truncate">{suggestion.title}</strong>
-            {new Date(suggestion.startsAt).toLocaleString(locale, { dateStyle: "medium", timeStyle: "short", timeZone: hours.timeZone })}
-            {" · "}{planner("minutes", { minutes: suggestion.durationMinutes })}
-          </div>
-          <Button size="sm" onClick={() => book(suggestion.todoId, suggestion.startsAt, suggestion.durationMinutes)}>{planner("schedule")}</Button>
-          <Button size="sm" variant="outline" onClick={() => setAdjust(todoById.get(suggestion.todoId)!)}>{planner("adjust")}</Button>
-          <Button size="sm" variant="ghost" onClick={() => setDismissed(ids => [...ids, suggestion.todoId])}>{planner("dismiss")}</Button>
-        </> : <p>{planner(unscheduled.length ? "full" : "empty")}</p>}
-        </>}
-      </section>}
-      {adjust && <ScheduleTodoDialog todo={adjust} initialStart={suggestions.find(s => s.todoId === adjust.id)?.startsAt}
-        onClose={() => setAdjust(null)} onSchedule={book} />}
+      {planning && (
+        <section className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+          {failed && <p role="alert">{planner("failed")}</p>}
+          {current?.status === "unavailable" && <p role="status">{planner("unavailable")}</p>}
+          {current && current.status !== "disabled" && (
+            <Button variant="outline" onClick={() => linkCalendar(current.status !== "disconnected")}>
+              {planner(current.status === "disconnected" ? "connect" : "disconnect")}
+            </Button>
+          )}
+          {!current ? (
+            <p>{planner("checking")}</p>
+          ) : (
+            <>
+              {suggestion ? (
+                <>
+                  <div className="min-w-0 basis-full sm:flex-1">
+                    <strong className="block truncate">{suggestion.title}</strong>
+                    {new Date(suggestion.startsAt).toLocaleString(locale, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                      timeZone: hours.timeZone,
+                    })}
+                    {" · "}
+                    {planner("minutes", { minutes: suggestion.durationMinutes })}
+                  </div>
+                  <Button size="sm" onClick={() => book(suggestion.todoId, suggestion.startsAt, suggestion.durationMinutes)}>
+                    {planner("schedule")}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setAdjust(todoById.get(suggestion.todoId)!)}>
+                    {planner("adjust")}
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => setDismissed((ids) => [...ids, suggestion.todoId])}>
+                    {planner("dismiss")}
+                  </Button>
+                </>
+              ) : (
+                <p>{planner(unscheduled.length ? "full" : "empty")}</p>
+              )}
+            </>
+          )}
+        </section>
+      )}
+      {adjust && (
+        <ScheduleTodoDialog
+          todo={adjust}
+          initialStart={
+            suggestions.find((s) => s.todoId === adjust.id)?.startsAt ?? `${selectedKey}T${hours.workStart ?? "09:00"}`
+          }
+          onClose={() => setAdjust(null)}
+          onSchedule={book}
+        />
+      )}
       {/* grid-cols-1 is minmax(0,1fr): without it the phone's implicit column
           grows to the calendar's min-content (~510px) and the view scrolls sideways. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_350px]">
         <CalendarBoard
+          view={view}
+          onView={setView}
+          workStart={hours.workStart ?? "09:00"}
+          workEnd={hours.workEnd ?? "18:00"}
           events={events}
           todos={todos}
           habits={habits}
@@ -324,15 +421,14 @@ export const CalendarView = memo(function CalendarView({
           completions={completions}
           showTodos={showTodos}
           showHabits={showHabits}
-          date={boardDate}
-          onNavigate={handleNavigate}
-          selectedDay={selectedDay}
+          date={selectedDay}
+          onNavigate={selectDay}
           weekStartsOn={weekStartsOn}
           timeFormat={timeFormat}
           onSelectEvent={handleSelectEntry}
           onSelectSlot={handleSelectSlot}
           dragging={dragging}
-          onTodoDrop={start => {
+          onTodoDrop={(start) => {
             const todo = dragging
             setDragging(null)
             if (todo) book(todo.id, start.toISOString(), todo.estimatedMinutes || 25)
@@ -344,51 +440,37 @@ export const CalendarView = memo(function CalendarView({
           }}
         />
 
-        <div className="min-w-0 space-y-3">
-          <section className="space-y-2 rounded-xl border bg-card p-3 text-sm">
-            <h3 className="font-semibold">{planner("backlog")} · {backlog.length}</h3>
-            <div className="max-h-44 overflow-auto">
-              {backlog.map(todo => <button key={todo.id} draggable type="button"
-                className="flex w-full cursor-grab items-center justify-between gap-2 rounded p-2 hover:bg-muted"
-                onDragStart={event => {
-                  event.dataTransfer.setData("text/plain", todo.id)
-                  setDragging(todo)
-                }} onDragEnd={() => { setDragging(null) }} onClick={() => setAdjust(todo)}>
-                <span className="truncate">{todo.title}</span>
-                <span className="shrink-0 text-muted-foreground">{planner("minutes", { minutes: todo.estimatedMinutes || 25 })}</span>
-              </button>)}
-            </div>
-            <details>
-              <summary className="cursor-pointer">{planner("hours")} · {hours.workStart ?? "09:00"} – {hours.workEnd ?? "18:00"}</summary>
-              <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={event => {
-                event.preventDefault()
-                const form = new FormData(event.currentTarget)
-                const workStart = String(form.get("from"))
-                const workEnd = String(form.get("until"))
-                if (workStart >= workEnd) return notify.error(planner("invalid"))
-                saveHours({ workStart, workEnd })
-                event.currentTarget.closest("details")?.removeAttribute("open")
-              }}>
-                <label>{planner("from")}<input className="block" type="time" required name="from" defaultValue={hours.workStart ?? "09:00"} /></label>
-                <label>{planner("until")}<input className="block" type="time" required name="until" defaultValue={hours.workEnd ?? "18:00"} /></label>
-                <Button type="submit" size="sm">{planner("save")}</Button>
-              </form>
-            </details>
-          </section>
-        <DayPanel
-          day={selectedDay}
-          onSelectDay={selectDay}
-          events={selectedEvents}
-          todos={selectedTodos}
-          habits={selectedHabits}
-          upcoming={upcomingEvents}
-          todoById={todoById}
-          timeFormat={timeFormat}
-          onEditEvent={(event) => setEventDialog({ event, start: parseISO(event.startsAt), end: parseISO(event.endsAt) })}
-          onEditTodo={(todo) => setTodoDialog({ todo, isNew: false })}
-          onToggleTodo={(todo) => onUpdateTodo(todo.id, { status: todo.status === "completed" ? "incomplete" : "completed" })}
-          onToggleHabit={onToggleHabit}
-        />
+        <div ref={panel} className="min-w-0 scroll-mt-24">
+          <DayPanel
+            tab={tab}
+            onTab={openTab}
+            habitGroup={habitGroup}
+            backlogCount={backlog.length}
+            backlog={
+              <TodoBacklog
+                todos={backlog}
+                projects={projects}
+                hours={hours}
+                saveHours={saveHours}
+                onDrag={setDragging}
+                onSchedule={setAdjust}
+              />
+            }
+            day={selectedDay}
+            onSelectDay={selectDay}
+            events={selectedEvents}
+            todos={selectedTodos}
+            habits={selectedHabits}
+            upcoming={upcomingEvents}
+            todoById={todoById}
+            timeFormat={timeFormat}
+            onEditEvent={(event) => setEventDialog({ event, start: parseISO(event.startsAt), end: parseISO(event.endsAt) })}
+            onEditTodo={(todo) => setTodoDialog({ todo, isNew: false })}
+            onToggleTodo={(todo) =>
+              onUpdateTodo(todo.id, { status: todo.status === "completed" ? "incomplete" : "completed" })
+            }
+            onToggleHabit={onToggleHabit}
+          />
         </div>
       </div>
 
@@ -405,7 +487,10 @@ export const CalendarView = memo(function CalendarView({
             if (kind === "event") {
               setEventDialog({ start, end, title })
             } else {
-              setTodoDialog({ todo: draftTodo(start, isUntimed(start, end) ? undefined : toTimeInputValue(start), title), isNew: true })
+              setTodoDialog({
+                todo: draftTodo(start, isUntimed(start, end) ? undefined : toTimeInputValue(start), title),
+                isNew: true,
+              })
             }
           }}
         />
@@ -413,10 +498,14 @@ export const CalendarView = memo(function CalendarView({
 
       {eventDialog && (
         <EventDialog
-          onFocus={eventDialog.event?.todoId && todoById.has(eventDialog.event.todoId) ? () => {
-            focus(eventDialog.event!.todoId!)
-            setEventDialog(null)
-          } : undefined}
+          onFocus={
+            eventDialog.event?.todoId && todoById.has(eventDialog.event.todoId)
+              ? () => {
+                  focus(eventDialog.event!.todoId!)
+                  setEventDialog(null)
+                }
+              : undefined
+          }
           confirmSlot={confirmSlot}
           key={eventDialog.event?.id ?? "new"}
           event={eventDialog.event}

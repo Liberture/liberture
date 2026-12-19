@@ -28,7 +28,7 @@ export function QuickCreateDialog({
   start: Date
   end: Date
   timeFormat: TimeFormat
-  onCreate: (kind: QuickCreateKind, title: string) => void
+  onCreate: (kind: QuickCreateKind, title: string) => false | void
   onMoreOptions: (kind: QuickCreateKind, title: string) => void
   onClose: () => void
 }) {
@@ -49,8 +49,7 @@ export function QuickCreateDialog({
       setError(true)
       return
     }
-    onCreate(kind, value)
-    onClose()
+    if (onCreate(kind, value) !== false) onClose()
   }
 
   return (

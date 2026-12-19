@@ -1,13 +1,14 @@
-import { endOfDay, format, isAfter, isBefore, isToday, isTomorrow, isValid, parseISO, startOfDay } from "date-fns"
+import { endOfDay, format, isAfter, isToday, isTomorrow, isValid, parseISO, startOfDay } from "date-fns"
 import type { Locale as DateLocale } from "date-fns"
 import { isHabitActiveOnDate, isHabitScheduledOnDate } from "@/lib/habits/habit-utils"
-import type { CalendarEvent, Habit } from "@/lib/habits/types"
+import type { CalendarEvent, Habit, Todo } from "@/lib/habits/types"
 import type { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
 
 export type CalendarViewCopy = ReturnType<typeof useTranslations>["habits"]["app"]["calendarView"]
 export type TimeFormat = "24h" | "12h"
 export type WeekStart = 0 | 1
+export type BusyTime = Pick<CalendarEvent, "startsAt" | "endsAt">
 
 export const timePattern = (timeFormat: TimeFormat) => (timeFormat === "12h" ? "h:mm a" : "HH:mm")
 
@@ -74,7 +75,7 @@ export function formatEventDate(value: string, t: CalendarViewCopy, timeFormat: 
   return format(date, "EEE, MMM d ", { locale: dateLocale }) + time
 }
 
-export function formatEventRange(event: CalendarEvent, t: CalendarViewCopy, timeFormat: TimeFormat, dateLocale?: DateLocale) {
+export function formatEventRange(event: BusyTime, t: CalendarViewCopy, timeFormat: TimeFormat, dateLocale?: DateLocale) {
   const start = parseISO(event.startsAt)
   const end = parseISO(event.endsAt)
   if (!isValid(start) || !isValid(end)) return t.invalidTime
@@ -87,11 +88,42 @@ export function formatEventRange(event: CalendarEvent, t: CalendarViewCopy, time
         formatTime(end, timeFormat)
 }
 
-export function eventIntersectsDay(event: CalendarEvent, day: Date) {
+export function eventIntersectsDay(event: BusyTime, day: Date) {
   const start = parseISO(event.startsAt)
   const end = parseISO(event.endsAt)
   if (!isValid(start) || !isValid(end)) return false
-  return !isAfter(start, endOfDay(day)) && !isBefore(end, startOfDay(day))
+  return !isAfter(start, endOfDay(day)) && end > startOfDay(day)
+}
+
+/** Mix deadlines and appointments in local time, with date-only todos first. */
+export function dayAgenda(events: CalendarEvent[], todos: Todo[]) {
+  return [
+    ...events.map(event => ({ at: Date.parse(event.startsAt), event })),
+    ...todos.map(todo => ({
+      at: todo.dueTime ? Date.parse(`${todo.dueDate}T${todo.dueTime}`) : -Infinity,
+      todo,
+    })),
+  ].sort((a, b) => a.at - b.at)
+}
+
+/** Flexible habits have no start time. Combine reminders that would overlap
+ * the same 30-minute marker, without changing the underlying habit times. */
+export function habitGroups(habits: Habit[], month: boolean) {
+  const flexible: Habit[] = []
+  const timed: { minute: number; habit: Habit }[] = []
+  for (const habit of habits) {
+    const clock = /^(\d{1,2}):([0-5]\d)$/.exec(habit.time)
+    if (month || !clock || Number(clock[1]) > 23) flexible.push(habit)
+    else timed.push({ minute: Number(clock[1]) * 60 + Number(clock[2]), habit })
+  }
+  const groups: { minute: number | null; items: Habit[] }[] = []
+  if (flexible.length) groups.push({ minute: null, items: flexible })
+  for (const { minute, habit } of timed.sort((a, b) => a.minute - b.minute)) {
+    const last = groups.at(-1)
+    if (last && last.minute !== null && minute - last.minute < 30) last.items.push(habit)
+    else groups.push({ minute, items: [habit] })
+  }
+  return groups
 }
 
 export function habitRunsOnDate(habit: Habit, day: Date, completed: boolean, accountStart?: number) {

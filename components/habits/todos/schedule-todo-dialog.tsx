@@ -31,7 +31,7 @@ export function ScheduleTodoDialog({
 }: {
   initialStart?: string
   todo: Todo
-  onSchedule: (todoId: string, startsAt: string, durationMinutes: number) => void
+  onSchedule: (todoId: string, startsAt: string, durationMinutes: number) => void | false
   onClose: () => void
 }) {
   const t = useTranslations().habits.app.todoList.scheduleDialog
@@ -51,8 +51,7 @@ export function ScheduleTodoDialog({
       setError(true)
       return
     }
-    onSchedule(todo.id, start.toISOString(), duration)
-    onClose()
+    if (onSchedule(todo.id, start.toISOString(), duration) !== false) onClose()
   }
 
   return (
