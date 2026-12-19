@@ -2156,8 +2156,8 @@
         "costTier": {
           "free": "Free",
           "low": "$",
-          "moderate": "$",
-          "high": "$$"
+          "moderate": "$$",
+          "high": "$$$"
         },
         "costBlurb": {
           "free": "Costs nothing",

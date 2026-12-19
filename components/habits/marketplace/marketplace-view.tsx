@@ -5,7 +5,7 @@ import { DirectoryGrid } from "@/components/directory/layout"
 import { cn } from "@/lib/utils"
 import { FieldSelect, FieldOption } from "@/components/ui/select"
 import { memo, useCallback, useMemo, useState } from "react"
-import { ArrowDownUp, Store } from "lucide-react"
+import { ArrowDownUp, LayoutGrid, Signal, Store, Wallet } from "lucide-react"
 
 import { PILLAR_IDS, type PillarId } from "@/lib/habits/pillars"
 import {
@@ -29,7 +29,7 @@ import { catalogProtocols, standaloneHabits } from "@/lib/habits/protocols/local
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
 
-import { useCatalogLabels } from "./pillar-tag"
+import { CostOption, DifficultyTag, PillarTag, useCatalogLabels } from "./pillar-tag"
 import { CatalogHabitCard, ProtocolCard } from "./protocol-card"
 import { MarketplaceSearch } from "./marketplace-search"
 import { ProtocolReader } from "./protocol-reader"
@@ -100,16 +100,16 @@ export const MarketplaceView = memo(function MarketplaceView({ trackerLayout = f
             onProtocol={setReadingSlug} />
           <div data-no-swipe className={trackerLayout ? "grid gap-2" : "flex flex-wrap items-center justify-center gap-2"}>
             <FieldSelect value={filter.pillar} prefix={t.vertical} aria-label={t.vertical} className={filterStyle(filter.pillar !== DEFAULT_FILTER.pillar)} onValueChange={value => update("pillar", value as PillarId | "all")}>
-              <FieldOption value="all">{t.all}</FieldOption>
-              {PILLAR_IDS.map(pillar => <FieldOption key={pillar} value={pillar}>{labels.pillar[pillar]}</FieldOption>)}
+              <FieldOption value="all"><LayoutGrid aria-hidden className="mr-1.5 inline size-4" />{t.all}</FieldOption>
+              {PILLAR_IDS.map(pillar => <FieldOption key={pillar} value={pillar} textValue={labels.pillar[pillar]}><PillarTag pillar={pillar} inline /></FieldOption>)}
             </FieldSelect>
             <FieldSelect value={filter.maxCost} aria-label={t.cost} prefix={t.cost} className={filterStyle(filter.maxCost !== DEFAULT_FILTER.maxCost)} onValueChange={value => update("maxCost", value as CatalogFilter["maxCost"])}>
-              <FieldOption value="any">{t.any}</FieldOption>
-              {COST_TIER_ORDER.map(tier => <FieldOption key={tier} value={tier} title={labels.costBlurb[tier]}>{labels.costTier[tier]}</FieldOption>)}
+              <FieldOption value="any"><Wallet aria-hidden className="mr-1.5 inline size-4" />{t.any}</FieldOption>
+              {COST_TIER_ORDER.map(tier => <FieldOption key={tier} value={tier} title={labels.costBlurb[tier]}><CostOption tier={tier} /></FieldOption>)}
             </FieldSelect>
             <FieldSelect value={filter.difficulty} aria-label={t.effort} prefix={t.effort} className={filterStyle(filter.difficulty !== DEFAULT_FILTER.difficulty)} onValueChange={value => update("difficulty", value as CatalogFilter["difficulty"])}>
-              <FieldOption value="all">{t.any}</FieldOption>
-              {DIFFICULTY_ORDER.map(level => <FieldOption key={level} value={level}>{labels.difficulty[level]}</FieldOption>)}
+              <FieldOption value="all"><Signal aria-hidden className="mr-1.5 inline size-4" />{t.any}</FieldOption>
+              {DIFFICULTY_ORDER.map(level => <FieldOption key={level} value={level}><DifficultyTag difficulty={level} inline /></FieldOption>)}
             </FieldSelect>
           </div>
         </div>
