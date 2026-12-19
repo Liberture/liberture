@@ -328,12 +328,12 @@ export const CalendarView = memo(function CalendarView({
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs">
-        <div role="group" aria-label={t.filters} className="flex flex-wrap items-center gap-2 max-sm:-order-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-[360px]:[&_button]:px-1.5">
+        <div role="group" aria-label={t.filters} className="flex items-center gap-1 sm:gap-2">
           {filterButton(showTodos, () => setShowTodos((v) => !v), "bg-finance", t.todos)}
           {filterButton(showHabits, () => setShowHabits((v) => !v), "bg-nutrition", t.habits)}
         </div>
-        <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <Button
             size="sm"
             variant={planning ? "secondary" : "outline"}
@@ -344,12 +344,12 @@ export const CalendarView = memo(function CalendarView({
               if (!planning) setTab("backlog")
             }}
           >
-            <WandSparkles />
+            <WandSparkles className="max-[400px]:hidden" />
             {planner("plan")}
           </Button>
-          <Button onClick={openAdd} size="sm" className="gap-2 max-sm:-order-1" aria-label={t.addAria}>
+          <Button onClick={openAdd} size="sm" className="gap-2" aria-label={t.addAria}>
             <Plus className="h-4 w-4" />
-            {t.add}
+            <span className="hidden sm:inline">{t.add}</span>
           </Button>
         </div>
       </div>
