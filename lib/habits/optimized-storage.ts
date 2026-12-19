@@ -1,5 +1,6 @@
 import { createOptimizedStorageTables } from "@/lib/habits/db-migrate"
 import { getDb } from "@/lib/habits/db"
+import { withProjectEmoji } from "@/lib/habits/project-emoji"
 import type { HabitCompletion, Project, StorageData, Todo } from "@/lib/habits/types"
 
 type Sql = ReturnType<typeof getDb>
@@ -185,13 +186,13 @@ export async function getProjectRows(sql: Sql, userId: number): Promise<Project[
   const rows = await sql`
     SELECT body FROM habit_projects WHERE user_id = ${userId} ORDER BY created_at, name
   `
-  return rows.map((row) => row.body as Project)
+  return rows.map((row) => withProjectEmoji(row.body as Project))
 }
 
 export async function getProjectRow(sql: Sql, userId: number, projectId: string): Promise<Project | null> {
   await ensureOptimizedStorageTables()
   const rows = await sql`SELECT body FROM habit_projects WHERE user_id = ${userId} AND id = ${projectId}`
-  return rows[0]?.body as Project ?? null
+  return rows[0] ? withProjectEmoji(rows[0].body as Project) : null
 }
 
 export async function deleteProjectRow(sql: Sql, userId: number, projectId: string): Promise<void> {

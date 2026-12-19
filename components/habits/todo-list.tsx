@@ -12,7 +12,8 @@ import { ScheduleTodoDialog } from "@/components/habits/todos/schedule-todo-dial
 import { TodoRow } from "@/components/habits/todos/todo-row"
 import { overlaps } from "@/lib/habits/planner"
 import { useTranslations as useIntl } from "next-intl"
-import type { CalendarEvent, Project, Todo } from "@/lib/habits/types"
+import type { AddProject, CalendarEvent, Project, ProjectDetails, Todo } from "@/lib/habits/types"
+import { projectLabel } from "@/lib/habits/project-emoji"
 import { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
 
@@ -43,8 +44,8 @@ interface TodoListProps {
    * (including subtasks, which the positional `onAddTodo` can't carry).
    */
   onCreateTodo?: (todo: Partial<Todo>) => Todo | void
-  onAddProject: (name: string) => Project
-  onUpdateProject?: (id: string, updates: Pick<Project, "name" | "color">) => void
+  onAddProject: AddProject
+  onUpdateProject?: (id: string, updates: ProjectDetails) => void
   onDeleteProject?: (id: string) => void
   onEdit?: (todo: Todo) => void
   /** Adds a "Schedule" action that blocks calendar time for the todo. */
@@ -108,8 +109,8 @@ export const TodoList = memo(function TodoList({
   const [pendingDelete, setPendingDelete] = useState<Todo | null>(null)
   const [scheduling, setScheduling] = useState<Todo | null>(null)
 
-  const projectIds = useMemo(() => new Set(projects.map((project) => project.id)), [projects])
-  const isUncategorized = (todo: Todo) => !todo.projectId || !projectIds.has(todo.projectId)
+  const projectById = useMemo(() => new Map(projects.map(project => [project.id, project])), [projects])
+  const isUncategorized = (todo: Todo) => !todo.projectId || !projectById.has(todo.projectId)
   const query = search.trim().toLowerCase()
 
   const visibleTodos = todos
@@ -126,21 +127,19 @@ export const TodoList = memo(function TodoList({
   const undatedTodos = activeTodos.filter((todo) => !todo.dueDate)
   const completedTodos = visibleTodos.filter((todo) => todo.status === "completed")
   const activeAllTodos = todos.filter((todo) => todo.status !== "completed")
-  const activeProject = projects.find((project) => project.id === selectedProjectId)
+  const activeProject = projectById.get(selectedProjectId)
   const selectedProjectName =
-    selectedProjectId === "all" ? t.allTodos : selectedProjectId === "uncategorized" ? t.uncategorized : activeProject?.name ?? t.project
+    selectedProjectId === "all" ? t.allTodos : selectedProjectId === "uncategorized" ? t.uncategorized : activeProject ? projectLabel(activeProject) : t.project
+  // Stable grouping keeps All first and preserves project order within each group.
   const projectFilters = [
     { id: "all", name: t.all, count: activeAllTodos.length },
     { id: "uncategorized", name: t.uncategorized, count: activeAllTodos.filter(isUncategorized).length },
     ...projects.map((project) => ({
       id: project.id,
-      name: project.name,
+      name: projectLabel(project),
       count: activeAllTodos.filter((todo) => todo.projectId === project.id).length,
     })),
-  ]
-
-  const getProjectName = (projectId?: string) =>
-    (projectId && projects.find((project) => project.id === projectId)?.name) || t.uncategorized
+  ].sort((a, b) => Number(a.count === 0) - Number(b.count === 0))
 
   const projectForNewTodo = selectedProjectId === "all" || selectedProjectId === "uncategorized" ? undefined : selectedProjectId
 
@@ -193,7 +192,7 @@ export const TodoList = memo(function TodoList({
     <TodoRow
       key={todo.id}
       todo={todo}
-      projectName={getProjectName(todo.projectId)}
+      project={todo.projectId ? projectById.get(todo.projectId) : undefined}
       onToggleComplete={onToggleComplete}
       onEdit={onEdit}
       onDelete={setPendingDelete}

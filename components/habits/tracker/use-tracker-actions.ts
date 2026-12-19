@@ -3,7 +3,8 @@
 import { useCallback, useRef } from "react"
 import { format } from "date-fns"
 
-import type { CalendarEvent, CoachRecommendationEntry, CoachRecommendationSet, Habit, HabitCompletion, OnboardingState, Project, StorageData, Todo } from "@/lib/habits/types"
+import type { AddProject, CalendarEvent, CoachRecommendationEntry, CoachRecommendationSet, Habit, HabitCompletion, OnboardingState, Project, ProjectDetails, StorageData, Todo } from "@/lib/habits/types"
+import { withProjectEmoji } from "@/lib/habits/project-emoji"
 import type { CatalogHabit, CatalogProtocol } from "@/lib/habits/protocols/catalog"
 import { adoptProtocol, catalogHabitToHabit } from "@/lib/habits/protocols/adopt"
 import { customRecommendationToHabit, type CustomHabitSpec } from "@/lib/habits/agent/recommendation"
@@ -328,16 +329,16 @@ export function useTrackerActions(data: TrackerData) {
   /** The calendar's and todo list's dialogs hand back a whole `Partial<Todo>`. */
   const createTodoFromCalendar = createTodo
 
-  const addProject = useCallback((name: string): Project => {
-    const normalizedName = name.trim()
+  const addProject = useCallback<AddProject>((name, appearance) => {
+    const details = withProjectEmoji({ name: name.trim(), ...appearance })
     const existingProject = projects.find(
-      (project) => project.name.toLowerCase() === normalizedName.toLowerCase(),
+      (project) => project.name.toLowerCase() === details.name.toLowerCase(),
     )
     if (existingProject) return existingProject
 
     const newProject: Project = {
       id: crypto.randomUUID(),
-      name: normalizedName,
+      ...details,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     }
@@ -346,12 +347,12 @@ export function useTrackerActions(data: TrackerData) {
     return newProject
   }, [projects, setProjects, markDirty])
 
-  const updateProject = useCallback((id: string, updates: Pick<Project, "name" | "color">) => {
+  const updateProject = useCallback((id: string, updates: ProjectDetails) => {
     const name = updates.name.trim()
     if (!name) return
     setProjects((currentProjects) =>
       currentProjects.map((project) =>
-        project.id === id ? { ...project, name, color: updates.color || undefined, updatedAt: new Date().toISOString() } : project,
+        project.id === id ? { ...project, ...updates, name, updatedAt: new Date().toISOString() } : project,
       ),
     )
     markDirty()

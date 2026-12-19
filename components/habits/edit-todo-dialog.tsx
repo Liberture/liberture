@@ -9,7 +9,9 @@ import { SmartDatePicker } from "@/components/habits/smart-date-picker"
 import { ConfirmDialog } from "@/components/habits/todos/confirm-dialog"
 import { TodoDetailsFields, type Subtask } from "@/components/habits/todos/todo-details-fields"
 import { PRIORITIES, priorityLabel, splitTags } from "@/components/habits/todos/todo-meta"
-import type { Todo, Project } from "@/lib/habits/types"
+import type { AddProject, Todo, Project } from "@/lib/habits/types"
+import { projectLabel, validProjectEmoji } from "@/lib/habits/project-emoji"
+import { ProjectEmojiField } from "@/components/habits/todos/project-emoji-field"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
@@ -17,7 +19,7 @@ import { formatMessage } from "@/lib/i18n-format"
 interface EditTodoDialogProps {
   todo: Todo
   projects: Project[]
-  onAddProject: (name: string) => Project
+  onAddProject: AddProject
   onSave: (id: string, updates: Partial<Todo>) => void
   onDelete?: (id: string) => void
   onClose: () => void
@@ -43,6 +45,7 @@ export function EditTodoDialog({ todo, projects, onAddProject, onSave, onDelete,
   const [projectId, setProjectId] = useState(todo.projectId || "")
   const [creatingProject, setCreatingProject] = useState(false)
   const [newProjectName, setNewProjectName] = useState("")
+  const [projectEmoji, setProjectEmoji] = useState("")
   const [description, setDescription] = useState(todo.description || "")
   const [estimatedMinutes, setEstimatedMinutes] = useState(todo.estimatedMinutes ? String(todo.estimatedMinutes) : "")
   const [energyLevel, setEnergyLevel] = useState<Todo["energyLevel"]>(todo.energyLevel)
@@ -57,7 +60,7 @@ export function EditTodoDialog({ todo, projects, onAddProject, onSave, onDelete,
   const [confirmDelete, setConfirmDelete] = useState(false)
 
   const snapshot = JSON.stringify([
-    title, dueDate, dueTime, priority, status, projectId, newProjectName, description,
+    title, dueDate, dueTime, priority, status, projectId, newProjectName, projectEmoji, description,
     estimatedMinutes, energyLevel, tags, notes, subtasks, canTopolinoHelp,
   ])
   const [initialSnapshot] = useState(snapshot)
@@ -71,8 +74,10 @@ export function EditTodoDialog({ todo, projects, onAddProject, onSave, onDelete,
       return
     }
 
-    const finalProjectId =
-      creatingProject && newProjectName.trim() ? onAddProject(newProjectName.trim()).id : projectId || undefined
+    if (creatingProject && (!newProjectName.trim() || !validProjectEmoji(projectEmoji))) return
+    const finalProjectId = creatingProject
+      ? onAddProject(newProjectName.trim(), { emoji: projectEmoji || undefined }).id
+      : projectId || undefined
     const minutes = Number.parseInt(estimatedMinutes, 10)
     const tagList = splitTags(tags)
 
@@ -111,7 +116,7 @@ export function EditTodoDialog({ todo, projects, onAddProject, onSave, onDelete,
       <Button type="button" variant="ghost" onClick={onClose}>
         {t.cancel}
       </Button>
-      <Button type="submit" form={`${id}-form`} className="px-6 font-bold">
+      <Button type="submit" form={`${id}-form`} className="px-6 font-bold" disabled={creatingProject && (!newProjectName.trim() || !validProjectEmoji(projectEmoji))}>
         {isNew ? t.add : t.saveChanges}
       </Button>
     </>
@@ -249,6 +254,7 @@ export function EditTodoDialog({ todo, projects, onAddProject, onSave, onDelete,
                   onClick={() => {
                     setCreatingProject(false)
                     setNewProjectName("")
+                    setProjectEmoji("")
                   }}
                   aria-label={t.cancelNewProject}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-foreground"
@@ -262,7 +268,7 @@ export function EditTodoDialog({ todo, projects, onAddProject, onSave, onDelete,
                   <FieldOption value="">{t.uncategorized}</FieldOption>
                   {projects.map((project) => (
                     <FieldOption key={project.id} value={project.id}>
-                      {project.name}
+                      {projectLabel(project)}
                     </FieldOption>
                   ))}
                 </FieldSelect>
@@ -274,6 +280,8 @@ export function EditTodoDialog({ todo, projects, onAddProject, onSave, onDelete,
               </div>
             )}
           </div>
+
+          {creatingProject && <ProjectEmojiField value={projectEmoji} onChange={setProjectEmoji} />}
 
           <div className="rounded-xl border border-border/60">
             <button

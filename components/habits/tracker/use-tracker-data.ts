@@ -16,6 +16,7 @@ import type {
 import { DEFAULT_PREFERENCES } from "@/lib/habits/types"
 import { withCompletionStarts } from "@/lib/habits/habit-utils"
 import { mergeProjectTombstones } from "@/lib/habits/project-sync"
+import { withProjectEmoji } from "@/lib/habits/project-emoji"
 import { mergeTodoTombstones } from "@/lib/habits/todo-sync"
 import { mergeCalendarEventTombstones } from "@/lib/habits/calendar-sync"
 import { notify } from "@/components/habits/ui/toast"
@@ -110,7 +111,8 @@ export function useTrackerData({ apiKey, draftOwner, authHeaders, staleCopyMessa
     setHabits((current) => withCompletionStarts(current, completions))
   }, [completions])
   const [todos, setTodos] = useState<Todo[]>([])
-  const [projects, setProjects] = useState<Project[]>([])
+  const [storedProjects, setProjects] = useState<Project[]>([])
+  const projects = useMemo(() => storedProjects.map(withProjectEmoji), [storedProjects])
   const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [saveResult, setSaveResult] = useState<{ kind: "saved" | "error" } | null>(null)

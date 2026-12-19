@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.17.0
+
+Released 2026-12-19.
+
+- Pick, paste, change or remove a todo project emoji. The tracker recognizes existing emoji prefixes and shows the emoji instead of a color dot.
+- Projects with open todos appear first in the sidebar and mobile filters. Projects with zero open todos stay visible below them.
+- MCP supports project emojis through `create_project`, `update_project` and `list_projects`. `list_todos` now includes the project name and emoji when available.
+- Existing project IDs and todo assignments are preserved. No database migration or new server configuration is required.
+
 ## 0.16.1
 
 Released 2026-12-18.

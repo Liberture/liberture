@@ -9,7 +9,8 @@ import { differenceInCalendarDays, format, isPast, isToday, isTomorrow, isValid,
 import { Button } from "@/components/habits/ui/button"
 import { LinkifiedText } from "@/components/habits/ui/linkified-text"
 import { priorityColor, priorityLabel } from "@/components/habits/todos/todo-meta"
-import type { Todo } from "@/lib/habits/types"
+import type { Project, Todo } from "@/lib/habits/types"
+import { projectLabel } from "@/lib/habits/project-emoji"
 import { cn } from "@/lib/utils"
 import { useDateLocale, useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage, plural } from "@/lib/i18n-format"
@@ -29,14 +30,14 @@ function visibleNotes(todo: Todo) {
 
 export function TodoRow({
   todo,
-  projectName,
+  project,
   onToggleComplete,
   onEdit,
   onDelete,
   onSchedule,
 }: {
   todo: Todo
-  projectName: string
+  project?: Project
   onToggleComplete: (id: string) => void
   onEdit?: (todo: Todo) => void
   onDelete: (todo: Todo) => void
@@ -156,8 +157,8 @@ export function TodoRow({
             <span className="rounded border border-work/30 bg-work/10 px-1.5 py-0.5 text-[11px] text-work">{t.topolino}</span>
           )}
           <span className="flex min-w-0 max-w-full items-center gap-1">
-            <Folder className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{projectName}</span>
+            {!project?.emoji && <Folder className="h-3.5 w-3.5 shrink-0" />}
+            <span className="truncate">{project ? projectLabel(project) : t.uncategorized}</span>
           </span>
           {!completed && (
             <span className={cn("flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px]", priorityColor(todo.priority))}>

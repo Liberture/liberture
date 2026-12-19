@@ -18,6 +18,7 @@ import { identity } from "@/lib/identity/server"
 import { getAuthFromRequest } from "@/lib/habits/app-auth"
 import { prisma } from "@/lib/prisma"
 import { getDb } from "@/lib/habits/db"
+import { callMcpTool } from "@/lib/habits/api/mcp-tools"
 
 // Opt-in: requires a disposable database on localhost, with an explicit test prefix.
 const url = process.env.LIBERTURE_AUTH_TEST_URL
@@ -91,6 +92,31 @@ describe.skipIf(!url)("managed tracker sessions", () => {
     expect((await remove(theirs.id)).status).toBe(404)
     expect((await remove(mine.id)).status).toBe(200)
     expect((await listConnections(other.id)).map(row => row.id)).toEqual([theirs.id])
+  })
+
+  it("round-trips project emojis through MCP without changing todo assignments or project names", async () => {
+    const [owner] = await sql`SELECT id FROM habit_users WHERE nostr_pubkey = ${pubkey}`
+    const connection = await createConnection({ userId: owner.id, name: "Project test", kind: "skill" })
+    const call = (tool: string, args: Record<string, unknown>) => callMcpTool(tool, args, connection.accessToken, origin)
+    const project = "Farm"
+    const created = await call("create_project", { name: project, emoji: "🐄", color: "#123456" })
+    expect(created?.structuredContent).toMatchObject({ name: project, emoji: "🐄" })
+    const id = created?.structuredContent?.id
+    const todo = await call("add_todo", { title: "Check inventory", project })
+    expect(todo?.structuredContent).toMatchObject({ projectId: id })
+    expect((await call("update_project", { project, emoji: "🐄🐄" }))?.isError).toBe(true)
+    expect((await call("update_project", { project, color: "#654321" }))?.structuredContent).toMatchObject({ id, emoji: "🐄" })
+    await call("update_project", { project: id, emoji: "👩🏽‍🌾" })
+    expect((await call("list_projects", {}))?.structuredContent).toMatchObject({
+      items: [{ id, name: project, color: "#654321", emoji: "👩🏽‍🌾" }],
+    })
+    expect((await call("list_todos", { project }))?.structuredContent).toMatchObject({
+      todos: [{ projectId: id, projectName: project, projectEmoji: "👩🏽‍🌾" }],
+    })
+    expect((await call("update_project", { project, emoji: "" }))?.isError).toBe(false)
+    const [{ data }] = await sql`SELECT data FROM habit_users WHERE id = ${owner.id}`
+    expect(data.projects[0]).not.toHaveProperty("emoji")
+    expect(data.todos[0].projectId).toBe(id)
   })
 
   it("adopts the original session, supports signed Nostr and legacy keys, and enforces admin revocation", async () => {

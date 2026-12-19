@@ -9,7 +9,7 @@ import { useHabitsSession } from './session-provider'
 import dynamic from "next/dynamic"
 import { Plus } from "lucide-react"
 import { isSameDay, isValid, parseISO, startOfDay } from "date-fns"
-import type { CalendarEvent, Habit, HabitCompletion, Project, Todo } from "@/lib/habits/types"
+import type { AddProject, CalendarEvent, Habit, HabitCompletion, Project, Todo } from "@/lib/habits/types"
 import { EditTodoDialog } from "@/components/habits/edit-todo-dialog"
 import type { BoardEntry, BoardSlotAction } from "@/components/habits/calendar-board"
 import { Button } from "@/components/habits/ui/button"
@@ -70,7 +70,7 @@ interface CalendarViewProps {
    */
   onUpdateEvent?: (id: string, updates: Partial<EventDraft>) => void
   projects: Project[]
-  onAddProject: (name: string) => Project
+  onAddProject: AddProject
   onCreateTodo: (updates: Partial<Todo>) => void
   onUpdateTodo: (id: string, updates: Partial<Todo>) => void
   onDeleteTodo: (id: string) => void

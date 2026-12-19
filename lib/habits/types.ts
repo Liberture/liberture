@@ -269,10 +269,14 @@ export interface CalendarEvent {
 export interface Project {
   id: string
   name: string
+  emoji?: string
   color?: string
   createdAt: string // ISO timestamp
   updatedAt?: string // ISO timestamp
 }
+
+export type ProjectDetails = Pick<Project, "name" | "emoji" | "color">
+export type AddProject = (name: string, appearance?: Pick<Project, "emoji" | "color">) => Project
 
 // Onboarding and user profile
 export interface OnboardingState {

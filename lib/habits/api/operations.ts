@@ -133,9 +133,18 @@ const HABIT_DETAILS: Record<string, JsonSchema> = {
 
 const SAY: JsonSchema = { type: "string", description: "One sentence to read back to the user." }
 const SAY_OUTPUT: JsonSchema = { type: "object", properties: { say: SAY }, additionalProperties: true }
-const ITEMS_OUTPUT = (what: string): JsonSchema => ({
+const PROJECT_OUTPUT: JsonSchema = {
   type: "object",
-  properties: { items: { type: "array", items: { type: "object", additionalProperties: true }, description: what } },
+  properties: {
+    id: { type: "string" }, name: { type: "string" }, color: { type: "string" },
+    emoji: { type: "string", description: "Optional project emoji, separate from the name." },
+    say: SAY,
+  },
+  additionalProperties: true,
+}
+const ITEMS_OUTPUT = (what: string, item: JsonSchema = { type: "object", additionalProperties: true }): JsonSchema => ({
+  type: "object",
+  properties: { items: { type: "array", items: item, description: what } },
   required: ["items"],
 })
 const PAGE_OUTPUT = (key: string, what: string): JsonSchema => ({
@@ -519,7 +528,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
       CURSOR_PARAM,
     ],
     paginated: { defaultLimit: 25 },
-    output: PAGE_OUTPUT("todos", "Todos with id, title, dueDate, priority, status, projectId and urgency."),
+    output: PAGE_OUTPUT("todos", "Todos with id, title, dueDate, priority, status, projectId, projectName, projectEmoji and urgency."),
   },
   {
     id: "list_projects",
@@ -527,8 +536,8 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     path: "/projects",
     scope: "read",
     summary: "The user's todo projects",
-    description: "Project names and ids. Rarely needed: add_todo, update_todo and list_todos take project names.",
-    output: ITEMS_OUTPUT("Projects with id, name and color."),
+    description: "Project names, ids, emojis and colors. Use just the name to assign a todo.",
+    output: ITEMS_OUTPUT("Todo projects.", PROJECT_OUTPUT),
   },
   {
     id: "create_project",
@@ -536,22 +545,26 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     path: "/projects",
     scope: "todos",
     summary: "Create a todo project",
-    description: "Creates a project, or returns the existing one with that name. add_todo also creates one when given a new project name.",
+    description: "Creates a project, or returns the existing one unchanged. Use update_project to edit an existing project. Keep the emoji separate from the name.",
     annotations: { idempotent: true },
     body: {
       type: "object",
       required: ["name"],
-      properties: { name: { type: "string", description: "Project name." }, color: { type: "string", description: "Optional hex color." } },
+      properties: {
+        name: { type: "string", description: "Project name." },
+        color: { type: "string", description: "Optional hex color." },
+        emoji: { type: "string", description: "One optional project emoji, e.g. 🐄." },
+      },
     },
-    output: SAY_OUTPUT,
+    output: PROJECT_OUTPUT,
   },
   {
     id: "update_project",
     method: "POST",
     path: "/projects/update",
     scope: "todos",
-    summary: "Rename or recolor a project, by name",
-    description: "Renames or recolors a project. Read back `say`.",
+    summary: "Edit a project's name, color or emoji",
+    description: "Change only the supplied fields. Set emoji separately from the name. Read back `say`.",
     mcpOnly: true,
     annotations: { idempotent: true },
     body: {
@@ -561,9 +574,10 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
         project: PROJECT_NAME("change"),
         name: { type: "string", description: "New name." },
         color: { type: "string", description: "New hex color." },
+        emoji: { type: "string", description: 'One emoji, e.g. 🐄. Send "" to remove it.' },
       },
     },
-    output: SAY_OUTPUT,
+    output: PROJECT_OUTPUT,
   },
   {
     id: "delete_project",

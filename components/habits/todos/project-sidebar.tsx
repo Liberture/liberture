@@ -2,12 +2,14 @@
 
 import { HelpTooltip } from "@/components/ui/tooltip"
 import { useId, useState } from "react"
-import { Check, Edit2, FolderPlus, Plus, Trash2 } from "lucide-react"
+import { Edit2, FolderPlus, Plus, Trash2 } from "lucide-react"
 import { AppDialog } from "@/components/habits/ui/app-dialog"
 import { Button } from "@/components/habits/ui/button"
 import { notify } from "@/components/habits/ui/toast"
 import { ConfirmDialog } from "@/components/habits/todos/confirm-dialog"
-import type { Project } from "@/lib/habits/types"
+import { ProjectEmojiField } from "./project-emoji-field"
+import { validProjectEmoji } from "@/lib/habits/project-emoji"
+import type { AddProject, Project, ProjectDetails } from "@/lib/habits/types"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
@@ -32,45 +34,30 @@ export function ProjectSidebar({
   onSelectProject: (id: string) => void
   openCount: number
   onNewTodo: () => void
-  onAddProject: (name: string) => Project
-  onUpdateProject?: (id: string, updates: Pick<Project, "name" | "color">) => void
+  onAddProject: AddProject
+  onUpdateProject?: (id: string, updates: ProjectDetails) => void
   onDeleteProject?: (id: string) => void
 }) {
   const t = useTranslations().habits.app.todoList
   const id = useId()
-  const [showNewProject, setShowNewProject] = useState(false)
-  const [newProjectName, setNewProjectName] = useState("")
-  const [newProjectError, setNewProjectError] = useState(false)
-  const [editingProjectId, setEditingProjectId] = useState<string | null>(null)
-  const [draftName, setDraftName] = useState("")
-  const [draftColor, setDraftColor] = useState("#64748b")
-  const [pendingDelete, setPendingDelete] = useState<Project | null>(null)
-
-  const createProject = () => {
-    const name = newProjectName.trim()
-    if (!name) {
-      setNewProjectError(true)
-      return
-    }
-    const project = onAddProject(name)
-    setNewProjectName("")
-    setShowNewProject(false)
-    onSelectProject(project.id)
-    notify.success(formatMessage(t.projectCreated, { name }))
-  }
-
-  const startEditing = (project: Project) => {
-    setEditingProjectId(project.id)
-    setDraftName(project.name)
-    setDraftColor(project.color || "#64748b")
-  }
+  const [draft, setDraft] = useState<(ProjectDetails & { id?: string }) | null>(null)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const editing = projects.find(project => project.id === draft?.id)
+  const name = draft?.name.trim() ?? ""
+  const dirty = Boolean(draft && (draft.name !== (editing?.name ?? "") || draft.color !== editing?.color || draft.emoji !== editing?.emoji))
+  const canSave = name && validProjectEmoji(draft?.emoji) && (!draft?.id || (editing && onUpdateProject))
 
   const saveProject = () => {
-    if (!editingProjectId || !onUpdateProject) return
-    const name = draftName.trim()
-    if (!name) return
-    onUpdateProject(editingProjectId, { name, color: draftColor })
-    setEditingProjectId(null)
+    if (!draft || !canSave) return
+    const appearance = { emoji: draft.emoji, color: draft.color }
+    if (draft.id) {
+      onUpdateProject?.(draft.id, { name, ...appearance })
+    } else {
+      const project = onAddProject(name, appearance)
+      onSelectProject(project.id)
+      notify.success(formatMessage(t.projectCreated, { name }))
+    }
+    setDraft(null)
   }
 
   return (
@@ -89,11 +76,7 @@ export function ProjectSidebar({
       <Button
         variant="outline"
         size="sm"
-        onClick={() => {
-          setNewProjectName("")
-          setNewProjectError(false)
-          setShowNewProject(true)
-        }}
+        onClick={() => setDraft({ name: "" })}
         className="mb-3 h-9 w-full gap-2"
       >
         <FolderPlus className="h-4 w-4" />
@@ -122,7 +105,9 @@ export function ProjectSidebar({
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
-                  {project?.color && <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: project.color }} />}
+                  {project?.color && !project.emoji && (
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: project.color }} />
+                  )}
                   <span className="truncate">{filter.name}</span>
                 </span>
                 <span className="rounded-full bg-background/70 px-2 py-0.5 text-xs text-muted-foreground">{filter.count}</span>
@@ -131,7 +116,7 @@ export function ProjectSidebar({
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => startEditing(project)}
+                  onClick={() => setDraft(project)}
                   className="h-8 w-8 shrink-0 p-0 text-muted-foreground"
                   aria-label={formatMessage(t.editProject, { name: project.name })}
                 >
@@ -143,112 +128,70 @@ export function ProjectSidebar({
         })}
       </div>
 
-      {editingProjectId && (
-        <div className="mt-3 rounded-md border border-border bg-background p-2">
-          <div className="flex gap-2">
-            <input
-              value={draftName}
-              onChange={(event) => setDraftName(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") saveProject()
-                if (event.key === "Escape") setEditingProjectId(null)
-              }}
-              autoFocus
-              className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-1.5 text-sm outline-none focus:border-primary"
-              aria-label={t.projectName}
-            />
-            <input
-              type="color"
-              value={draftColor}
-              onChange={(event) => setDraftColor(event.target.value)}
-              className="h-9 w-10 shrink-0 rounded-md border border-input bg-background p-1"
-              aria-label={t.projectColor}
-            />
-          </div>
-          <div className="mt-2 flex justify-end gap-1">
-            {onDeleteProject && (
-              <HelpTooltip label={t.deleteProject}><Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setPendingDelete(projects.find((p) => p.id === editingProjectId) ?? null)}
-                className="h-8 w-8 p-0 text-destructive"
-                aria-label={t.deleteProject}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button></HelpTooltip>
-            )}
-            <Button variant="outline" size="sm" onClick={() => setEditingProjectId(null)} className="h-8 px-2">
-              {t.cancel}
-            </Button>
-            {onUpdateProject && (
-              <HelpTooltip label={t.saveProject}><Button size="sm" onClick={saveProject} disabled={!draftName.trim()} className="h-8 w-8 p-0" aria-label={t.saveProject}>
-                <Check className="h-4 w-4" />
-              </Button></HelpTooltip>
-            )}
-          </div>
-        </div>
-      )}
-
-      <AppDialog
-        open={showNewProject}
-        onClose={() => setShowNewProject(false)}
-        title={t.newProjectTitle}
+      {draft && <AppDialog
+        open={!confirmDelete}
+        onClose={() => setDraft(null)}
+        title={editing ? formatMessage(t.editProject, { name: editing.name }) : t.newProjectTitle}
         size="sm"
-        dirty={Boolean(newProjectName.trim())}
+        dirty={dirty}
         footer={
           <>
-            <Button type="button" variant="ghost" onClick={() => setShowNewProject(false)}>
+            {editing && onDeleteProject && (
+              <HelpTooltip label={t.deleteProject}>
+                <Button type="button" variant="ghost" className="mr-auto text-destructive" aria-label={t.deleteProject} onClick={() => setConfirmDelete(true)}>
+                  <Trash2 className="size-4" />
+                </Button>
+              </HelpTooltip>
+            )}
+            <Button type="button" variant="ghost" onClick={() => setDraft(null)}>
               {t.cancel}
             </Button>
-            <Button type="submit" form={`${id}-new-project`}>
-              {t.create}
+            <Button type="submit" form={`${id}-project`} disabled={!canSave}>
+              {editing ? t.saveProject : t.create}
             </Button>
           </>
         }
       >
         <form
-          id={`${id}-new-project`}
+          id={`${id}-project`}
           noValidate
           onSubmit={(event) => {
             event.preventDefault()
-            createProject()
+            saveProject()
           }}
-          className="space-y-1.5"
+          className="space-y-4"
         >
-          <label htmlFor={`${id}-new-project-name`} className="text-sm font-semibold text-foreground/80">
-            {t.projectName}
-          </label>
-          <input
-            id={`${id}-new-project-name`}
-            value={newProjectName}
-            onChange={(event) => {
-              setNewProjectName(event.target.value)
-              if (event.target.value.trim()) setNewProjectError(false)
-            }}
-            data-autofocus
-            aria-invalid={newProjectError || undefined}
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/20"
-          />
-          {newProjectError && (
-            <p role="alert" className="text-xs font-medium text-destructive">
-              {t.projectNameRequired}
-            </p>
-          )}
+          <div className="space-y-1.5">
+            <label htmlFor={`${id}-name`} className="text-sm font-semibold text-foreground/80">{t.projectName}</label>
+            <div className="flex gap-2">
+              <input id={`${id}-name`} value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })}
+                data-autofocus required className="h-11 min-w-0 flex-1 rounded-xl border border-border bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" />
+              {!draft.emoji && (
+                <input
+                  type="color"
+                  value={draft.color || "#64748b"}
+                  aria-label={t.projectColor}
+                  onChange={event => setDraft({ ...draft, color: event.target.value })}
+                  className="size-11 shrink-0 cursor-pointer rounded-xl border border-border bg-background p-1"
+                />
+              )}
+            </div>
+          </div>
+          <ProjectEmojiField value={draft.emoji ?? ""} onChange={emoji => setDraft({ ...draft, emoji: emoji || undefined })} />
         </form>
-      </AppDialog>
+      </AppDialog>}
 
-      {onDeleteProject && (
+      {onDeleteProject && editing && (
         <ConfirmDialog
-          open={pendingDelete !== null}
+          open={confirmDelete}
           title={t.deleteProjectTitle}
-          body={pendingDelete ? formatMessage(t.deleteProjectBody, { name: pendingDelete.name }) : undefined}
-          onClose={() => setPendingDelete(null)}
+          body={formatMessage(t.deleteProjectBody, { name: editing.name })}
+          onClose={() => setConfirmDelete(false)}
           onConfirm={() => {
-            if (!pendingDelete) return
-            onDeleteProject(pendingDelete.id)
-            if (selectedProjectId === pendingDelete.id) onSelectProject("all")
-            setEditingProjectId(null)
-            notify.success(formatMessage(t.projectDeleted, { name: pendingDelete.name }))
+            onDeleteProject(editing.id)
+            if (selectedProjectId === editing.id) onSelectProject("all")
+            setDraft(null)
+            notify.success(formatMessage(t.projectDeleted, { name: editing.name }))
           }}
         />
       )}

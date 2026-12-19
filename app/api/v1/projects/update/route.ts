@@ -4,14 +4,13 @@ import { findItemByName, forwardRequest } from "@/lib/habits/api/find-item"
 import { PUT as putProject } from "@/app/api/v1/projects/[id]/route"
 
 /**
- * POST /api/v1/projects/update — body { project: "<name as said>", name?, color? }
- * Renames or recolors a project by name (update_project).
+ * POST /api/v1/projects/update — body { project: "<name as said>", name?, color?, emoji? }
  */
 export async function POST(request: Request) {
   const user = await authorizeIntegration(request, "todos")
   if (user instanceof NextResponse) return user
 
-  let body: { project?: unknown; name?: unknown; color?: unknown }
+  let body: { project?: unknown; name?: unknown; color?: unknown; emoji?: unknown }
   try {
     body = await request.json()
   } catch {
@@ -25,7 +24,8 @@ export async function POST(request: Request) {
   const patch: Record<string, unknown> = {}
   if (typeof body.name === "string") patch.name = body.name
   if (typeof body.color === "string") patch.color = body.color
-  if (!Object.keys(patch).length) return NextResponse.json({ error: "Nothing to change: send name or color" }, { status: 400 })
+  if (body.emoji !== undefined) patch.emoji = body.emoji
+  if (!Object.keys(patch).length) return NextResponse.json({ error: "Nothing to change: send name, color or emoji" }, { status: 400 })
 
   const response = await putProject(forwardRequest(request, `/api/v1/projects/${project.id}`, "PUT", patch), { params: Promise.resolve({ id: project.id }) })
   if (!response.ok) return response

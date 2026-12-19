@@ -12,6 +12,7 @@ import crypto from "crypto"
 import { paginate, wantsPage } from "@/lib/habits/api/paginate"
 import { userToday } from "@/lib/habits/api/time-zone"
 import { normalizeSubtasks, normalizeTags, projectIdFromName } from "@/lib/habits/api/todo-fields"
+import { withProjectEmoji } from "@/lib/habits/project-emoji"
 import { todoUrgency } from "@/lib/habits/api/todo-urgency"
 
 
@@ -78,9 +79,11 @@ export async function GET(request: Request) {
         todo.id ASC
     `
 
+    const projects = new Map(user.data.projects?.map(project => [project.id, withProjectEmoji(project)]))
     const todos = rows.map((row) => {
       const todo = row.body as Todo
-      return { ...todo, urgency: todoUrgency(todo, userToday(request, user.data)) }
+      const project = todo.projectId ? projects.get(todo.projectId) : undefined
+      return { ...todo, projectName: project?.name, projectEmoji: project?.emoji, urgency: todoUrgency(todo, today) }
     })
     if (!wantsPage(searchParams)) return NextResponse.json(todos)
     const page = paginate(todos, searchParams.get("limit") ?? undefined, searchParams.get("cursor") ?? undefined)

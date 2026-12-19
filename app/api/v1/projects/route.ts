@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import { getDb } from "@/lib/habits/db"
 import { authorizeIntegration } from "@/lib/habits/integration-auth"
-import type { Project } from "@/lib/habits/types"
+import type { Project, ProjectDetails } from "@/lib/habits/types"
+import { validProjectEmoji, withProjectEmoji } from "@/lib/habits/project-emoji"
 import {
   getProjectRows,
   refreshStorageJsonFromOptimizedTables,
@@ -26,30 +27,34 @@ export async function GET(request: Request) {
 
 /**
  * POST /api/v1/projects
- * Body: { name, color? }
+ * Body: { name, color?, emoji? }
  * Creates a project if it does not already exist by case-insensitive name.
  */
 export async function POST(request: Request) {
   const user = await authorizeIntegration(request, "todos")
   if (user instanceof NextResponse) return user
 
-  let body: { name?: string; color?: string }
+  let body: Partial<ProjectDetails>
   try {
     body = await request.json()
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 })
   }
 
-  const name = body.name?.trim()
+  const name = typeof body?.name === "string" ? body.name.trim() : ""
   if (!name) {
     return NextResponse.json({ error: "name is required" }, { status: 400 })
   }
+  if (!validProjectEmoji(body.emoji)) {
+    return NextResponse.json({ error: "emoji must be one emoji or an empty string" }, { status: 400 })
+  }
 
+  const details = withProjectEmoji({ name, emoji: body.emoji?.trim() || undefined })
   try {
     const sql = getDb()
     await syncOptimizedStorageTablesIfEmpty(sql, user.userId, user.data)
     const existingProject = (await getProjectRows(sql, user.userId)).find(
-      (project) => project.name.toLowerCase() === name.toLowerCase(),
+      (project) => project.name.toLowerCase() === details.name.toLowerCase(),
     )
 
     if (existingProject) {
@@ -59,7 +64,7 @@ export async function POST(request: Request) {
     const now = new Date().toISOString()
     const newProject: Project = {
       id: crypto.randomUUID(),
-      name,
+      ...details,
       color: body.color?.trim() || undefined,
       createdAt: now,
       updatedAt: now,

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import { getDb } from "@/lib/habits/db"
 import { authorizeIntegration } from "@/lib/habits/integration-auth"
-import type { Project } from "@/lib/habits/types"
+import type { Project, ProjectDetails } from "@/lib/habits/types"
+import { validProjectEmoji } from "@/lib/habits/project-emoji"
 import {
   deleteProjectRow,
   getProjectRow,
@@ -14,13 +15,16 @@ async function updateProject(request: Request, id: string) {
   const user = await authorizeIntegration(request, "todos")
   if (user instanceof NextResponse) return user
 
-  let body: Partial<Pick<Project, "name" | "color">>
+  let body: Partial<ProjectDetails>
   try {
     body = await request.json()
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 })
   }
 
+  if (!body || !validProjectEmoji(body.emoji)) {
+    return NextResponse.json({ error: "emoji must be one emoji or an empty string" }, { status: 400 })
+  }
   const now = new Date().toISOString()
 
   try {
@@ -37,6 +41,7 @@ async function updateProject(request: Request, id: string) {
       updatedProject.name = name
     }
     if (body.color !== undefined) updatedProject.color = body.color?.trim() || undefined
+    if (body.emoji !== undefined) updatedProject.emoji = body.emoji.trim() || undefined
 
     await upsertProjectRow(sql, user.userId, updatedProject)
     await refreshStorageJsonFromOptimizedTables(sql, user.userId, ["projects"], now)
