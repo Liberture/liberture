@@ -15,6 +15,7 @@ import {
   dayAgenda,
   formatClock,
   formatEventRange,
+  type BusyTime,
   type TimeFormat,
 } from "@/components/habits/calendar/calendar-utils"
 
@@ -25,6 +26,7 @@ export type CalendarTab = "agenda" | "habits" | "backlog"
 export function DayPanel({
   tab,
   onTab,
+  busy,
   habitGroup,
   backlogCount,
   backlog,
@@ -43,6 +45,7 @@ export function DayPanel({
 }: {
   tab: CalendarTab
   onTab: (tab: CalendarTab) => void
+  busy: BusyTime[]
   habitGroup: string[]
   backlogCount: number
   backlog: ReactNode
@@ -68,7 +71,7 @@ export function DayPanel({
 
   const group = habits.filter(({ habit }) => !habitGroup.length || habitGroup.includes(habit.id))
   const done = group.filter((item) => item.completion?.completed).length
-  const agenda = dayAgenda(events, todos)
+  const agenda = dayAgenda(events, todos, busy)
   const empty = (text: string) => <p className="py-3 text-center text-sm text-muted-foreground">{text}</p>
 
   const renderEvent = (event: CalendarEvent) => {
@@ -184,6 +187,15 @@ export function DayPanel({
                 <ul className="space-y-2">
                   {agenda.map((item) => {
                     if ("event" in item) return renderEvent(item.event)
+                    if ("block" in item)
+                      return (
+                        <li key={item.block.startsAt} className="rounded-lg border border-l-4 border-l-sleep bg-sleep/5 p-3">
+                          <p className="text-sm font-medium">{planner("googleBusy")}</p>
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            {formatEventRange(item.block, t, timeFormat, dateLocale)}
+                          </p>
+                        </li>
+                      )
                     const { todo } = item
                     const done = todo.status === "completed"
                     return (

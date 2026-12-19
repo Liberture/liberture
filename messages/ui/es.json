@@ -13,6 +13,15 @@
     "title":"Libro contable", "account":"Cuenta", "income":"Ingreso", "expense":"Gasto", "transfer":"Transferencia", "schedule":"Gasto recurrente", "edit":"Editar", "pause":"Pausar", "resume":"Reanudar", "cancel":"Cancelar programación", "confirm":"Confirmar pago", "name":"Nombre", "currency":"Moneda", "opening":"Saldo inicial", "amount":"Importe", "date":"Fecha", "destination":"Cuenta de destino", "weekly":"Semanal", "monthly":"Mensual", "yearly":"Anual", "save":"Guardar", "planned":"Próximos gastos", "posted":"Movimientos confirmados", "error":"Verifica los datos o actualiza el libro.", "refresh":"Actualizar", "action":"Tipo de movimiento", "frequency":"Frecuencia", "retry":"Reintentar la última solicitud", "remove":"¿Cancelar esta programación?"
   },
   "planner": {
+    "google": "Google Calendar",
+    "googleBusy": "Ocupado · Google",
+    "connected": "Google Calendar conectado",
+    "googlePrivacy": "Elegí una cuenta de Google para ver los horarios ocupados de tu calendario principal y evitarlos en las sugerencias. Liberture no puede leer títulos ni editar tu calendario de Google.",
+    "googleDisabled": "La conexión con Google no está disponible en este servidor. Podés agregar eventos individuales a Google Calendar.",
+    "googleCopy": "Abrí un evento y elegí Agregar a Google Calendar. Revisá el título, el horario y la ubicación en Google y guardá la copia. Los cambios posteriores son independientes.",
+    "addGoogle": "Agregar a Google Calendar",
+    "refresh": "Actualizar",
+    "reconnect": "Volver a conectar",
     "search": "Buscar tareas o proyectos",
     "noMatches": "No hay tareas que coincidan.",
     "dragHint": "Elegí una tarea para programarla o arrastrala al calendario.",

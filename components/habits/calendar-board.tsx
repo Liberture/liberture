@@ -15,10 +15,11 @@ import { addDays, addMinutes, format, getDay, isSameDay, parse, startOfDay, star
 import { enUS, es } from "date-fns/locale"
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider"
-import { habitGroups, habitRunsOnDate, isUntimed } from "./calendar/calendar-utils"
-import { ChevronLeft, ChevronRight, ListChecks } from "lucide-react"
+import { habitGroups, habitRunsOnDate, isUntimed, type BusyTime } from "./calendar/calendar-utils"
+import { CalendarCheck, ChevronLeft, ChevronRight, ListChecks } from "lucide-react"
 import { Button } from "./ui/button"
 import { cn } from "@/lib/utils"
+import { useTranslations as useIntl } from "next-intl"
 import { formatMessage } from "@/lib/i18n-format"
 
 import type { CalendarEvent, Habit, HabitCompletion, Todo } from "@/lib/habits/types"
@@ -32,8 +33,8 @@ import "react-big-calendar/lib/addons/dragAndDrop/styles.css"
  * handles the hard parts — overlap layout, all-day rows, drag-select, view
  * switching — that the previous hand-rolled agenda list did not.
  *
- * Only events can be dragged or resized. Todo deadlines and habit reminders
- * are read-only markers on the board.
+ * Only Liberture events can be dragged or resized. Google busy intervals,
+ * todo deadlines and habit reminders are read-only markers on the board.
  */
 
 const locales = { "en-US": enUS, es }
@@ -44,7 +45,7 @@ export type BoardEntry = {
   start: Date
   end: Date
   allDay?: boolean
-  kind: "event" | "todo" | "habit"
+  kind: "event" | "todo" | "habit" | "busy"
   habitIds?: string[]
   color: string
   done?: boolean
@@ -58,6 +59,7 @@ const DnDCalendar = withDragAndDrop<BoardEntry>(Calendar as unknown as Component
 interface CalendarBoardProps {
   view: View
   onView: (view: View) => void
+  busy: BusyTime[]
   workStart: string
   workEnd: string
   events: CalendarEvent[]
@@ -152,6 +154,7 @@ function EntryLabel({ event }: { event: BoardEntry }) {
   return (
     <span className="flex min-w-0 items-center gap-1">
       {event.kind === "habit" && <ListChecks className="size-3.5 shrink-0" aria-hidden />}
+      {event.kind === "busy" && <CalendarCheck className="size-3.5 shrink-0" aria-hidden />}
       <span className="truncate">{event.title}</span>
     </span>
   )
@@ -162,6 +165,7 @@ const components = { toolbar: CalendarToolbar, event: EntryLabel }
 export function CalendarBoard({
   view,
   onView,
+  busy,
   workStart,
   workEnd,
   events,
@@ -183,6 +187,8 @@ export function CalendarBoard({
 }: CalendarBoardProps) {
   const t = useTranslations().habits.app.calendarBoard
   const locale = useLocale()
+  const planner = useIntl("planner")
+  const busyLabel = planner("googleBusy")
   const scrollTo = useMemo(() => {
     const start = atTime(new Date(), workStart)
     start.setHours(Math.max(0, start.getHours() - 1), 0, 0, 0)
@@ -210,6 +216,20 @@ export function CalendarBoard({
 
   const entries = useMemo<BoardEntry[]>(() => {
     const list: BoardEntry[] = []
+
+    for (const block of busy) {
+      const start = new Date(block.startsAt)
+      const end = new Date(block.endsAt)
+      list.push({
+        id: `busy-${block.startsAt}`,
+        title: busyLabel,
+        start,
+        end,
+        allDay: isUntimed(start, end),
+        kind: "busy",
+        color: PILLAR_HEX.sleep,
+      })
+    }
 
     for (const event of events) {
       const start = new Date(event.startsAt)
@@ -290,6 +310,8 @@ export function CalendarBoard({
     return list
   }, [
     accountStart,
+    busy,
+    busyLabel,
     events,
     todos,
     habits,

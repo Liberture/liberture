@@ -3,7 +3,7 @@
 import { useTranslations as useIntl } from "next-intl"
 import { FieldSelect, FieldOption } from "@/components/ui/select"
 import { useId, useMemo, useState } from "react"
-import { Trash2 } from "lucide-react"
+import { ExternalLink, Trash2 } from "lucide-react"
 import { AppDialog } from "@/components/habits/ui/app-dialog"
 import { Button } from "@/components/habits/ui/button"
 import { Input } from "@/components/habits/ui/input"
@@ -14,7 +14,7 @@ import { splitTags } from "@/components/habits/todos/todo-meta"
 import type { CalendarEvent, Todo } from "@/lib/habits/types"
 import { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
-import { parseLocalDateTime, toDateInputValue, toTimeInputValue } from "@/components/habits/calendar/calendar-utils"
+import { googleEventUrl, parseLocalDateTime, toDateInputValue, toTimeInputValue } from "@/components/habits/calendar/calendar-utils"
 
 export type EventDraft = Omit<CalendarEvent, "id" | "createdAt" | "updatedAt">
 
@@ -86,13 +86,17 @@ export function EventDialog({
     if (todo.dueTime) setStartTime(todo.dueTime)
   }
 
-  const submit = () => {
+  const submit = (openGoogle = false) => {
     const eventTitle = title.trim() || selectedTodo?.title
     if (!eventTitle) return setError("title")
     const startsAt = parseLocalDateTime(startDate, startTime)
     const endsAt = parseLocalDateTime(endDate, endTime)
     if (!startsAt || !endsAt) return setError("times")
     if (endsAt <= startsAt) return setError("order")
+    if (openGoogle) {
+      window.open(googleEventUrl(eventTitle, startsAt, endsAt, location.trim()), "_blank", "noopener,noreferrer")
+      return
+    }
 
     if (confirmSlot && !confirmSlot(+startsAt, +endsAt, event?.id)) return
     onSave({
@@ -194,6 +198,9 @@ export function EventDialog({
               {timeError}
             </p>
           )}
+          <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => submit(true)}>
+            <ExternalLink aria-hidden />{planner("addGoogle")}
+          </Button>
 
           <div className="space-y-1.5">
             <Label htmlFor={`${id}-todo`}>{t.linkedTodo}</Label>

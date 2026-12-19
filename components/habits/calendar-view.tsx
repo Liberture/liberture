@@ -4,12 +4,12 @@ import { useLocale, useTranslations as useIntl } from "next-intl"
 import { overlaps, planDay, type Hours } from "@/lib/habits/planner"
 import { ScheduleTodoDialog } from "./todos/schedule-todo-dialog"
 import { useFocusTimer } from "./todos/pomodoro-card"
-import { memo, useEffect, useMemo, useRef, useState } from "react"
-import { useHabitsSession } from "./session-provider"
+import { memo, useMemo, useRef, useState } from "react"
 import type { View } from "react-big-calendar"
+import { GoogleCalendarControl, useGoogleCalendar } from "./calendar/google-calendar"
 import dynamic from "next/dynamic"
 import { Check, Plus, WandSparkles } from "lucide-react"
-import { isSameDay, isValid, parseISO, startOfDay } from "date-fns"
+import { isSameDay, isValid, parseISO, startOfDay, startOfMonth, startOfWeek } from "date-fns"
 import type { AddProject, CalendarEvent, Habit, HabitCompletion, Project, Todo } from "@/lib/habits/types"
 import { EditTodoDialog } from "@/components/habits/edit-todo-dialog"
 import type { BoardEntry, BoardSlotAction } from "@/components/habits/calendar-board"
@@ -98,6 +98,7 @@ function draftTodo(day: Date, time?: string, title = ""): Todo {
 }
 
 type EventDialogState = { event?: CalendarEvent; start: Date; end: Date; title?: string }
+const noBusyTimes: BusyTime[] = []
 
 /**
  * Memoised: the view track keeps every visited screen mounted, so this
@@ -159,6 +160,15 @@ export const CalendarView = memo(function CalendarView({
   )
   const accountStart = accountCreatedAt ? startOfDay(new Date(accountCreatedAt)).getTime() : undefined
   const selectedKey = dateKey(selectedDay)
+  const month = view === "month"
+  const range = startOfWeek(month ? startOfMonth(selectedDay) : selectedDay, { weekStartsOn })
+  const google = useGoogleCalendar(
+    dateKey(range),
+    month ? 42 : 7,
+    hours.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone
+  )
+  const busy = google.current?.busy ?? noBusyTimes
+  const selectedBusy = busy.filter((block) => eventIntersectsDay(block, selectedDay))
   const selectedEvents = sortedEvents.filter((event) => eventIntersectsDay(event, selectedDay))
   const selectedTodos = todos
     .filter((todo) => {
@@ -186,57 +196,18 @@ export const CalendarView = memo(function CalendarView({
       requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "start" }))
     }
   }
-  const { authHeaders } = useHabitsSession()
-  const [google, setGoogle] = useState<{ key: string; status: string; busy: BusyTime[] }>()
-  const [failed, setFailed] = useState(false)
-  const key = new URLSearchParams({ date: selectedKey, zone: hours.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone }).toString()
-  useEffect(() => {
-    if (new URLSearchParams(location.search).get("google") === "failed") {
-      setFailed(true)
-      setPlanning(true)
-    }
-  }, [])
-  useEffect(() => {
-    if (!planning) {
-      setGoogle(undefined)
-      return
-    }
-    let active = true
-    fetch("/api/google-calendar?" + key, { headers: authHeaders })
-      .then(async response => {
-        if (!response.ok) throw Error()
-        const data = await response.json()
-        if (active) setGoogle({ ...data, key })
-      })
-      .catch(() => {
-        if (active) setGoogle({ key, status: "unavailable", busy: [] })
-      })
-    return () => { active = false }
-  }, [key, planning, authHeaders])
-  async function linkCalendar(disconnect: boolean) {
-    setFailed(false)
-    try {
-      const response = await fetch("/api/google-calendar", {
-        method: "POST", headers: { ...authHeaders, "Content-Type": "application/json" }, body: JSON.stringify({ disconnect }),
-      })
-      if (!response.ok) throw Error()
-      if (disconnect) setGoogle({ key, status: "disconnected", busy: [] })
-      else location.assign((await response.json()).url)
-    } catch {
-      setFailed(true)
-    }
-  }
-  const current = google?.key === key ? google : undefined
   const { unscheduled, suggestions } = planDay(
     selectedKey,
     todos.filter((todo) => !dismissed.includes(todo.id)),
-    [...events, ...(current?.busy ?? [])],
+    [...events, ...busy],
     hours
   )
   const suggestion = suggestions[0]
   const backlog = dismissed.length ? planDay(selectedKey, todos, events, hours).unscheduled : unscheduled
   const confirmSlot = (start: number, end: number, except?: string) =>
-    !overlaps(events, start, end, except) || window.confirm(planner("conflict"))
+    (!overlaps(events, start, end, except) &&
+      !busy.some((block) => Date.parse(block.startsAt) < end && Date.parse(block.endsAt) > start)) ||
+    window.confirm(planner("conflict"))
   function book(id: string, start: string, minutes: number) {
     if (!confirmSlot(Date.parse(start), Date.parse(start) + minutes * 60000)) return false
     schedule(id, start, minutes)
@@ -258,6 +229,7 @@ export const CalendarView = memo(function CalendarView({
   const handleSelectEntry = (entry: BoardEntry) => {
     selectDay(entry.start)
     if (entry.kind === "habit") return openTab("habits", entry.habitIds)
+    if (entry.kind === "busy") return openTab("agenda")
     if (entry.kind === "event" && entry.source) {
       const start = parseISO(entry.source.startsAt)
       const end = parseISO(entry.source.endsAt)
@@ -328,12 +300,13 @@ export const CalendarView = memo(function CalendarView({
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs max-[360px]:[&_button]:px-1.5">
-        <div role="group" aria-label={t.filters} className="flex items-center gap-1 sm:gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:[&_button]:px-2 max-sm:[&_button]:text-xs">
+        <div role="group" aria-label={t.filters} className="flex flex-wrap items-center gap-2 max-sm:-order-2">
           {filterButton(showTodos, () => setShowTodos((v) => !v), "bg-finance", t.todos)}
           {filterButton(showHabits, () => setShowHabits((v) => !v), "bg-nutrition", t.habits)}
         </div>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-2">
+          <GoogleCalendarControl {...google} />
           <Button
             size="sm"
             variant={planning ? "secondary" : "outline"}
@@ -344,26 +317,20 @@ export const CalendarView = memo(function CalendarView({
               if (!planning) setTab("backlog")
             }}
           >
-            <WandSparkles className="max-[400px]:hidden" />
+            <WandSparkles />
             {planner("plan")}
           </Button>
-          <Button onClick={openAdd} size="sm" className="gap-2" aria-label={t.addAria}>
+          <Button onClick={openAdd} size="sm" className="gap-2 max-sm:-order-1" aria-label={t.addAria}>
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">{t.add}</span>
+            {t.add}
           </Button>
         </div>
       </div>
 
       {planning && (
         <section className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-          {failed && <p role="alert">{planner("failed")}</p>}
-          {current?.status === "unavailable" && <p role="status">{planner("unavailable")}</p>}
-          {current && current.status !== "disabled" && (
-            <Button variant="outline" onClick={() => linkCalendar(current.status !== "disconnected")}>
-              {planner(current.status === "disconnected" ? "connect" : "disconnect")}
-            </Button>
-          )}
-          {!current ? (
+          {google.current?.status === "unavailable" && <p role="status">{planner("unavailable")}</p>}
+          {!google.current ? (
             <p>{planner("checking")}</p>
           ) : (
             <>
@@ -412,6 +379,7 @@ export const CalendarView = memo(function CalendarView({
         <CalendarBoard
           view={view}
           onView={setView}
+          busy={busy}
           workStart={hours.workStart ?? "09:00"}
           workEnd={hours.workEnd ?? "18:00"}
           events={events}
@@ -444,6 +412,7 @@ export const CalendarView = memo(function CalendarView({
           <DayPanel
             tab={tab}
             onTab={openTab}
+            busy={selectedBusy}
             habitGroup={habitGroup}
             backlogCount={backlog.length}
             backlog={

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { dayAgenda, eventIntersectsDay, habitGroups } from "@/components/habits/calendar/calendar-utils"
+import { dayAgenda, eventIntersectsDay, googleEventUrl, habitGroups } from "@/components/habits/calendar/calendar-utils"
 import type { Habit } from "../types"
 
 function reminder(time: string, id = time): Habit {
@@ -25,13 +25,15 @@ describe("calendar habit markers", () => {
   })
 })
 
-it("interleaves appointments with deadlines, keeping date-only todos first", () => {
+it("interleaves appointments and busy times with deadlines, keeping date-only todos first", () => {
   const day = "2026-12-19"
   const event = { id: "1", title: "Lunch", startsAt: day + "T12:00", endsAt: day + "T13:00", createdAt: day, updatedAt: day }
   const todo = { id: "2", title: "Call", dueDate: day, priority: 3, status: "incomplete", createdAt: day } as const
-  expect(dayAgenda([event], [{ ...todo, id: "3", dueTime: "10:00" }, todo])).toMatchObject([
+  const block = { startsAt: day + "T11:00", endsAt: day + "T11:30" }
+  expect(dayAgenda([event], [{ ...todo, id: "3", dueTime: "10:00" }, todo], [block])).toMatchObject([
     { todo: { id: "2" } },
     { todo: { id: "3" } },
+    { block },
     { event },
   ])
 })
@@ -40,4 +42,18 @@ it("does not repeat a busy interval ending at midnight on the next day", () => {
   const block = { startsAt: "2026-12-19T23:00", endsAt: "2026-12-20T00:00" }
   expect(eventIntersectsDay(block, new Date(2026, 11, 19))).toBe(true)
   expect(eventIntersectsDay(block, new Date(2026, 11, 20))).toBe(false)
+})
+
+it("creates a Google draft with only the requested fields and unambiguous UTC times", () => {
+  const start = new Date("2026-12-19T20:30:00-03:00")
+  const end = new Date("2026-12-19T21:30:00-03:00")
+  const url = new URL(googleEventUrl("Cena & café", start, end, "Córdoba #2"))
+  expect(url.origin).toBe("https://calendar.google.com")
+  expect(Object.fromEntries(url.searchParams)).toEqual({
+    action: "TEMPLATE",
+    text: "Cena & café",
+    dates: "20261219T233000Z/20261220T003000Z",
+    location: "Córdoba #2",
+  })
+  expect(new URL(googleEventUrl("Cena", start, end, "")).searchParams.has("location")).toBe(false)
 })

@@ -96,9 +96,10 @@ export function eventIntersectsDay(event: BusyTime, day: Date) {
 }
 
 /** Mix deadlines and appointments in local time, with date-only todos first. */
-export function dayAgenda(events: CalendarEvent[], todos: Todo[]) {
+export function dayAgenda(events: CalendarEvent[], todos: Todo[], busy: BusyTime[]) {
   return [
     ...events.map(event => ({ at: Date.parse(event.startsAt), event })),
+    ...busy.map(block => ({ at: Date.parse(block.startsAt), block })),
     ...todos.map(todo => ({
       at: todo.dueTime ? Date.parse(`${todo.dueDate}T${todo.dueTime}`) : -Infinity,
       todo,
@@ -124,6 +125,14 @@ export function habitGroups(habits: Habit[], month: boolean) {
     else groups.push({ minute, items: [habit] })
   }
   return groups
+}
+
+/** Open Google's event editor only on request. Keep notes, tags and linked todos private. */
+export function googleEventUrl(title: string, start: Date, end: Date, location: string) {
+  const stamp = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, "")
+  const params = new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${stamp(start)}/${stamp(end)}` })
+  if (location) params.set("location", location)
+  return `https://calendar.google.com/calendar/render?${params}`
 }
 
 export function habitRunsOnDate(habit: Habit, day: Date, completed: boolean, accountStart?: number) {

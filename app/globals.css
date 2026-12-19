@@ -304,6 +304,10 @@
   .lb-calendar .rbc-day-slot .rbc-event-label { display: none; }
 }
 
+.lb-calendar .rbc-event.lb-entry-busy {
+  background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--sleep) 10%, transparent) 5px 7px);
+}
+
 @media (max-width: 767px) {
   .lb-calendar .rbc-time-view:has(.rbc-day-slot:nth-child(4)) {
     min-width: 720px;

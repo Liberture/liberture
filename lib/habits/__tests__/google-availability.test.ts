@@ -35,6 +35,8 @@ it("binds Google credentials to the owner, subtracts busy time, and degrades on 
     .mockResolvedValueOnce(
       json({ calendars: { primary: { busy: [{ start: "2030-05-01T09:00Z", end: "2030-05-01T11:00Z" }] } } }),
     )
+    .mockResolvedValueOnce(json({ access_token: "access" }))
+    .mockResolvedValueOnce(json({ calendars: { primary: { busy: [] } } }))
     .mockRejectedValueOnce(Error())
     .mockResolvedValueOnce(new Response())
   vi.stubGlobal("fetch", fetch)
@@ -43,9 +45,17 @@ it("binds Google credentials to the owner, subtracts busy time, and degrades on 
   expect(tokens.get(1)?.token).not.toContain("secret-token")
   expect((await availability(2, "2030-05-01", "UTC")).status).toBe("disconnected")
   const { busy } = await availability(1, "2030-05-01", "UTC")
+  expect(JSON.parse(fetch.mock.calls.at(-1)?.[1].body).timeMax).toBe("2030-05-02T00:00:00.000Z")
   expect(planDay("2030-05-01", [], busy, { timeZone: "UTC" }, 0).slots[0].startsAt).toBe(
     "2030-05-01T11:00:00.000Z",
   )
+  // A six-week board spanning daylight saving time still ends at local midnight.
+  await availability(1, "2026-03-01", "America/New_York", 42)
+  expect(JSON.parse(fetch.mock.calls.at(-1)?.[1].body)).toEqual({
+    timeMin: "2026-03-01T05:00:00.000Z",
+    timeMax: "2026-04-12T04:00:00.000Z",
+    items: [{ id: "primary" }],
+  })
   expect((await availability(1, "2030-05-01", "UTC")).status).toBe("unavailable")
   await disconnect(1)
   expect(fetch.mock.calls.at(-1)?.[0]).toBe("https://oauth2.googleapis.com/revoke")

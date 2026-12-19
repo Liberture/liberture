@@ -77,7 +77,7 @@ export async function disconnect(owner: number) {
   })
   if (!result.ok) throw Error("revocation_failed")
 }
-export async function availability(owner: number, date: string, timeZone?: string) {
+export async function availability(owner: number, date: string, timeZone?: string, days = 1) {
   const busy: { startsAt: string; endsAt: string }[] = []
   if (!configured) return { status: "disabled", busy }
   try {
@@ -85,14 +85,14 @@ export async function availability(owner: number, date: string, timeZone?: strin
     if (!value) return { status: "disconnected", busy }
     const refresh_token = open(value, `google:${owner}`)
     const { access_token } = await exchange({ refresh_token, grant_type: "refresh_token" })
-    const tomorrow = new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10)
+    const endDate = new Date(Date.parse(date) + days * 86400000).toISOString().slice(0, 10)
     const response = await fetch("https://www.googleapis.com/calendar/v3/freeBusy", {
       method: "POST",
       headers: { Authorization: `Bearer ${access_token}`, "Content-Type": "application/json" },
       signal: AbortSignal.timeout(6000),
       body: JSON.stringify({
         timeMin: zonedToUtc(date + "T00:00", timeZone),
-        timeMax: zonedToUtc(tomorrow + "T00:00", timeZone),
+        timeMax: zonedToUtc(endDate + "T00:00", timeZone),
         items: [{ id: "primary" }],
       }),
     })

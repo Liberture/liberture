@@ -11,6 +11,7 @@ export async function GET(request: NextRequest) {
       params.get("state") ?? "",
       params.get("code") ?? "",
     )
+    target.searchParams.set("google", "connected")
   } catch {
     target.searchParams.set("google", "failed")
   }

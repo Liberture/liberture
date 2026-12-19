@@ -8,8 +8,9 @@ export const GET = withTrackerOwner(async (owner, request) => {
   const params = new URL(request.url).searchParams
   const date = z.iso.date().safeParse(params.get("date"))
   const zone = params.get("zone")
-  if (!date.success || !isTimeZone(zone)) return new Response(null, { status: 400 })
-  return NextResponse.json(await availability(owner, date.data, zone))
+  const days = z.coerce.number().int().min(1).max(42).safeParse(params.get("days") ?? 1)
+  if (!date.success || !days.success || !isTimeZone(zone)) return new Response(null, { status: 400 })
+  return NextResponse.json(await availability(owner, date.data, zone, days.data))
 })
 export const POST = withTrackerOwner(async (owner, request) => {
   if (!configured || request.headers.get("content-type") !== "application/json")
