@@ -9,36 +9,45 @@ import { cn } from "@/lib/utils"
 
 type Kind = "chatgpt" | "claude"
 
+export function AssistantStartLink({ kind, className }: { kind: Kind; className: string }) {
+  const t = useTranslations().habits.app.assistantStart
+  const Logo = kind === "chatgpt" ? ChatGPTLogo : ClaudeLogo
+  return (
+    <a
+      href={kind === "chatgpt" ? chatgptStartUrl(t.prompt) : claudeStartUrl(t.prompt)}
+      target="_blank"
+      rel="noreferrer"
+      className={className}
+    >
+      <Logo className="h-4 w-4" />
+      {kind === "chatgpt" ? t.openChatgpt : t.openClaude}
+      <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden />
+    </a>
+  )
+}
+
 /**
  * "Start in ChatGPT / Claude": opens a new chat with a message that asks the
  * assistant to run Liberture's welcome (present itself, ask questions, offer
  * protocols). The connected assistant's button comes first and is filled.
  */
 export function AssistantStartButtons({ connected = [], className }: { connected?: Kind[]; className?: string }) {
-  const t = useTranslations().habits.app.assistantStart
   const order: Kind[] = connected.includes("claude") && !connected.includes("chatgpt") ? ["claude", "chatgpt"] : ["chatgpt", "claude"]
   return (
     <div className={cn("flex flex-col gap-2 sm:flex-row", className)}>
       {order.map((kind) => {
         const primary = connected.includes(kind)
-        const Logo = kind === "chatgpt" ? ChatGPTLogo : ClaudeLogo
         return (
-          <a
+          <AssistantStartLink
             key={kind}
-            href={kind === "chatgpt" ? chatgptStartUrl(t.prompt) : claudeStartUrl(t.prompt)}
-            target="_blank"
-            rel="noreferrer"
+            kind={kind}
             className={cn(
               "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors",
               primary
                 ? "bg-primary text-primary-foreground hover:bg-primary/90"
                 : "border border-border bg-card text-foreground hover:bg-muted"
             )}
-          >
-            <Logo className="h-4 w-4" />
-            {kind === "chatgpt" ? t.openChatgpt : t.openClaude}
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden />
-          </a>
+          />
         )
       })}
     </div>
