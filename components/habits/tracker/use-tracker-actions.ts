@@ -10,6 +10,7 @@ import { adoptProtocol, catalogHabitToHabit } from "@/lib/habits/protocols/adopt
 import { customRecommendationToHabit, type CustomHabitSpec } from "@/lib/habits/agent/recommendation"
 import { inferTimeOfDay } from "@/lib/habits/habit-utils"
 import { carryResponses, markAccepted, respondInSet, suggestionKey, type SuggestionResponse } from "@/lib/habits/coach/suggestions"
+import { mergeBalance, restoreBalance, type Balance } from "@/lib/habits/balance"
 import { mergeProjectTombstones } from "@/lib/habits/project-sync"
 import { mergeTodoTombstones } from "@/lib/habits/todo-sync"
 import { mergeCalendarEventTombstones } from "@/lib/habits/calendar-sync"
@@ -472,6 +473,10 @@ export function useTrackerActions(data: TrackerData) {
     markDirty()
   }
 
+  const saveBalance = (row: Balance[number]) => {
+    updateStorageMeta(current => ({ ...current, balance: mergeBalance([row], current.balance) }))
+  }
+
   const exportData = () => {
     const backedUpAt = new Date().toISOString()
     // The whole account, not just the arrays: tombstones keep deletions from
@@ -486,6 +491,7 @@ export function useTrackerActions(data: TrackerData) {
       todoTombstones: storageData?.todoTombstones ?? {},
       calendarEvents,
       calendarEventTombstones: storageData?.calendarEventTombstones ?? {},
+      ...(storageData?.balance ? { balance: storageData.balance } : {}),
       ...(storageData?.profile ? { profile: storageData.profile } : {}),
       ...(storageData?.preferences ? { preferences: storageData.preferences } : {}),
       ...(storageData?.onboarding ? { onboarding: storageData.onboarding } : {}),
@@ -523,7 +529,15 @@ export function useTrackerActions(data: TrackerData) {
     if (Array.isArray(backup.projects)) setProjects(backup.projects)
     if (Array.isArray(backup.calendarEvents)) setCalendarEvents(backup.calendarEvents)
     markDirty()
-    notify.undo(common.dataImported, common.undo, () => restore(before))
+    const replaceBalance = (rows: Balance) => {
+      const updatedAt = new Date().toISOString()
+      updateStorageMeta(current => ({ ...current, balance: restoreBalance(current.balance, rows, updatedAt) }))
+    }
+    if (backup.balance) replaceBalance(backup.balance)
+    notify.undo(common.dataImported, common.undo, () => {
+      restore(before)
+      if (backup.balance) replaceBalance(storageData?.balance ?? [])
+    })
   }
 
   const updateHabit = (habitId: string, updates: Partial<Habit>) => {
@@ -693,6 +707,7 @@ export function useTrackerActions(data: TrackerData) {
     removeCalendarEvent,
     updateCalendarEvent,
     exportData,
+    saveBalance,
     importData,
     updateHabit,
     updateTodo,

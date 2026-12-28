@@ -20,6 +20,7 @@ import { withProjectEmoji } from "@/lib/habits/project-emoji"
 import { mergeTodoTombstones } from "@/lib/habits/todo-sync"
 import { mergeCalendarEventTombstones } from "@/lib/habits/calendar-sync"
 import { notify } from "@/components/habits/ui/toast"
+import { mergeBalance } from "@/lib/habits/balance"
 import { stampChangedFields } from "@/lib/habits/habit-sync"
 
 /**
@@ -580,6 +581,7 @@ export function useTrackerData({ apiKey, draftOwner, authHeaders, staleCopyMessa
                 todos: prev.todos,
                 projects: prev.projects,
                 calendarEvents: prev.calendarEvents,
+                balance: prev.balance ? mergeBalance(prev.balance, result.data.balance) : result.data.balance,
                 preferences: prev.preferences,
                 profile: prev.profile,
                 coachRecommendations: prev.coachRecommendations,

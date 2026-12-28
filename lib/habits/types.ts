@@ -330,7 +330,7 @@ export interface UserPreferences {
   morningDashboard?: boolean
   /** YYYY-MM-DD the morning dashboard was last dismissed. */
   morningDashboardDismissedOn?: string
-  habitsLayout?: "day" | "week" | "matrix"
+  habitsLayout?: "day" | "week" | "matrix" | "balance"
   /** HH:MM pre-filled for new habits; empty = no reminder. */
   defaultReminderTime?: string
   /** Language for messages the server sends (push check-ins). Mirrors the `lang` cookie. */
@@ -476,6 +476,8 @@ export interface CoachRecommendationSet {
 }
 
 export interface StorageData {
+  /** Separate from scheduled habits so consumption never counts as a completion. */
+  balance?: import("./balance").Balance
   habits: Habit[]
   completions: HabitCompletion[]
   todos: Todo[]

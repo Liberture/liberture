@@ -10,6 +10,7 @@ import { MergeHistoryDialog } from "@/components/habits/settings/merge-history-d
 import { notify } from "@/components/habits/ui/toast"
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
+import { activePlans, balanceSchema } from "@/lib/habits/balance"
 import { getBackupStatus } from "@/lib/habits/backup-status"
 import type { Habit, StorageData } from "@/lib/habits/types"
 import { cn } from "@/lib/utils"
@@ -30,6 +31,12 @@ export function parseBackup(text: string): BackupImport | null {
   if (!data || typeof data !== "object" || Array.isArray(data)) return null
   const record = { ...(data as Record<string, unknown>) }
   let found = false
+  if (record.balance !== undefined) {
+    const balance = balanceSchema.safeParse(record.balance)
+    if (!balance.success) return null
+    record.balance = balance.data
+    found = true
+  }
   for (const key of COLLECTIONS) {
     if (Array.isArray(record[key])) found = true
     else delete record[key]
@@ -145,6 +152,7 @@ export function DataTab({ habits, lastBackupAt, onExport, onImport, onDeleteAcco
         [t.data.counts.todos, preview.backup.todos?.length ?? 0],
         [t.data.counts.projects, preview.backup.projects?.length ?? 0],
         [t.data.counts.events, preview.backup.calendarEvents?.length ?? 0],
+        [t.data.counts.balance, activePlans(preview.backup.balance).length],
       ] as const)
     : []
 

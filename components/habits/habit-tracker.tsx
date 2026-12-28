@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { HelpTooltip } from "@/components/ui/tooltip"
 import { createContext, useContext, useState, useEffect, useRef, useCallback, useMemo } from "react"
 import { format, subDays, startOfDay } from "date-fns"
-import { Check, CircleAlert, Loader2, Archive, BookOpen, Rows3, LayoutGrid, CalendarRange } from "lucide-react"
+import { Check, CircleAlert, Loader2, Archive, BookOpen, Rows3, LayoutGrid, CalendarRange, Scale } from "lucide-react"
 
 import Link from "@/components/i18n/localized-link"
 import { LibertureLogoStatic } from "@/components/branding"
@@ -51,13 +51,16 @@ import { AssistantStartCard } from "@/components/habits/assistant/assistant-star
 import { assistantKind, useAssistantConnections } from "@/components/habits/assistant/use-assistant-connections"
 
 
+const BalanceView = dynamic(() => import("./balance/balance-view"))
+
 type HabitsLayout = NonNullable<UserPreferences["habitsLayout"]>
 
-/** Day / Week everywhere; Matrix needs the width, so desktop only. */
+/** Day, Week and Balance everywhere; Matrix needs the width, so desktop only. */
 const LAYOUTS: Array<{ id: HabitsLayout; icon: typeof Rows3; desktopOnly?: boolean }> = [
   { id: "day", icon: Rows3 },
   { id: "week", icon: LayoutGrid },
   { id: "matrix", icon: CalendarRange, desktopOnly: true },
+  { id: "balance", icon: Scale },
 ]
 
 /**
@@ -444,7 +447,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
               className="mb-0 w-fit shrink-0 self-center items-center rounded-xl border border-border bg-card p-1 shadow-sm">
               {LAYOUTS.filter(layout => !layout.desktopOnly || !isMobile).map(({ id, icon: Icon }) => (
                 <TabsTrigger key={id} value={id} aria-label={t.layouts[id]}
-                  className="h-9 gap-2 rounded-lg px-3 data-[state=active]:border-transparent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+                  className="h-9 gap-2 rounded-lg px-2 sm:px-3 data-[state=active]:border-transparent data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
                   <Icon aria-hidden className="shrink-0" />
                   <span className="hidden md:inline">{t.layouts[id]}</span>
                 </TabsTrigger>
@@ -462,7 +465,16 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
 
             <TabsContent value={effectiveLayout} className={effectiveLayout !== "day" ? "lg:flex lg:flex-1 lg:flex-col" : undefined}>
               <div ref={layoutContent} key={effectiveLayout} data-slide={slideDirection} className={cn("habit-layout-content space-y-4 md:space-y-6", effectiveLayout !== "day" && "lg:flex lg:flex-1 lg:flex-col")}>
-                {effectiveLayout === "day" ? (
+                {effectiveLayout === "balance" ? (
+                  <BalanceView
+                    balance={storageData?.balance}
+                    onSave={actions.saveBalance}
+                    habits={habits}
+                    completions={completions}
+                    today={dates[0] ?? startOfDay(new Date())}
+                    weekStartsOn={preferences.weekStartsOn}
+                  />
+                ) : effectiveLayout === "day" ? (
                   <DailyTracker key={tourIds !== null ? "tour" : "tracker"}
                     habits={habits}
                     completions={completions}
@@ -499,7 +511,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
                   />
                 )}
 
-                {archivedCount > 0 && (
+                {effectiveLayout !== "balance" && archivedCount > 0 && (
                   <button
                     type="button"
                     onClick={() => setShowArchived(!showArchived)}
@@ -636,7 +648,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
         </> : null}
       />
 
-      {activeView === "habits" && tourIds === null && (
+      {activeView === "habits" && effectiveLayout !== "balance" && tourIds === null && (
         <div className="fixed bottom-[calc(7rem+env(safe-area-inset-bottom))] right-4 z-30 lg:bottom-6 lg:right-6">
           <HelpTooltip label={t.showTutorial}>
             <button type="button" aria-label={t.showTutorial}

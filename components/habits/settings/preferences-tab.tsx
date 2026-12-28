@@ -164,7 +164,7 @@ export function PreferencesTab({ preferences, onPreferencesChange }: Preferences
                 <SettingsSegmented
                   label={t.defaultLayout}
                   value={prefs.habitsLayout}
-                  options={(["day", "week", "matrix"] as const).map((value) => ({ value, label: t.layouts[value] }))}
+                  options={(["day", "week", "matrix", "balance"] as const).map((value) => ({ value, label: t.layouts[value] }))}
                   onChange={(habitsLayout) => onPreferencesChange({ habitsLayout })}
                 />
               }

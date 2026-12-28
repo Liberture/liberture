@@ -2451,7 +2451,8 @@
           "layouts": {
             "day": "Día",
             "week": "Semana",
-            "matrix": "Matriz"
+            "matrix": "Matriz",
+            "balance": "Equilibrio"
           },
           "morningDashboard": "Panel de la mañana",
           "morningDashboardHint": "Mostrá un resumen en Hábitos de 5 a 11 de la mañana. Abrilo para ver los detalles.",
@@ -2470,7 +2471,8 @@
             "completions": "Registros",
             "todos": "Tareas",
             "projects": "Proyectos",
-            "events": "Eventos del calendario"
+            "events": "Eventos del calendario",
+            "balance": "Planes de Equilibrio"
           },
           "importReplaceTitle": "Reemplaza todo",
           "importReplaceDescription": "Todo lo que hay ahora en tu cuenta se reemplaza por este archivo. Exportá antes si quizás lo querés recuperar.",
@@ -3446,6 +3448,95 @@
           "other": "{count} semanas seguidas cumpliendo la meta"
         }
       },
+      "balance": {
+        "intro": "¿Qué te gustaría cambiar?",
+        "description": "Registrá cuánto consumís, mirá cuántos días llevás sin consumir y probá otro hábito en su lugar. Elegí una idea y adaptala a tu rutina.",
+        "presets": {
+          "sugar": {
+            "name": "Azúcar",
+            "unit": "g",
+            "swap": "Comer una fruta"
+          },
+          "alcohol": {
+            "name": "Alcohol",
+            "unit": "copas",
+            "swap": "Tomar agua con gas"
+          },
+          "smoking": {
+            "name": "Tabaco",
+            "unit": "cigarrillos",
+            "swap": "Salir a caminar"
+          },
+          "custom": {
+            "name": "Crear mi propio plan",
+            "unit": "",
+            "swap": ""
+          }
+        },
+        "add": "Agregar plan",
+        "start": "Empezar",
+        "edit": "Editar plan",
+        "editNamed": "Editar {name}",
+        "name": "Qué registrar",
+        "nameHint": "Ej. Café",
+        "unit": "Unidad",
+        "unitHint": "Ej. tazas",
+        "unitLocked": "La unidad se mantiene para que puedas comparar los registros a lo largo del tiempo.",
+        "duplicate": "Ya registrás {name}. Elegí otro nombre.",
+        "replacement": "Hábito de reemplazo (opcional)",
+        "replaceHint": "Elegí uno de tus hábitos o escribí qué querés hacer en su lugar. Dejá el campo vacío si solo querés registrar cantidades.",
+        "chooseHabit": "Elegí un hábito de reemplazo",
+        "writeOwn": "Escribir otra opción o dejar en blanco",
+        "swapHint": "Ej. Prepararme un té",
+        "different": "Elegí un hábito distinto para el reemplazo.",
+        "deleteTitle": "¿Eliminar {name}?",
+        "deleteBody": "Se eliminarán el plan y todo su historial. Tus otros hábitos se conservarán.",
+        "logDay": "Registrar · {date}",
+        "editDay": "Editar · {date}",
+        "dailyTotal": "Total del día ({unit})",
+        "amount": "Cantidad",
+        "none": "Nada",
+        "invalid": "Ingresá un número entre 0 y 999.999 con hasta dos decimales.",
+        "unknownHint": "Elegí Nada para registrar cero. Si solo querés registrar el reemplazo, dejá la cantidad en blanco.",
+        "didSwap": "¿Pudiste hacer esto en su lugar?",
+        "swapHelp": "El reemplazo cuenta aunque también hayas registrado consumo.",
+        "alreadyDone": "Ya marcaste este hábito ese día. Elegí Sí solo si lo hiciste como reemplazo.",
+        "answers": {
+          "yes": "Sí",
+          "no": "No",
+          "unneeded": "Sin antojo"
+        },
+        "clear": "Borrar día",
+        "clearTitle": "¿Eliminar el registro de este día?",
+        "streak": {
+          "one": "{count} día sin {name}",
+          "other": "{count} días sin {name}"
+        },
+        "throughYesterday": "hasta ayer",
+        "best": {
+          "one": "Mejor racha de {count} día",
+          "other": "Mejor racha de {count} días"
+        },
+        "zeroDays": {
+          "one": "{count} día sin consumo",
+          "other": "{count} días sin consumo"
+        },
+        "coverage": "{logged}/{length} días medidos",
+        "chartHint": "Elegí un día para registrar o editar. Un guion indica que no hay cantidad registrada.",
+        "chart": "Cantidades diarias de {name} en {unit}",
+        "unknown": "Sin cantidad registrada",
+        "swaps": "Reemplazos en días con antojo · {swapped} de {count}",
+        "less": "{amount} {unit} menos que en los {length} días anteriores.",
+        "more": "{amount} {unit} más que en los {length} días anteriores.",
+        "same": "El mismo total que en los {length} días anteriores.",
+        "startRun": "Días sin consumo hasta ahora (opcional)",
+        "runHint": "Incluí hoy. Se registrará un consumo de cero en cada uno de esos días seguidos.",
+        "invalidRun": "Ingresá un número entero entre 0 y {max}.",
+        "noneHint": "Elegí Nada para registrar cero en el día.",
+        "averages": "En los días con antojo, consumiste en promedio {yes} {yesUnit} con reemplazo y {no} {noUnit} sin él.",
+        "drink": "copa",
+        "cigarette": "cigarrillo"
+      },
       "habitTracker": {
         "welcomeMessage": "Un día a la vez. Un hábito a la vez.",
         "showTutorial": "Ver tutorial",
@@ -3472,7 +3563,8 @@
         "layouts": {
           "day": "Día",
           "week": "Semana",
-          "matrix": "Matriz"
+          "matrix": "Matriz",
+          "balance": "Equilibrio"
         },
         "saving": "Guardando...",
         "saved": "Guardado",

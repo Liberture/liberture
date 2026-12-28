@@ -11,6 +11,7 @@ import { ensureOptimizedStorageTables, syncOptimizedStorageTables } from "@/lib/
 import { getAuthFromRequest, type AuthInfo } from "@/lib/habits/app-auth"
 import { laterBackupAt } from "@/lib/habits/backup-status"
 import { mergeCoachRecommendations } from "@/lib/habits/coach/suggestions"
+import { balanceSchema, mergeBalance } from "@/lib/habits/balance"
 import { freshStorageData } from "@/lib/habits/default-data"
 
 
@@ -283,7 +284,8 @@ function carryIntegrationPermissions(data: StorageData, currentData: StorageData
  * field by field, so a tab that loaded earlier can't revert a field it never
  * touched just because it changed another one.
  */
-function mergeProfileAndPreferences(data: StorageData, currentData: StorageData, clientLastUpdated: string | undefined) {
+function mergeAccountFields(data: StorageData, currentData: StorageData, clientLastUpdated: string | undefined) {
+  if (data.balance || currentData.balance) data.balance = mergeBalance(data.balance, currentData.balance)
   const profile = mergeFieldStamped(data.profile, currentData.profile, clientLastUpdated)
   if (profile) data.profile = profile
   const preferences = mergeFieldStamped(data.preferences, currentData.preferences, clientLastUpdated)
@@ -300,6 +302,11 @@ export async function POST(request: Request) {
     }
 
     const data: StorageData = await request.json()
+    if (data.balance !== undefined) {
+      const balance = balanceSchema.safeParse(data.balance)
+      if (!balance.success) return NextResponse.json({ error: "Invalid Balance data" }, { status: 400 })
+      data.balance = balance.data
+    }
     delete (data as StorageData & { integrationToken?: unknown }).integrationToken
     data.projects = Array.isArray(data.projects) ? data.projects : []
     data.calendarEvents = Array.isArray(data.calendarEvents) ? data.calendarEvents : []
@@ -376,7 +383,7 @@ export async function POST(request: Request) {
         })
         data.calendarEvents = mergedCalendar.calendarEvents
         data.calendarEventTombstones = mergedCalendar.calendarEventTombstones
-        mergeProfileAndPreferences(data, currentData, clientLastUpdated)
+        mergeAccountFields(data, currentData, clientLastUpdated)
       }
       
       const success = await updateLocalUser(auth.apiKey!, data)
@@ -458,7 +465,7 @@ export async function POST(request: Request) {
           })
           data.calendarEvents = mergedCalendar.calendarEvents
           data.calendarEventTombstones = mergedCalendar.calendarEventTombstones
-          mergeProfileAndPreferences(data, currentData, clientLastUpdated)
+          mergeAccountFields(data, currentData, clientLastUpdated)
         }
       }
 

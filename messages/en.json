@@ -2451,7 +2451,8 @@
           "layouts": {
             "day": "Day",
             "week": "Week",
-            "matrix": "Matrix"
+            "matrix": "Matrix",
+            "balance": "Balance"
           },
           "morningDashboard": "Morning dashboard",
           "morningDashboardHint": "Show a compact summary in Habits from 5 to 11 a.m. Open it for the full briefing.",
@@ -2470,7 +2471,8 @@
             "completions": "Check-ins",
             "todos": "Todos",
             "projects": "Projects",
-            "events": "Calendar events"
+            "events": "Calendar events",
+            "balance": "Balance plans"
           },
           "importReplaceTitle": "Replaces everything",
           "importReplaceDescription": "Everything in your account now is replaced by this file. Export first if you might want it back.",
@@ -3446,6 +3448,95 @@
           "other": "{count} weeks in a row on target"
         }
       },
+      "balance": {
+        "intro": "What would you like to change?",
+        "description": "Count days without a habit, track how much you consume and see when a replacement helps. Start with one of these ideas or create your own.",
+        "presets": {
+          "sugar": {
+            "name": "Sugar",
+            "unit": "g",
+            "swap": "Have a piece of fruit"
+          },
+          "alcohol": {
+            "name": "Alcohol",
+            "unit": "drinks",
+            "swap": "Choose sparkling water"
+          },
+          "smoking": {
+            "name": "Smoking",
+            "unit": "cigarettes",
+            "swap": "Take a short walk"
+          },
+          "custom": {
+            "name": "Create your own",
+            "unit": "",
+            "swap": ""
+          }
+        },
+        "add": "Add plan",
+        "start": "Start tracking",
+        "edit": "Edit plan",
+        "editNamed": "Edit {name}",
+        "name": "What to track",
+        "nameHint": "e.g. Coffee",
+        "unit": "Unit",
+        "unitHint": "e.g. cups",
+        "unitLocked": "The unit stays the same so past and future amounts are comparable.",
+        "duplicate": "You already track {name}. Choose a different name.",
+        "replacement": "Replacement habit (optional)",
+        "replaceHint": "Pick an existing habit or write what you want to do instead. Leave it blank to track amounts only.",
+        "chooseHabit": "Choose a replacement habit",
+        "writeOwn": "Write my own or leave blank",
+        "swapHint": "e.g. Make herbal tea",
+        "different": "Choose a different habit as your replacement.",
+        "deleteTitle": "Delete {name}?",
+        "deleteBody": "This removes the plan and its entire history. Your regular habits stay as they are.",
+        "logDay": "Log · {date}",
+        "editDay": "Edit · {date}",
+        "dailyTotal": "Total for the day ({unit})",
+        "amount": "Amount",
+        "none": "None",
+        "invalid": "Enter a number from 0 to 999,999 with up to two decimal places.",
+        "unknownHint": "Choose None for zero. Leave the amount blank if you only want to record a swap.",
+        "didSwap": "Were you able to do this instead?",
+        "swapHelp": "One swap counts even if you also logged an amount.",
+        "alreadyDone": "You checked off this habit that day. Only choose Yes if it was a replacement.",
+        "answers": {
+          "yes": "Yes",
+          "no": "No",
+          "unneeded": "No urge"
+        },
+        "clear": "Clear day",
+        "clearTitle": "Remove this day’s check-in?",
+        "streak": {
+          "one": "{count} day without {name}",
+          "other": "{count} days without {name}"
+        },
+        "throughYesterday": "through yesterday",
+        "best": {
+          "one": "Best run of {count} day",
+          "other": "Best run of {count} days"
+        },
+        "zeroDays": {
+          "one": "{count} day at zero",
+          "other": "{count} days at zero"
+        },
+        "coverage": "{logged}/{length} days measured",
+        "chartHint": "Select any day to log or edit it. A dash means the amount is unknown.",
+        "chart": "Daily amounts for {name} in {unit}",
+        "unknown": "Amount unknown",
+        "swaps": "Swaps on days with an urge · {swapped} of {count}",
+        "less": "{amount} {unit} less than the previous {length} days.",
+        "more": "{amount} {unit} more than the previous {length} days.",
+        "same": "Same total as the previous {length} days.",
+        "startRun": "Days without it so far (optional)",
+        "runHint": "Include today. These consecutive days will be logged as zero.",
+        "invalidRun": "Enter a whole number from 0 to {max}.",
+        "noneHint": "Choose None to log zero for the day.",
+        "averages": "On days with an urge, you averaged {yes} {yesUnit} with a swap and {no} {noUnit} without one.",
+        "drink": "drink",
+        "cigarette": "cigarette"
+      },
       "habitTracker": {
         "welcomeMessage": "One day at a time. One habit at a time.",
         "showTutorial": "Show tutorial",
@@ -3472,7 +3563,8 @@
         "layouts": {
           "day": "Day",
           "week": "Week",
-          "matrix": "Matrix"
+          "matrix": "Matrix",
+          "balance": "Balance"
         },
         "saving": "Saving...",
         "saved": "Saved",

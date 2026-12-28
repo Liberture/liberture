@@ -903,7 +903,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
         timeFormat: { type: "string", enum: ["24h", "12h"], description: "Clock format." },
         timeZone: { type: "string", description: "IANA zone, e.g. Europe/Madrid. Decides what 'today' is for assistants." },
         morningDashboard: { type: "boolean", description: "Show the morning dashboard." },
-        habitsLayout: { type: "string", enum: ["day", "week", "matrix"], description: "Default habits view." },
+        habitsLayout: { type: "string", enum: ["day", "week", "matrix", "balance"], description: "Default habits view." },
         defaultReminderTime: { type: "string", description: "HH:MM pre-filled for new habits, or \"\" for none." },
         notifications: { type: "boolean", description: "Habit reminders on or off." },
         language: { type: "string", enum: ["en", "es"], description: "Language of the messages Liberture sends (check-ins)." },
