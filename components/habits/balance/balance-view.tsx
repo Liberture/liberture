@@ -15,7 +15,7 @@ import { activePlans, type Balance, type BalanceDay } from "@/lib/habits/balance
 import { formatDateOnly } from "@/lib/habits/date-utils"
 import type { Habit, HabitCompletion } from "@/lib/habits/types"
 import { formatMessage, plural } from "@/lib/i18n-format"
-import { BalanceCard } from "./balance-card"
+import { BalanceTable } from "./balance-table"
 import { CheckInDialog } from "./check-in-dialog"
 import { PlanChoices, PlanDialog, type Starter } from "./plan-dialog"
 
@@ -55,7 +55,7 @@ export default function BalanceView({ balance, habits, completions, today, weekS
   }
 
   return (
-    <section className="relative mx-auto w-full max-w-3xl space-y-5 py-5 sm:px-4 sm:py-9">
+    <section className="relative mx-auto w-full max-w-4xl space-y-4 py-5 sm:px-4 sm:py-9">
       <header className="flex items-center justify-between gap-3">
         <h2 className="text-3xl font-bold">{habitTracker.layouts.balance}</h2>
         {plans.length > 0 && <Button onClick={() => setDialog({ kind: "choose" })}><Plus aria-hidden />{t.add}</Button>}
@@ -70,8 +70,8 @@ export default function BalanceView({ balance, habits, completions, today, weekS
           <PlanChoices onChoose={choose} />
         </Card>
       ) : (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <Card className="overflow-hidden rounded-2xl bg-card/95">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-3 sm:px-5">
             <SettingsSegmented label={range.pickPeriod} value={span} onChange={setSpan}
               options={[{ value: "7", label: range.presets["7d"] }, { value: "30", label: range.presets["30d"] }]} />
             <div className="flex flex-wrap items-center gap-1">
@@ -100,13 +100,10 @@ export default function BalanceView({ balance, habits, completions, today, weekS
               {end < today && <Button size="sm" variant="ghost" onClick={() => setUntil(null)}>{dailyTracker.jumpToToday}</Button>}
             </div>
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">{t.chartHint}</p>
-          {plans.map(plan => (
-            <BalanceCard key={plan.id} plan={plan} today={today} end={end} length={length}
-              onEdit={() => setDialog({ kind: "edit", id: plan.id })}
-              onLog={date => setDialog({ kind: "log", id: plan.id, date })} />
-          ))}
-        </>
+          <BalanceTable plans={plans} today={today} end={end} length={length}
+            onEdit={id => setDialog({ kind: "edit", id })}
+            onLog={(id, date) => setDialog({ kind: "log", id, date })} />
+        </Card>
       )}
 
       {dialog?.kind === "choose" && <AppDialog open title={t.add} onClose={close}><PlanChoices onChoose={choose} /></AppDialog>}

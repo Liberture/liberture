@@ -3522,7 +3522,20 @@
           "other": "{count} days at zero"
         },
         "coverage": "{logged}/{length} days measured",
-        "chartHint": "Select any day to log or edit it. A dash means the amount is unknown.",
+        "columns": {
+          "habit": "Habit",
+          "streak": "Streak",
+          "trend": "Trend",
+          "total": "Total",
+          "swaps": "Swaps"
+        },
+        "days": {
+          "one": "{count} day",
+          "other": "{count} days"
+        },
+        "log": "Log",
+        "editEntry": "Edit",
+        "history": "Daily history",
         "chart": "Daily amounts for {name} in {unit}",
         "unknown": "Amount unknown",
         "swaps": "Swaps on days with an urge · {swapped} of {count}",
@@ -3533,7 +3546,7 @@
         "runHint": "Include today. These consecutive days will be logged as zero.",
         "invalidRun": "Enter a whole number from 0 to {max}.",
         "noneHint": "Choose None to log zero for the day.",
-        "averages": "On days with an urge, you averaged {yes} {yesUnit} with a swap and {no} {noUnit} without one.",
+        "averages": "On days with an urge, you averaged {yes}\u00a0{yesUnit} with a swap and {no}\u00a0{noUnit} without one.",
         "drink": "drink",
         "cigarette": "cigarette"
       },

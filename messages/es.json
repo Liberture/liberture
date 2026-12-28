@@ -3522,7 +3522,20 @@
           "other": "{count} días sin consumo"
         },
         "coverage": "{logged}/{length} días medidos",
-        "chartHint": "Elegí un día para registrar o editar. Un guion indica que no hay cantidad registrada.",
+        "columns": {
+          "habit": "Hábito",
+          "streak": "Racha",
+          "trend": "Tendencia",
+          "total": "Total",
+          "swaps": "Reemplazos"
+        },
+        "days": {
+          "one": "{count} día",
+          "other": "{count} días"
+        },
+        "log": "Registrar",
+        "editEntry": "Editar",
+        "history": "Historial diario",
         "chart": "Cantidades diarias de {name} en {unit}",
         "unknown": "Sin cantidad registrada",
         "swaps": "Reemplazos en días con antojo · {swapped} de {count}",
@@ -3533,7 +3546,7 @@
         "runHint": "Incluí hoy. Se registrará un consumo de cero en cada uno de esos días seguidos.",
         "invalidRun": "Ingresá un número entero entre 0 y {max}.",
         "noneHint": "Elegí Nada para registrar cero en el día.",
-        "averages": "En los días con antojo, consumiste en promedio {yes} {yesUnit} con reemplazo y {no} {noUnit} sin él.",
+        "averages": "En los días con antojo, consumiste en promedio {yes}\u00a0{yesUnit} con reemplazo y {no}\u00a0{noUnit} sin él.",
         "drink": "copa",
         "cigarette": "cigarrillo"
       },
