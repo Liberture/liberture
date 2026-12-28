@@ -31,7 +31,8 @@ export function readGoal(draft: Draft) {
   }).data
 }
 
-export function GoalFields({ draft, unit, onChange }: {
+export function GoalFields({ draft, unit, onChange, requireGoal }: {
+  requireGoal?: boolean
   draft: Draft
   unit: string
   onChange: (draft: Draft) => void
@@ -51,9 +52,9 @@ export function GoalFields({ draft, unit, onChange }: {
   )
   return (
     <fieldset className="min-w-0 space-y-3">
-      <SettingsSegmented label={t.mode} value={draft.enabled ? "reduce" : "track"}
+      {!requireGoal && <SettingsSegmented label={t.mode} value={draft.enabled ? "reduce" : "track"}
         options={[{ value: "track", label: t.track }, { value: "reduce", label: t.reduce }]}
-        onChange={value => update({ enabled: value === "reduce" })} />
+        onChange={value => update({ enabled: value === "reduce" })} />}
       {draft.enabled && <>
         <div className="grid grid-cols-2 items-end gap-3">
           {field("limit", limit === undefined)}

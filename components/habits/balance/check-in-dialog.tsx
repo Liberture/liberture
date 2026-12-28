@@ -94,16 +94,26 @@ export function CheckInDialog({ plan, date, completions, onSave, onClear, onClos
                 <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{completed ? t.alreadyDone : t.swapHelp}</p>
               </div>
             </div>
-            <div role="group" aria-labelledby="balance-swap" className="flex flex-wrap gap-2">
-              {(["yes", "no", "unneeded"] as const).map(key => (
-                <Button key={key} type="button" aria-pressed={outcome === key} className="grow"
-                  variant={outcome === key ? "default" : "outline"}
-                  onClick={() => setOutcome(outcome === key ? undefined : key)}>{t.answers[key]}</Button>
-              ))}
-            </div>
+            <SwapButtons outcome={outcome} onSelect={key => setOutcome(outcome === key ? undefined : key)} />
           </fieldset>
         )}
       </form>
     </AppDialog>
+  )
+}
+
+export function SwapButtons({ outcome, onSelect }: {
+  outcome?: SwapOutcome
+  onSelect: (value: SwapOutcome) => void
+}) {
+  const { dashboard, balance } = useTranslations().habits.app
+  return (
+    <div role="group" aria-label={dashboard.ask} className="flex flex-wrap gap-1.5">
+      {(["yes", "no", "unneeded"] as const).map(key => (
+        <Button key={key} type="button" aria-pressed={outcome === key} className="grow rounded-lg px-2"
+          variant={outcome === key ? "default" : "outline"}
+          onClick={() => onSelect(key)}>{balance.answers[key]}</Button>
+      ))}
+    </div>
   )
 }

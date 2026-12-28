@@ -129,6 +129,7 @@ export function useTrackerActions(data: TrackerData) {
     }
     setHabits([...habits, newHabit])
     markDirty()
+    return newHabit.id
   }
 
   /**
@@ -534,9 +535,12 @@ export function useTrackerActions(data: TrackerData) {
       updateStorageMeta(current => ({ ...current, balance: restoreBalance(current.balance, rows, updatedAt) }))
     }
     if (backup.balance) replaceBalance(backup.balance)
+    const dashboard = backup.preferences?.dashboard
+    if (dashboard !== undefined) data.updatePreferences({ dashboard })
     notify.undo(common.dataImported, common.undo, () => {
       restore(before)
       if (backup.balance) replaceBalance(storageData?.balance ?? [])
+      if (dashboard !== undefined) data.updatePreferences({ dashboard: storageData?.preferences?.dashboard ?? null })
     })
   }
 

@@ -7,7 +7,7 @@ import { Line, LineChart, ResponsiveContainer, YAxis } from "recharts"
 import { Button } from "@/components/habits/ui/button"
 import { FieldOption, FieldSelect } from "@/components/ui/select"
 import { useDateLocale, useLocale, useTranslations } from "@/components/i18n/locale-provider"
-import { balancePeriod, balanceQuantity, goalProgress, zeroStreaks, type BalancePlan } from "@/lib/habits/balance"
+import { balancePeriod, balanceQuantity, goalProgress, swapHistory, zeroStreaks, type BalancePlan } from "@/lib/habits/balance"
 import { formatDateOnly, parseDateOnly } from "@/lib/habits/date-utils"
 import { formatMessage, plural } from "@/lib/i18n-format"
 import { cn } from "@/lib/utils"
@@ -22,7 +22,7 @@ interface BalanceTableProps {
 }
 
 export function BalanceTable({ plans, today, end, length, onEdit, onLog }: BalanceTableProps) {
-  const { balance: t, dailyTracker, habitTracker } = useTranslations().habits.app
+  const { balance: t, dailyTracker, habitTracker, dashboard } = useTranslations().habits.app
   const locale = useLocale()
   const dateLocale = useDateLocale()
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -32,14 +32,12 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
 
   return (
     <table className="w-full table-fixed text-left text-sm tabular-nums" aria-label={habitTracker.layouts.balance}>
-      {/* Keep all six cells in the layout so the expanded row always spans the same columns. */}
       <thead className="border-y border-border bg-background/30 text-xs text-muted-foreground">
         <tr>
           <th scope="col" className="py-3 pl-3 font-medium sm:pl-5">{t.columns.habit}</th>
-          <th scope="col" className="w-0 font-medium sm:w-[15%]"><span className="hidden sm:inline">{t.goal.progress}</span></th>
+          <th scope="col" className="w-0 font-medium sm:w-[18%]"><span className="hidden sm:inline">{t.goal.progress}</span></th>
           <th scope="col" className="w-[30%] text-center font-medium sm:w-[21%]">{t.columns.trend}</th>
           <th scope="col" className="w-0 font-medium sm:w-[18%] sm:pl-4"><span className="hidden sm:inline">{t.columns.total}</span></th>
-          <th scope="col" className="w-0 text-center font-medium md:w-[12%]"><span className="hidden md:inline">{t.columns.swaps}</span></th>
           <th scope="col" className="w-16 pr-3 text-right font-medium sm:w-28 sm:pr-5">{dayLabel}</th>
         </tr>
       </thead>
@@ -48,6 +46,8 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
         const toggle = () => setExpanded(open ? null : plan.id)
         const Chevron = open ? ChevronDown : ChevronRight
         const period = balancePeriod(plan.days, end, length)
+        const replacement = plan.days[endKey]?.swap ?? plan.replacement
+        const attempts = replacement && swapHistory(plan, period.dates, replacement)
         const goal = goalProgress(plan, endKey)
         const streak = zeroStreaks(plan.days, end)
         const last = plan.days[endKey]
@@ -79,7 +79,13 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
                   className="flex min-h-16 w-full items-center gap-1.5 py-3 pl-3 pr-1 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-3 sm:pl-5">
                   <Chevron className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold" title={plan.name}>{plan.name}</span>
+                    <span className="block break-words font-semibold">
+                      {plan.name}
+                      {replacement && <span className="font-medium text-sleep"> → {replacement.name}</span>}
+                    </span>
+                    {!!attempts?.urges && <span className="mt-1 block break-words text-xs font-normal text-muted-foreground">
+                      {plural(dashboard.swaps, attempts.urges, { swapped: attempts.swaps })}
+                    </span>}
                     <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{progress ?? t.unknown}</span>
                   </span>
                 </button>
@@ -93,11 +99,6 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
                 ) : <span className="block text-center text-muted-foreground" aria-label={t.unknown}>—</span>}
               </td>
               <td className="break-words sm:pl-4"><span className="hidden sm:inline">{total}</span></td>
-              <td className="text-center">
-                <span className="hidden md:inline">
-                  {period.opportunities ? <span className="text-sleep">{period.swaps}/{period.opportunities}</span> : "—"}
-                </span>
-              </td>
               <td className="pr-3 text-right sm:pr-5" onClick={event => event.stopPropagation()}>
                 <Button size="sm" variant={hasEntry ? "outline" : "default"} title={action} aria-label={`${plan.name} · ${action}`}
                   className="max-w-full gap-1 px-2" onClick={() => log(endKey)}>
@@ -108,7 +109,7 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
             </tr>
             {open && (
               <tr id={plan.id}>
-                <td colSpan={6} className="bg-background/40 px-4 py-4 sm:px-6">
+                <td colSpan={5} className="bg-background/40 px-4 py-4 sm:px-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex min-w-0 flex-1 items-center gap-2 text-sleep">
                       {plan.replacement && <ArrowRightLeft className="size-4 shrink-0" aria-hidden />}

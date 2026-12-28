@@ -5,6 +5,7 @@ import { userToday } from "@/lib/habits/api/time-zone"
 import { effectivePermissions } from "@/lib/habits/api-scopes"
 import { connectionKeyFor, staleConnectorLine, syncStatusFor } from "@/lib/habits/api/connector-sync"
 import { welcomeNoticeFor } from "@/lib/habits/api/welcome"
+import { dashboardReport } from "@/lib/habits/api/dashboard-summary"
 import { balanceForDay } from "@/lib/habits/api/balance-summary"
 
 /**
@@ -32,6 +33,8 @@ export async function GET(request: Request) {
         date: today,
         habits,
         balance: balanceForDay(user.data, today),
+        ...(user.data.preferences?.dashboard != null || user.data.preferences?.habitsLayout === "dashboard"
+          ? { dashboard: dashboardReport(user.data, today) } : {}),
         done: habits.filter((h) => h.done).length,
         total: habits.length,
         openTodos: openTodos.length,

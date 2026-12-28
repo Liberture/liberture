@@ -37,11 +37,11 @@ const plan = {
   name: "Sugar", unit: "g", updatedAt, days: { "2026-10-11": { amount: 0, updatedAt } },
 }
 
-function save(balance?: StorageData["balance"]) {
+function save(balance?: StorageData["balance"], preferences?: StorageData["preferences"]) {
   return POST(new Request("https://liberture.test/api/storage", {
     method: "POST",
     headers: { "Content-Type": "application/json", "X-Merge-Strategy": "smart" },
-    body: JSON.stringify({ ...freshStorageData(), balance }),
+    body: JSON.stringify({ ...freshStorageData(), balance, preferences }),
   }))
 }
 
@@ -65,6 +65,15 @@ describe.each(["local", "database"])("Balance smart saves in %s mode", mode => {
     expect((await response.json()).data.balance).toEqual([{ ...plan, days: { ...plan.days, ...days } }])
     expect(stored.habits).toEqual([])
     expect(stored.completions).toEqual([])
+  })
+
+  it("accepts ordered dashboard choices and rejects duplicates before changing storage", async () => {
+    const item = { kind: "without" as const, id: plan.id }
+    expect((await save([plan], { habitsLayout: "dashboard", dashboard: [item] })).status).toBe(200)
+    expect(stored.preferences?.dashboard).toEqual([item])
+    expect((await save([], { dashboard: [item, item] })).status).toBe(400)
+    expect(stored.preferences?.dashboard).toEqual([item])
+    expect(stored.balance).toEqual([plan])
   })
 
   it("rejects invalid amounts before persisting anything", async () => {

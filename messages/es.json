@@ -2449,6 +2449,7 @@
           "defaultLayout": "Vista de hábitos predeterminada",
           "defaultLayoutHint": "Con qué vista se abre la pestaña Hábitos.",
           "layouts": {
+            "dashboard": "Panel",
             "day": "Día",
             "week": "Semana",
             "matrix": "Matriz",
@@ -2472,7 +2473,8 @@
             "todos": "Tareas",
             "projects": "Proyectos",
             "events": "Eventos del calendario",
-            "balance": "Planes de Equilibrio"
+            "balance": "Planes de Equilibrio",
+            "widgets": "Widgets"
           },
           "importReplaceTitle": "Reemplaza todo",
           "importReplaceDescription": "Todo lo que hay ahora en tu cuenta se reemplaza por este archivo. Exportá antes si quizás lo querés recuperar.",
@@ -3449,6 +3451,79 @@
           "other": "{count} semanas seguidas cumpliendo la meta"
         }
       },
+      "dashboard": {
+        "customize": "Personalizar",
+        "settings": "Personalizar panel",
+        "description": "Elegí hasta seis widgets. Si quitás uno, conservás el hábito y su historial.",
+        "kinds": {
+          "habit": "Rutina",
+          "without": "Días sin",
+          "reduce": "Reducir",
+          "replace": "Reemplazar"
+        },
+        "hints": {
+          "habit": "Marcar una rutina",
+          "without": "Contar días en cero",
+          "reduce": "Seguir una meta semanal",
+          "replace": "Registrar la alternativa"
+        },
+        "empty": "¿En qué querés enfocarte?",
+        "intro": "Empezá con un hábito o un plan de Equilibrio. Sumá más cuando quieras.",
+        "add": "Agregar widget",
+        "back": "Volver",
+        "automatic": "Usar sugerencias",
+        "automaticHint": "Sugerencias según tus hábitos y planes",
+        "full": "Quitá un widget para hacer lugar para otro.",
+        "up": "Subir {name}",
+        "down": "Bajar {name}",
+        "remove": "Quitar {name} del panel",
+        "choose": "Elegí un hábito existente o creá uno.",
+        "choosePlan": "Elegí un plan de Equilibrio o creá uno.",
+        "setGoal": "Definir meta",
+        "setSwap": "Agregar reemplazo",
+        "replacement": "Hábito de reemplazo",
+        "requireSwap": "Elegí un hábito o escribí qué querés hacer en su lugar.",
+        "addValue": "Sumar {unit}",
+        "unavailable": "Widget no disponible",
+        "reselect": "Elegí otro en Personalizar.",
+        "checked": "{count} de {total} registrados",
+        "rest": "Nada programado",
+        "off": "Día de descanso",
+        "completed": {
+          "one": "Completado una vez en 7 días",
+          "other": "Completado {count} veces en 7 días"
+        },
+        "met": "Meta lograda · {days} sin pasar de {limit}",
+        "possible": "Posible próximo límite {limit}",
+        "week": "≤ {limit} · {within} de {target} días esta semana",
+        "without": {
+          "one": "{count} día seguido",
+          "other": "{count} días seguidos"
+        },
+        "zeroes": {
+          "one": "{count} día en cero en 7 días",
+          "other": "{count} días en cero en 7 días"
+        },
+        "swaps": {
+          "one": "{swapped} de {count} día con antojo",
+          "other": "{swapped} de {count} días con antojo"
+        },
+        "noUrges": "Sin antojos registrados en 7 días",
+        "history": "Últimos 7 días",
+        "complete": "Marcar hecho",
+        "done": "Hecho",
+        "amount": "Anotar cantidad",
+        "useApp": "Abrí Liberture para este registro",
+        "saveError": "No se pudo confirmar el registro. Actualizá antes de volver a intentar.",
+        "refresh": "Actualizar",
+        "saved": "Panel guardado",
+        "data": "Registrar avance",
+        "read": "Leer",
+        "ask": "¿Hiciste el reemplazo?",
+        "pending": "Pendiente",
+        "next": "Próximo límite {limit}",
+        "inApp": "Pedile al asistente que personalice tu panel."
+      },
       "balance": {
         "intro": "¿Qué te gustaría cambiar?",
         "description": "Contá días sin consumo o elegí una meta semanal flexible. Registrá cuánto consumís y qué probás en su lugar.",
@@ -3619,6 +3694,7 @@
           "catalog": "Catálogo"
         },
         "layouts": {
+          "dashboard": "Panel",
           "day": "Día",
           "week": "Semana",
           "matrix": "Matriz",

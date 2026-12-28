@@ -185,6 +185,16 @@ export function zeroStreaks(days: BalancePlan["days"], today: Date) {
   return { current, best, through }
 }
 
+// Only count attempts with the named replacement. Prior choices keep their own history.
+export function swapHistory(plan: BalancePlan, dates: string[], replacement: NonNullable<BalancePlan["replacement"]>) {
+  const history = dates.map(key => {
+    const swap = plan.days[key]?.swap
+    return !swap || swap.outcome === "unneeded" || swap.name !== replacement.name || swap.habitId !== replacement.habitId
+      ? null : swap.outcome === "yes"
+  })
+  return { history, swaps: history.filter(Boolean).length, urges: history.filter(v => v !== null).length }
+}
+
 export function balancePeriod(days: BalancePlan["days"], end: Date, length: number) {
   const dates = Array.from({ length }, (_, i) => formatDateOnly(subDays(end, length - 1 - i)))
   let total = 0, logged = 0, zeroes = 0, peak = 0, swaps = 0, opportunities = 0

@@ -2449,6 +2449,7 @@
           "defaultLayout": "Default habits view",
           "defaultLayoutHint": "What the Habits tab opens on.",
           "layouts": {
+            "dashboard": "Dashboard",
             "day": "Day",
             "week": "Week",
             "matrix": "Matrix",
@@ -2472,7 +2473,8 @@
             "todos": "Todos",
             "projects": "Projects",
             "events": "Calendar events",
-            "balance": "Balance plans"
+            "balance": "Balance plans",
+            "widgets": "Widgets"
           },
           "importReplaceTitle": "Replaces everything",
           "importReplaceDescription": "Everything in your account now is replaced by this file. Export first if you might want it back.",
@@ -3449,6 +3451,79 @@
           "other": "{count} weeks in a row on target"
         }
       },
+      "dashboard": {
+        "customize": "Customize",
+        "settings": "Customize dashboard",
+        "description": "Choose up to six widgets. Removing one keeps the habit and its history.",
+        "kinds": {
+          "habit": "Build a habit",
+          "without": "Days without",
+          "reduce": "Cut back",
+          "replace": "Replace"
+        },
+        "hints": {
+          "habit": "Check off a routine",
+          "without": "Count days at zero",
+          "reduce": "Follow a weekly goal",
+          "replace": "Track what you did instead"
+        },
+        "empty": "What would you like to focus on?",
+        "intro": "Start with a habit or a Balance plan. Add more whenever you’re ready.",
+        "add": "Add a widget",
+        "back": "Back",
+        "automatic": "Use suggestions",
+        "automaticHint": "Suggested from your habits and plans",
+        "full": "Remove a widget to make room for another.",
+        "up": "Move {name} up",
+        "down": "Move {name} down",
+        "remove": "Remove {name} from dashboard",
+        "choose": "Choose an existing habit or create one.",
+        "choosePlan": "Choose a Balance plan or start a new one.",
+        "setGoal": "Set a goal",
+        "setSwap": "Add a replacement",
+        "replacement": "Replacement habit",
+        "requireSwap": "Choose a habit or enter the alternative you want to try.",
+        "addValue": "Add {unit}",
+        "unavailable": "Widget unavailable",
+        "reselect": "Choose another item in Customize.",
+        "checked": "{count} of {total} checked in",
+        "rest": "Nothing scheduled",
+        "off": "Rest day",
+        "completed": {
+          "one": "Completed once in the last 7 days",
+          "other": "Completed {count} times in the last 7 days"
+        },
+        "met": "Goal met · {days} at or below {limit}",
+        "possible": "Possible next limit {limit}",
+        "week": "≤ {limit} · {within} of {target} days this week",
+        "without": {
+          "one": "{count} day in a row",
+          "other": "{count} days in a row"
+        },
+        "zeroes": {
+          "one": "{count} day at zero in 7 days",
+          "other": "{count} days at zero in 7 days"
+        },
+        "swaps": {
+          "one": "{swapped} of {count} day with an urge",
+          "other": "{swapped} of {count} days with an urge"
+        },
+        "noUrges": "No urges recorded in 7 days",
+        "history": "Last 7 days",
+        "complete": "Mark done",
+        "done": "Done",
+        "amount": "Log amount",
+        "useApp": "Open Liberture for this check-in",
+        "saveError": "Couldn’t confirm this check-in. Refresh before trying again.",
+        "refresh": "Refresh",
+        "saved": "Dashboard saved",
+        "data": "Log progress",
+        "read": "Read",
+        "ask": "Did you make the swap?",
+        "pending": "Still open",
+        "next": "Next limit {limit}",
+        "inApp": "Ask your assistant to customize your dashboard."
+      },
       "balance": {
         "intro": "What would you like to change?",
         "description": "Track days without a habit or set a flexible weekly goal. Record what you consume and what you try instead.",
@@ -3619,6 +3694,7 @@
           "catalog": "Catalog"
         },
         "layouts": {
+          "dashboard": "Dashboard",
           "day": "Day",
           "week": "Week",
           "matrix": "Matrix",

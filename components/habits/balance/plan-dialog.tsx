@@ -52,12 +52,13 @@ interface PlanDialogProps {
   plans: BalancePlan[]
   habits: Habit[]
   onSave: (plan: BalancePlan) => void
-  onDelete: () => void
+  onDelete?: () => void
+  mode?: "without" | "replace" | "reduce"
   onClose: () => void
 }
 
-export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDelete, onClose }: PlanDialogProps) {
-  const { common, balance: t } = useTranslations().habits.app
+export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDelete, onClose, mode }: PlanDialogProps) {
+  const { common, balance: t, dashboard } = useTranslations().habits.app
   const preset = t.presets[starter]
   const [name, setName] = useState(plan?.name ?? (starter === "custom" ? "" : preset.name))
   const [unit, setUnit] = useState(plan?.unit ?? preset.unit)
@@ -65,7 +66,10 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
   const [custom, setCustom] = useState(plan ? plan.replacement?.name ?? "" : preset.swap)
   const [run, setRun] = useState("")
   const date = formatDateOnly(today)
-  const [draft, setDraft] = useState(() => initialGoal(plan, date))
+  const [draft, setDraft] = useState(() => {
+    const goal = initialGoal(plan, date)
+    return mode === "reduce" ? { ...goal, enabled: true } : goal
+  })
   const goal = readGoal(draft)
   const [dirty, setDirty] = useState(false)
   const choices = habits.filter(habit => !habit.archived)
@@ -73,12 +77,14 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
   const swap = linked?.name ?? custom.trim()
   const duplicate = plans.some(row => row.id !== plan?.id && row.name.toLowerCase() === name.trim().toLowerCase())
   const validRun = draft.enabled || /^\d*$/.test(run) && Number(run) <= MAX_START_DAYS
-  const valid = goal !== undefined && validRun && name.trim() && unit.trim() && !duplicate && swap.toLowerCase() !== name.trim().toLowerCase()
+  const replacementLabel = mode === "replace" ? dashboard.replacement : t.replacement
+  const valid = (mode !== "replace" || swap) && (mode !== "reduce" || draft.enabled) &&
+    goal !== undefined && validRun && name.trim() && unit.trim() && !duplicate && swap.toLowerCase() !== name.trim().toLowerCase()
 
   return (
     <AppDialog open size="sm" title={plan ? t.edit : t.add} onClose={onClose} dirty={dirty}
       footer={<>
-        {plan && <Button type="button" className="mr-auto" variant="ghost" onClick={onDelete} aria-label={common.delete}>
+        {plan && onDelete && <Button type="button" className="mr-auto" variant="ghost" onClick={onDelete} aria-label={common.delete}>
           <Trash2 className="size-4 text-destructive" />
         </Button>}
         <Button type="button" variant="ghost" onClick={onClose}>{common.cancel}</Button>
@@ -110,7 +116,7 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
           </label>
         </div>
         {duplicate && <p role="alert">{formatMessage(t.duplicate, { name: name.trim() })}</p>}
-        <GoalFields draft={draft} unit={unit.trim()} onChange={next => { setDraft(next); setDirty(true) }} />
+        <GoalFields requireGoal={mode === "reduce"} draft={draft} unit={unit.trim()} onChange={next => { setDraft(next); setDirty(true) }} />
         {plan ? <p className="text-xs text-muted-foreground">{t.unitLocked} {t.goal.edit}</p> : !draft.enabled && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-3">
@@ -124,8 +130,8 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
           </div>
         )}
         <div className="space-y-2 border-t border-border pt-4">
-          <p className="font-semibold">{t.replacement}</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">{t.replaceHint}</p>
+          <p className="font-semibold">{replacementLabel}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{mode === "replace" ? dashboard.requireSwap : t.replaceHint}</p>
           {choices.length > 0 && (
             <FieldSelect aria-label={t.chooseHabit} value={linked?.id ?? ""} onValueChange={value => {
               setDirty(true)
@@ -135,7 +141,7 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
               {choices.map(habit => <FieldOption key={habit.id} value={habit.id}>{habit.name}</FieldOption>)}
             </FieldSelect>
           )}
-          {!linked && <Input aria-label={t.replacement} placeholder={t.swapHint} value={custom} maxLength={80}
+          {!linked && <Input required={mode === "replace"} aria-label={replacementLabel} placeholder={t.swapHint} value={custom} maxLength={80}
             onChange={event => setCustom(event.target.value)} />}
           {swap && swap.toLowerCase() === name.trim().toLowerCase() && <p role="alert">{t.different}</p>}
         </div>

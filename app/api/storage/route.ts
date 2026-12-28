@@ -11,6 +11,7 @@ import { ensureOptimizedStorageTables, syncOptimizedStorageTables } from "@/lib/
 import { getAuthFromRequest, type AuthInfo } from "@/lib/habits/app-auth"
 import { laterBackupAt } from "@/lib/habits/backup-status"
 import { mergeCoachRecommendations } from "@/lib/habits/coach/suggestions"
+import { dashboardSchema } from "@/lib/habits/dashboard"
 import { balanceSchema, mergeBalance } from "@/lib/habits/balance"
 import { freshStorageData } from "@/lib/habits/default-data"
 
@@ -302,6 +303,11 @@ export async function POST(request: Request) {
     }
 
     const data: StorageData = await request.json()
+    if (data.preferences?.dashboard !== undefined) {
+      const dashboard = dashboardSchema.safeParse(data.preferences.dashboard)
+      if (!dashboard.success) return NextResponse.json({ error: "Invalid dashboard" }, { status: 400 })
+      data.preferences.dashboard = dashboard.data
+    }
     if (data.balance !== undefined) {
       const balance = balanceSchema.safeParse(data.balance)
       if (!balance.success) return NextResponse.json({ error: "Invalid Balance data" }, { status: 400 })

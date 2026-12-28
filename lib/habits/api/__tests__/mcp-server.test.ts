@@ -205,6 +205,7 @@ describe("resources", () => {
       "liberture://calendar.ics",
       "liberture://export",
       "ui://widget/liberture-catalog-v1.html",
+      "ui://widget/liberture-dashboard-v1.html",
     ])
     const templates = await rpc("resources/templates/list")
     expect(templates.json.result.resourceTemplates[0].uriTemplate).toBe("liberture://protocol/{slug}")

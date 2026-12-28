@@ -5,6 +5,7 @@ import { GET as getSummary } from "@/app/api/v1/summary/route"
 import { GET as getHabits } from "@/app/api/v1/habits/route"
 import { GET as getIcs } from "@/app/api/v1/calendar/ics/route"
 import { GET as getExport } from "@/app/api/v1/export/route"
+import { DASHBOARD_WIDGET_URI, dashboardResource, dashboardWidgetHtml } from "./dashboard-widget"
 import { CATALOG_WIDGET_URI, WIDGET_MIME_TYPE, catalogWidgetHtml, catalogWidgetResource, catalogWidgetResourceMeta } from "@/lib/habits/api/mcp-widget"
 
 /**
@@ -111,6 +112,9 @@ export type ReadResult =
 const NOT_FOUND = -32002
 
 export async function readResource(uri: string, token: string, origin: string): Promise<ReadResult> {
+  if (uri === DASHBOARD_WIDGET_URI) {
+    return { contents: [{ uri, mimeType: WIDGET_MIME_TYPE, text: dashboardWidgetHtml(), _meta: dashboardResource._meta }] }
+  }
   if (uri === CATALOG_WIDGET_URI) {
     return { contents: [{ uri, mimeType: WIDGET_MIME_TYPE, text: catalogWidgetHtml(), _meta: catalogWidgetResourceMeta(origin) }] }
   }
@@ -140,5 +144,5 @@ export async function readResource(uri: string, token: string, origin: string): 
 
 /** resources/list: the data resources, plus the ChatGPT component template (it needs the origin for its CSP). */
 export function listResources(origin: string) {
-  return [...MCP_RESOURCES, catalogWidgetResource(origin)]
+  return [...MCP_RESOURCES, catalogWidgetResource(origin), dashboardResource]
 }

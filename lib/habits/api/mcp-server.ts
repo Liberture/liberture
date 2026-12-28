@@ -26,12 +26,14 @@ import { connectionKeyFor, recordToolSync } from "@/lib/habits/api/connector-syn
 const SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]
 
 const INSTRUCTIONS =
+  "For the user's dashboard or daily widgets, show get_dashboard. Guide them through due, unchecked slots one at a time in order. " +
+  "Use check_in_widget for explicit answers and configure_dashboard only for requested changes. Keep skipped slots unknown. " +
   "For cutting back, consumption, days without, weekly limits or replacement habits, use get_balance and log_balance. " +
   "Use create_balance_plan or update_balance_plan for the user's own goals. Keep missing days unknown. " +
   "Use the Pomodoro tools directly for focus timer requests. Use plan_day for suggestions, find_free_slots for availability, and reschedule_todo to move a block. Only book suggestions after confirmation. " +
   "Liberture, the user's habit tracker, often used by voice. Be fast: call get_today once at the start, " +
-  "then act in one call — every write tool (log_habit, log_habit_value, update_habit, archive_habit, update_todo, " +
-  "set_todo_status, update_event, schedule_todo…) takes names as the user said them. Regular habit amounts " +
+  "then act in one call — ordinary write tools (log_habit, log_habit_value, update_habit, archive_habit, update_todo, " +
+  "set_todo_status, update_event, schedule_todo…) take names as the user said them. Regular habit amounts " +
   "(\"20 pushups\") go to log_habit_value; calendar times without an offset are the user's local time. Don't ask " +
   "follow-up questions when a default works (a new habit is daily with no reminder): do it, then read back the `say` " +
   "sentence the tool returns and offer to adjust. On 409 ask which of `options`. Only archive a habit to remove it from tracking. Keep " +
