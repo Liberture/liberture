@@ -7,7 +7,7 @@ import { Line, LineChart, ResponsiveContainer, YAxis } from "recharts"
 import { Button } from "@/components/habits/ui/button"
 import { FieldOption, FieldSelect } from "@/components/ui/select"
 import { useDateLocale, useLocale, useTranslations } from "@/components/i18n/locale-provider"
-import { balancePeriod, zeroStreaks, type BalancePlan } from "@/lib/habits/balance"
+import { balancePeriod, balanceQuantity, goalProgress, zeroStreaks, type BalancePlan } from "@/lib/habits/balance"
 import { formatDateOnly, parseDateOnly } from "@/lib/habits/date-utils"
 import { formatMessage, plural } from "@/lib/i18n-format"
 import { cn } from "@/lib/utils"
@@ -26,7 +26,6 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
   const locale = useLocale()
   const dateLocale = useDateLocale()
   const [expanded, setExpanded] = useState<string | null>(null)
-  const numbers = new Intl.NumberFormat(locale === "es" ? "es-AR" : "en", { maximumFractionDigits: 2 })
   const endKey = formatDateOnly(end)
   const isToday = endKey === formatDateOnly(today)
   const dayLabel = isToday ? dailyTracker.today : format(end, "d MMM", { locale: dateLocale })
@@ -37,7 +36,7 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
       <thead className="border-y border-border bg-background/30 text-xs text-muted-foreground">
         <tr>
           <th scope="col" className="py-3 pl-3 font-medium sm:pl-5">{t.columns.habit}</th>
-          <th scope="col" className="w-0 font-medium sm:w-[15%]"><span className="hidden sm:inline">{t.columns.streak}</span></th>
+          <th scope="col" className="w-0 font-medium sm:w-[15%]"><span className="hidden sm:inline">{t.goal.progress}</span></th>
           <th scope="col" className="w-[30%] text-center font-medium sm:w-[21%]">{t.columns.trend}</th>
           <th scope="col" className="w-0 font-medium sm:w-[18%] sm:pl-4"><span className="hidden sm:inline">{t.columns.total}</span></th>
           <th scope="col" className="w-0 text-center font-medium md:w-[12%]"><span className="hidden md:inline">{t.columns.swaps}</span></th>
@@ -49,18 +48,28 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
         const toggle = () => setExpanded(open ? null : plan.id)
         const Chevron = open ? ChevronDown : ChevronRight
         const period = balancePeriod(plan.days, end, length)
+        const goal = goalProgress(plan, endKey)
         const streak = zeroStreaks(plan.days, end)
         const last = plan.days[endKey]
         const hasEntry = last?.amount !== undefined || !!last?.swap
         const action = formatMessage(hasEntry ? t.editDay : t.logDay, { date: dayLabel })
-        const unit = (value: number) => {
-          if (value === 1 && plan.unit === t.presets.alcohol.unit) return t.drink
-          if (value === 1 && plan.unit === t.presets.smoking.unit) return t.cigarette
-          return plan.unit
-        }
-        const quantity = (value: number) => `${numbers.format(value)} ${unit(value)}`
+        const quantity = balanceQuantity(plan.unit, locale, t)
         const total = period.logged ? quantity(period.total) : "—"
         const streakLabel = streak.current || last?.amount !== undefined ? plural(t.days, streak.current) : null
+        const progress = goal ? (
+          <span className="break-words">
+            <span className={goal.met ? "text-success" : "text-foreground"}>
+              {goal.met ? t.goal.met : formatMessage(t.goal.count, { count: goal.within, target: goal.daysPerWeek })}
+            </span>
+            <span className="text-xs text-muted-foreground sm:block"> ≤ {quantity(goal.limit)}</span>
+          </span>
+        ) : streakLabel ? (
+          <span className={streak.current ? "text-success" : undefined}>
+            <span className="sm:hidden">{plural(t.zeroDays, streak.current)}</span>
+            <span className="hidden sm:block">{streakLabel}</span>
+            <span className="hidden text-xs text-muted-foreground sm:block">{t.columns.streak}</span>
+          </span>
+        ) : null
         const log = (date: string) => onLog(plan.id, date)
         return (
           <tbody key={plan.id} className="border-b border-border last:border-0">
@@ -71,11 +80,11 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
                   <Chevron className="size-4 shrink-0 text-muted-foreground" aria-hidden />
                   <span className="min-w-0">
                     <span className="block truncate font-semibold" title={plan.name}>{plan.name}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{streakLabel ? `${t.columns.streak} · ${streakLabel}` : t.unknown}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground sm:hidden">{progress ?? t.unknown}</span>
                   </span>
                 </button>
               </th>
-              <td><span className={cn("hidden sm:inline", streak.current > 0 && "text-success")}>{streakLabel ?? "—"}</span></td>
+              <td><span className="hidden sm:block">{progress ?? "—"}</span></td>
               <td className="px-1">
                 {period.logged ? (
                   <div role="img" aria-label={formatMessage(t.chart, { name: plan.name, unit: plan.unit })} className="pointer-events-none">
@@ -109,6 +118,7 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
                       <Pencil aria-hidden />{t.edit}
                     </Button>
                   </div>
+                  {goal && <WeekGoal goal={goal} quantity={quantity} />}
                   <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span className="break-words sm:hidden">{t.columns.total} · {total}</span>
                     {streak.current > 0 && (
@@ -124,12 +134,11 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
                   <div className="mt-3 space-y-1 text-sm leading-relaxed">
                     {period.opportunities > 0 && <p>{formatMessage(t.swaps, { swapped: period.swaps, count: period.opportunities })}</p>}
                     {period.averages && <p>{formatMessage(t.averages, {
-                      yes: numbers.format(period.averages.withSwap), yesUnit: unit(period.averages.withSwap),
-                      no: numbers.format(period.averages.withoutSwap), noUnit: unit(period.averages.withoutSwap),
+                      yes: quantity(period.averages.withSwap), no: quantity(period.averages.withoutSwap),
                     })}</p>}
                     {period.change !== undefined && (
                       <p>{formatMessage(period.change === 0 ? t.same : period.change < 0 ? t.less : t.more, {
-                        amount: numbers.format(Math.abs(period.change)), unit: unit(Math.abs(period.change)), length,
+                        amount: quantity(Math.abs(period.change)), length,
                       })}</p>
                     )}
                   </div>
@@ -141,6 +150,33 @@ export function BalanceTable({ plans, today, end, length, onEdit, onLog }: Balan
         )
       })}
     </table>
+  )
+}
+
+function WeekGoal({ goal, quantity }: {
+  goal: NonNullable<ReturnType<typeof goalProgress>>
+  quantity: (value: number) => string
+}) {
+  const t = useTranslations().habits.app.balance.goal
+  const locale = useDateLocale()
+  const day = (key: string) => format(parseDateOnly(key), "d MMM", { locale })
+  const next = goal.nextLimit < goal.limit ? t.next
+    : goal.possibleNextLimit === goal.limit ? t.hold : t.possible
+  return (
+    <div className="my-3 space-y-1.5 break-words text-sm">
+      <p>{day(goal.weekStart)} – {day(goal.weekEnd)} · {plural(t.week, goal.within, {
+        target: goal.daysPerWeek, limit: quantity(goal.limit),
+      })}</p>
+      <div className="h-1.5 overflow-hidden rounded-full bg-secondary" aria-hidden>
+        <div className={cn("h-full rounded-full", goal.met ? "bg-success" : "bg-chart-1")}
+          style={{ width: `${Math.min(100, goal.within / goal.daysPerWeek * 100)}%` }} />
+      </div>
+      {goal.reduction && <p className="text-xs leading-relaxed text-muted-foreground">
+        {goal.limit === goal.reduction.until ? t.reached : formatMessage(next, {
+          next: quantity(goal.possibleNextLimit), limit: quantity(goal.limit), until: quantity(goal.reduction.until),
+        })}
+      </p>}
+    </div>
   )
 }
 

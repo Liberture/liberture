@@ -1,4 +1,5 @@
 import { POMODORO_OPERATIONS } from "./pomodoro-operations"
+import { BALANCE_OPERATIONS } from "./balance-operations"
 import { PILLAR_IDS as PILLARS } from "@/lib/constants/pillars"
 import { createHash } from "node:crypto"
 import type { ApiScope } from "@/lib/habits/api-scopes"
@@ -174,6 +175,7 @@ const IMAGE_NOTE =
 
 export const API_OPERATIONS: readonly ApiOperation[] = [
   ...POMODORO_OPERATIONS,
+  ...BALANCE_OPERATIONS,
   {
     id:'publish_learning_batch',method:'POST',path:'/learn',scope:'publish_cards',mcpOnly:true,annotations:{idempotent:true},
     summary:'Publish a daily Learn batch',description:'Publish exactly 12 cards for this account, local YYYY-MM-DD date and language. Identical retries succeed. A different batch for the same day conflicts. Optional HTTPS source.',
@@ -235,6 +237,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
         markdown: { type: "string" },
         date: { type: "string" },
         habits: { type: "array", items: { type: "object", additionalProperties: true } },
+        balance: { type: "array", items: { type: "object", additionalProperties: true } },
         done: { type: "integer" },
         total: { type: "integer" },
         openTodos: { type: "integer" },

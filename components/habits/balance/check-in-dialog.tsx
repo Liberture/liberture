@@ -1,14 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { format } from "date-fns"
+import { format, subDays } from "date-fns"
 import { ArrowRightLeft, Check } from "lucide-react"
 import { AppDialog } from "@/components/habits/ui/app-dialog"
 import { Button } from "@/components/habits/ui/button"
 import { Input } from "@/components/habits/ui/input"
-import { useDateLocale, useTranslations } from "@/components/i18n/locale-provider"
-import { parseAmount, type BalanceDay, type BalancePlan, type SwapOutcome } from "@/lib/habits/balance"
-import { parseDateOnly } from "@/lib/habits/date-utils"
+import { useDateLocale, useLocale, useTranslations } from "@/components/i18n/locale-provider"
+import { balanceQuantity, goalProgress, parseAmount, type BalanceDay, type BalancePlan, type SwapOutcome } from "@/lib/habits/balance"
+import { formatDateOnly, parseDateOnly } from "@/lib/habits/date-utils"
 import type { HabitCompletion } from "@/lib/habits/types"
 import { formatMessage } from "@/lib/i18n-format"
 
@@ -25,6 +25,10 @@ export function CheckInDialog({ plan, date, completions, onSave, onClear, onClos
   const { common, balance: t } = useTranslations().habits.app
   const locale = useDateLocale()
   const entry = plan.days[date]
+  const language = useLocale()
+  const goal = goalProgress(plan, date)
+  const previous = plan.days[formatDateOnly(subDays(parseDateOnly(date), 1))]?.amount
+  const quantityLabel = balanceQuantity(plan.unit, language, t)
   const replacement = entry?.swap ?? plan.replacement
   const completed = replacement?.habitId && completions.some(c => c.habitId === replacement.habitId && c.date === date && c.completed)
   const initial = entry?.amount?.toString() ?? ""
@@ -66,6 +70,16 @@ export function CheckInDialog({ plan, date, completions, onSave, onClear, onClos
             <Button type="button" variant="outline" disabled={invalid || (amount ?? 0) > 999998}
               onClick={() => setValue(String(Math.round(((amount ?? 0) + 1) * 100) / 100))}>+1</Button>
           </div>
+          {(goal || !!previous) && <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            {goal && <span className="min-w-0 break-words text-chart-1" aria-live="polite">
+              {formatMessage(amount === undefined ? t.goal.cap : amount <= goal.limit ? t.goal.within : t.goal.above,
+                { limit: quantityLabel(goal.limit) })}
+            </span>}
+            {!!previous && <Button type="button" size="sm" variant="secondary" className="max-w-full text-xs"
+              onClick={() => setValue(String(previous))}>
+              <span className="truncate">{formatMessage(t.goal.repeat, { amount: quantityLabel(previous) })}</span>
+            </Button>}
+          </div>}
           <p className="text-xs leading-relaxed text-muted-foreground" aria-live="polite">{invalid ? t.invalid : replacement ? t.unknownHint : t.noneHint}</p>
         </div>
 

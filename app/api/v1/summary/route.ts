@@ -5,6 +5,7 @@ import { userToday } from "@/lib/habits/api/time-zone"
 import { effectivePermissions } from "@/lib/habits/api-scopes"
 import { connectionKeyFor, staleConnectorLine, syncStatusFor } from "@/lib/habits/api/connector-sync"
 import { welcomeNoticeFor } from "@/lib/habits/api/welcome"
+import { balanceForDay } from "@/lib/habits/api/balance-summary"
 
 /**
  * GET /api/v1/summary?tz=Europe/Madrid&format=json
@@ -30,6 +31,7 @@ export async function GET(request: Request) {
       {
         date: today,
         habits,
+        balance: balanceForDay(user.data, today),
         done: habits.filter((h) => h.done).length,
         total: habits.length,
         openTodos: openTodos.length,

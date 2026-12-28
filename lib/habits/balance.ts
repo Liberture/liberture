@@ -1,17 +1,24 @@
 import { z } from "zod"
-import { differenceInCalendarDays, subDays } from "date-fns"
+import { addDays, differenceInCalendarDays, subDays } from "date-fns"
 import { formatDateOnly, parseDateOnly } from "./date-utils"
+import type { HabitsDictionary, Locale } from "@/lib/translations"
 
 const name = z.string().trim().min(1).max(80)
 const timestamp = z.iso.datetime()
 const replacement = z.object({ name: z.string().trim().min(1), habitId: z.string().min(1).optional() })
-const amount = z.number().nonnegative().max(999999).multipleOf(0.01)
+export const balanceAmount = z.number().nonnegative().max(999999).multipleOf(0.01)
+export const balanceGoal = z.strictObject({
+  limit: balanceAmount,
+  daysPerWeek: z.number().int().min(1).max(7),
+  reduction: z.strictObject({ by: balanceAmount.positive(), until: balanceAmount }).optional(),
+}).refine(({ limit, reduction }) => !reduction || reduction.until < limit)
+export type BalanceGoal = z.infer<typeof balanceGoal>
 
 // No amount means unknown, even when the person answered the swap question.
 // An empty, timestamped day clears an entry across devices.
 const day = z.object({
   updatedAt: timestamp,
-  amount: amount.optional(),
+  amount: balanceAmount.optional(),
   swap: replacement.extend({ outcome: z.enum(["yes", "no", "unneeded"]) }).optional(),
 })
 const plan = z.object({
@@ -20,6 +27,8 @@ const plan = z.object({
   name,
   unit: z.string().trim().min(1).max(24),
   replacement: replacement.optional(),
+  // Local date of each goal change. Null switches back to counting days without.
+  goals: z.record(z.iso.date(), balanceGoal.nullable()).optional(),
   days: z.record(z.iso.date(), day),
 })
 const deleted = plan.pick({ id: true, updatedAt: true }).extend({ deleted: z.literal(true) })
@@ -31,6 +40,15 @@ export type BalancePlan = z.infer<typeof plan>
 export type BalanceDay = z.infer<typeof day>
 export type SwapOutcome = NonNullable<BalanceDay["swap"]>["outcome"]
 
+export function balanceQuantity(unit: string, locale: Locale, t: HabitsDictionary["app"]["balance"]) {
+  const numbers = new Intl.NumberFormat(locale === "es" ? "es-AR" : "en", { maximumFractionDigits: 2 })
+  return (amount: number) => {
+    const label = amount === 1 && unit === t.presets.alcohol.unit ? t.drink
+      : amount === 1 && unit === t.presets.smoking.unit ? t.cigarette : unit
+    return `${numbers.format(amount)}\u00a0${label}`
+  }
+}
+
 export function activePlans(rows: Balance = []): BalancePlan[] {
   return rows.filter((row): row is BalancePlan => "days" in row)
 }
@@ -38,7 +56,64 @@ export function activePlans(rows: Balance = []): BalancePlan[] {
 export function parseAmount(value: string) {
   const text = value.trim().replace(",", ".")
   if (!/^(?:\d+|\d*\.\d{1,2})$/.test(text)) return undefined
-  return amount.safeParse(Number(text)).data
+  return balanceAmount.safeParse(Number(text)).data
+}
+
+// Personal weeks run from the day the user sets the goal. Empty weeks never
+// advance it. Replaying measured weeks also handles corrections and backfills.
+export function goalProgress(plan: BalancePlan, date: string) {
+  const start = Object.keys(plan.goals ?? {}).filter(key => key <= date).sort().at(-1)
+  const goal = start && plan.goals?.[start]
+  if (!start || !goal) return null
+  const anchor = parseDateOnly(start)
+  const weekOf = (key: string) => Math.floor(differenceInCalendarDays(parseDateOnly(key), anchor) / 7)
+  const week = weekOf(date)
+  const first = addDays(anchor, week * 7)
+  const weeks = new Map<number, number[]>()
+  for (const [key, day] of Object.entries(plan.days)) {
+    if (day.amount === undefined || key < start || key > date) continue
+    const index = weekOf(key)
+    const amounts = weeks.get(index) ?? []
+    amounts.push(day.amount)
+    weeks.set(index, amounts)
+  }
+  const { daysPerWeek, reduction } = goal
+  let limit = goal.limit
+  const withinLimit = (values: number[]) => values.filter(value => value <= limit).length
+  const lower = () => reduction
+    ? Math.max(reduction.until, Math.round((limit - reduction.by) * 100) / 100)
+    : limit
+  if (reduction) {
+    for (const index of [...weeks.keys()].sort((a, b) => a - b)) {
+      const values = weeks.get(index)!
+      if (index < week && values.length === 7 && withinLimit(values) >= daysPerWeek) limit = lower()
+    }
+  }
+  const measured = weeks.get(week) ?? []
+  const within = withinLimit(measured)
+  const met = within >= daysPerWeek
+  const above = measured.length - within
+  const amount = plan.days[date]?.amount
+  return {
+    start, weekStart: formatDateOnly(first), weekEnd: formatDateOnly(addDays(first, 6)),
+    limit, daysPerWeek, reduction, within, measured: measured.length, above,
+    met, remainingDays: Math.max(0, daysPerWeek - within),
+    withinToday: amount === undefined ? null : amount <= limit,
+    nextLimit: met && measured.length === 7 ? lower() : limit,
+    possibleNextLimit: above + daysPerWeek <= 7 ? lower() : limit,
+  }
+}
+
+// Editing a name or replacement alone must never restart a week.
+export function changeGoal(plan: BalancePlan | undefined, date: string, goal: BalanceGoal | null) {
+  const current = plan && goalProgress(plan, date)
+  const step = current?.limit === current?.reduction?.until ? undefined : current?.reduction
+  if (!current && !goal) return plan?.goals
+  if (current && goal && current.limit === goal.limit && current.daysPerWeek === goal.daysPerWeek &&
+    step?.by === goal.reduction?.by && step?.until === goal.reduction?.until) {
+    return plan?.goals
+  }
+  return { ...plan?.goals, [date]: goal }
 }
 
 // An explicit starting run belongs only to a new plan. Never fill gaps in an

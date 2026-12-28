@@ -3,6 +3,7 @@ import { ledgerTool } from './ledger'
 import { ledgerRatesTool } from './ledger-rates'
 import { plannerRead, rescheduleTodo } from "./planner-mcp"
 import { POMODORO_HANDLERS } from "./pomodoro-mcp"
+import { BALANCE_HANDLERS } from "./balance-mcp"
 import { API_OPERATIONS, inputSchemaFor, type ApiOperation, type JsonSchema } from "@/lib/habits/api/operations"
 import { OAUTH_SCOPE } from "@/lib/habits/oauth/metadata"
 import { catalogWidgetToolMeta } from "@/lib/habits/api/mcp-widget"
@@ -53,6 +54,7 @@ export type Handler = (request: Request, context: { params: Promise<Record<strin
 
 export const HANDLERS: Record<string, Handler> = {
   ...POMODORO_HANDLERS,
+  ...BALANCE_HANDLERS,
   get_ledger: ledgerTool,
   get_ledger_rates: ledgerRatesTool,
   publish_learning_batch:publishCards,

@@ -8,8 +8,10 @@ import { Button } from "@/components/habits/ui/button"
 import { Input } from "@/components/habits/ui/input"
 import { FieldOption, FieldSelect } from "@/components/ui/select"
 import { formatMessage } from "@/lib/i18n-format"
-import { MAX_START_DAYS, startingDays, type BalancePlan } from "@/lib/habits/balance"
+import { changeGoal, MAX_START_DAYS, startingDays, type BalancePlan } from "@/lib/habits/balance"
+import { formatDateOnly } from "@/lib/habits/date-utils"
 import type { Habit } from "@/lib/habits/types"
+import { GoalFields, initialGoal, readGoal } from "./goal-fields"
 
 const starters = { sugar: Candy, alcohol: Wine, smoking: Cigarette, custom: Plus }
 export type Starter = keyof typeof starters
@@ -62,13 +64,16 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
   const [habitId, setHabitId] = useState(plan?.replacement?.habitId ?? "")
   const [custom, setCustom] = useState(plan ? plan.replacement?.name ?? "" : preset.swap)
   const [run, setRun] = useState("")
+  const date = formatDateOnly(today)
+  const [draft, setDraft] = useState(() => initialGoal(plan, date))
+  const goal = readGoal(draft)
   const [dirty, setDirty] = useState(false)
   const choices = habits.filter(habit => !habit.archived)
   const linked = choices.find(habit => habit.id === habitId)
   const swap = linked?.name ?? custom.trim()
   const duplicate = plans.some(row => row.id !== plan?.id && row.name.toLowerCase() === name.trim().toLowerCase())
-  const validRun = /^\d*$/.test(run) && Number(run) <= MAX_START_DAYS
-  const valid = validRun && name.trim() && unit.trim() && !duplicate && swap.toLowerCase() !== name.trim().toLowerCase()
+  const validRun = draft.enabled || /^\d*$/.test(run) && Number(run) <= MAX_START_DAYS
+  const valid = goal !== undefined && validRun && name.trim() && unit.trim() && !duplicate && swap.toLowerCase() !== name.trim().toLowerCase()
 
   return (
     <AppDialog open size="sm" title={plan ? t.edit : t.add} onClose={onClose} dirty={dirty}
@@ -82,7 +87,7 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
       <form id="balance-plan" className="space-y-5 text-sm" onChange={() => setDirty(true)}
         onSubmit={event => {
           event.preventDefault()
-          if (!valid) return
+          if (!valid || goal === undefined) return
           const updatedAt = new Date().toISOString()
           onSave({
             id: plan?.id ?? crypto.randomUUID(),
@@ -90,7 +95,8 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
             name: name.trim(),
             unit: unit.trim(),
             replacement: swap ? { name: swap, habitId: linked?.id } : undefined,
-            days: plan?.days ?? startingDays(today, Number(run), updatedAt),
+            goals: changeGoal(plan, date, goal),
+            days: plan?.days ?? startingDays(today, goal ? 0 : Number(run), updatedAt),
           })
         }}>
         <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
@@ -104,7 +110,8 @@ export function PlanDialog({ today, plan, starter, plans, habits, onSave, onDele
           </label>
         </div>
         {duplicate && <p role="alert">{formatMessage(t.duplicate, { name: name.trim() })}</p>}
-        {plan ? <p className="text-xs text-muted-foreground">{t.unitLocked}</p> : (
+        <GoalFields draft={draft} unit={unit.trim()} onChange={next => { setDraft(next); setDirty(true) }} />
+        {plan ? <p className="text-xs text-muted-foreground">{t.unitLocked} {t.goal.edit}</p> : !draft.enabled && (
           <div className="space-y-1.5">
             <div className="flex items-center justify-between gap-3">
               <label htmlFor="balance-run">{t.startRun}</label>
