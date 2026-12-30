@@ -123,7 +123,7 @@ export function HabitDataEntryModal({
             <div className="space-y-1">
               {fields.map((field) => {
                 const value = existingCompletion.data?.[field.id]
-                if (!value) return null
+                if (value === undefined || value === "") return null
                 return (
                   <p key={field.id} className="text-sm text-foreground">
                     <span className="font-semibold">{field.label}:</span>{" "}

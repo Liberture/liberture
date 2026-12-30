@@ -2884,7 +2884,10 @@
       "todoList": {
         "challengeDay": "Challenge · Day {day}",
         "title": "Todos",
-        "openCount": "{count} open",
+        "openCount": {
+          "one": "{count} open",
+          "other": "{count} open"
+        },
         "new": "New",
         "newProject": "New project",
         "newProjectTitle": "New project",
@@ -2901,16 +2904,15 @@
           "normal": "Normal"
         },
         "overdue": {
-          "one": "Overdue - {count} day ago",
-          "other": "Overdue - {count} days ago"
+          "one": "{count} day overdue",
+          "other": "{count} days overdue"
         },
         "todayAt": "Today at {time}",
         "today": "Today",
         "tomorrow": "Tomorrow",
-        "inDays": {
-          "one": "In {count} day",
-          "other": "In {count} days"
-        },
+        "addedToday": "Added today",
+        "addedYesterday": "Added yesterday",
+        "addedOn": "Added {date}",
         "shortDateFormat": "MMM d",
         "longDateFormat": "MMM d, yyyy",
         "onTime": "On time",
@@ -2928,6 +2930,15 @@
         "markActive": "Mark todo active",
         "markComplete": "Mark todo complete",
         "inProgress": "In progress",
+        "notStarted": "Not started",
+        "start": "Start",
+        "resetProgress": "Mark as not started",
+        "moveToday": "Set deadline to today",
+        "focus": "Focus",
+        "actions": "Actions for “{title}”",
+        "details": "Details for “{title}”",
+        "finished": "Completed “{title}”",
+        "movedToday": "“{title}” is now due today",
         "edit": "Edit todo",
         "delete": "Delete todo",
         "confirmDelete": "Delete \"{title}\"?",
@@ -2944,11 +2955,21 @@
         "create": "Create",
         "close": "Close",
         "addTodo": "Add todo",
-        "emptyTitle": "No todos here",
-        "emptyBody": "Add one above to keep the list moving.",
-        "completedCount": "Completed ({count})",
+        "viewLabel": "Todo views",
+        "views": {
+          "current": "Current",
+          "older": "Older",
+          "completed": "Completed"
+        },
+        "emptyViews": {
+          "current": "No current todos.",
+          "older": "No older todos to review.",
+          "completed": "No completed todos yet."
+        },
+        "olderHint": "At least {overdue} days overdue, or {undated} days old with no deadline. Choose Today to set a new deadline and return a todo to Current.",
+        "moreCompleted": "Show more completed todos",
         "quickAddLabel": "New todo title",
-        "quickAddPlaceholder": "Add a todo… (Enter to save)",
+        "quickAddPlaceholder": "Quick add a todo…",
         "searchLabel": "Search todos",
         "searchPlaceholder": "Search",
         "clearSearch": "Clear search",
@@ -2958,8 +2979,6 @@
           "priority": "Priority",
           "created": "Newest"
         },
-        "datedGroup": "With a date",
-        "noDateGroup": "Someday",
         "noMatches": "No todos match “{query}”.",
         "topolino": "Topolino",
         "schedule": "Schedule “{title}”",
@@ -2992,7 +3011,7 @@
         "close": "Close",
         "confirmDelete": "Are you sure you want to delete this todo?",
         "status": {
-          "incomplete": "Incomplete",
+          "incomplete": "Not started",
           "in_progress": "In progress",
           "completed": "Completed"
         },
@@ -3181,17 +3200,26 @@
         "afternoon": "Afternoon",
         "evening": "Evening",
         "title": "Detailed Statistics",
-        "pillarBalance": "Pillar Balance",
-        "strongest": "Strongest",
-        "needsWork": "needs work",
+        "anytime": "Any time",
+        "sections": { "byHabit": "By habit", "overview": "Overview", "history": "History" },
+        "accountTotals": "Account totals",
+        "habitRates": "Completion by habit",
+        "searchHabits": "Search habits",
+        "noMatches": "No matching habits",
+        "noScheduledDays": "No days scheduled in this period.",
+        "checkIns": "Check-ins",
+        "rateChange": "{change} pts vs previous {days}d",
+        "pillarBalance": "Completion by pillar",
+        "strongest": "Highest:",
+        "needsWork": "Lowest:",
         "habitCount": {
           "one": "{count} habit",
           "other": "{count} habits"
         },
-        "totalCompletions": "Total Completions",
+        "totalCompletions": "Total check-ins",
         "vsPrevious": "vs previous {days}d",
-        "averageRate": "Average Rate",
-        "bestActiveStreak": "Best Active Streak",
+        "averageRate": "Average completion rate",
+        "bestActiveStreak": "Best active streak",
         "streakWeeksShort": "{count} wk",
         "streakDays": {
           "one": "{count} day in a row",
@@ -3201,10 +3229,10 @@
           "one": "{count} week in a row on target",
           "other": "{count} weeks in a row on target"
         },
-        "activeHabits": "Active Habits",
-        "completionTrend": "Completion Trend",
+        "activeHabits": "Active habits",
+        "completionTrend": "Daily check-ins",
         "completions": "Completions",
-        "habitBalance": "Habit Balance",
+        "habitBalance": "Habit balance",
         "completionPercent": "Completion %",
         "yearOverview": "Year Overview",
         "completionsCount": {
@@ -3214,28 +3242,43 @@
         "hoverDay": "Hover a day to see its date",
         "less": "Less",
         "more": "More",
-        "weeklyConsistency": "Weekly Consistency (12 Weeks)",
+        "weeklyConsistency": "Weekly consistency (12 weeks)",
         "consistencyPercent": "Consistency %",
-        "perfectWeek": "Perfect Week",
-        "timeOfDayPerformance": "Time of Day Performance",
+        "perfectWeek": "Perfect week",
+        "weeklyHigh": "80–99%",
+        "weeklyMedium": "50–79%",
+        "weeklyLow": "Under 50%",
+        "timeOfDayPerformance": "Completion by time of day",
         "completedOf": "{completed}/{scheduled} completed",
         "selectHabit": "Select Habit",
         "improving": "Improving",
         "declining": "Declining",
         "stable": "Stable",
-        "successRate": "Success Rate",
-        "withData": "With Data",
-        "numericDataTrend": "Numeric Data Trend",
-        "value": "Value",
+        "successRate": "Completion rate",
+        "withData": "Days with data",
+        "dailyValues": "Daily values",
+        "averageCalculation": "{total} ÷ {days} = {average} per day",
+        "dailyAverage": "Daily average",
+        "averageLine": "Avg {value}",
+        "goalLine": "Goal {value}",
+        "zeroDays": "Days at zero",
+        "zeroHint": {
+          "one": "{count} day without an entry counts as zero.",
+          "other": "{count} days without entries count as zero."
+        },
+        "mixedZeros": {
+          "one": "{count} of the {total} zero days had no entry.",
+          "other": "{count} of the {total} zero days had no entry."
+        },
+        "noValue": "No value logged",
         "goal": "Goal: {goal}",
-        "averageCompletedAt": "Average Completed At",
+        "averageCompletedAt": "Average check-in time",
         "vsScheduledTime": "Vs Scheduled Time",
-        "numericData": "Numeric Data",
         "average": "Average",
         "total": "Total",
         "minimum": "Minimum",
         "maximum": "Maximum",
-        "dayOfWeekPerformance": "Day of Week Performance",
+        "dayOfWeekPerformance": "Completion by weekday",
         "textEntries": {
           "one": "{count} Text Entry",
           "other": "{count} Text Entries"
@@ -3337,6 +3380,7 @@
         "toMilestone": "to {milestone}"
       },
       "dateRangeFilter": {
+        "shortPresets": { "7d": "7d", "30d": "30d", "90d": "90d", "month": "Month", "year": "Year" },
         "presets": {
           "7d": "7 days",
           "30d": "30 days",

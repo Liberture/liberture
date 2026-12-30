@@ -539,12 +539,12 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
       return (
         <div className="w-full min-w-0">
           <TodoList
+            today={today}
             events={calendarEvents}
             todos={todos}
             projects={projects}
-            onToggleComplete={actions.toggleTodoComplete}
+            onUpdate={actions.updateTodo}
             onRemove={actions.removeTodo}
-            onAddTodo={actions.addTodo}
             onCreateTodo={actions.createTodo}
             onAddProject={actions.addProject}
             onUpdateProject={actions.updateProject}
