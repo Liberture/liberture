@@ -15,12 +15,13 @@ const DURATIONS = [15, 30, 45, 60, 90, 120]
 
 function defaultStart(todo: Todo) {
   const now = new Date()
-  now.setMinutes(0, 0, 0)
-  now.setHours(now.getHours() + 1)
-  return {
-    date: todo.dueDate || format(now, "yyyy-MM-dd"),
-    time: todo.dueTime || format(now, "HH:mm"),
-  }
+  const nextHour = new Date(now)
+  nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0)
+  const fallback = { date: format(nextHour, "yyyy-MM-dd"), time: format(nextHour, "HH:mm") }
+  const date = todo.dueDate
+  const time = todo.dueTime || fallback.time
+  // Reviewing overdue work should never propose a calendar event in the past.
+  return date && new Date(`${date}T${time}`) > now ? { date, time } : fallback
 }
 
 /** Blocks time for a todo on the calendar (creates a linked event). */

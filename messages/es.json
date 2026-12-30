@@ -2884,7 +2884,10 @@
       "todoList": {
         "challengeDay": "Desafío · Día {day}",
         "title": "Tareas",
-        "openCount": "{count} abiertas",
+        "openCount": {
+          "one": "{count} abierta",
+          "other": "{count} abiertas"
+        },
         "new": "Nueva",
         "newProject": "Nuevo proyecto",
         "newProjectTitle": "Nuevo proyecto",
@@ -2901,16 +2904,15 @@
           "normal": "Normal"
         },
         "overdue": {
-          "one": "Vencida - hace {count} día",
-          "other": "Vencida - hace {count} días"
+          "one": "Venció hace {count} día",
+          "other": "Venció hace {count} días"
         },
         "todayAt": "Hoy a las {time}",
         "today": "Hoy",
         "tomorrow": "Mañana",
-        "inDays": {
-          "one": "En {count} día",
-          "other": "En {count} días"
-        },
+        "addedToday": "Creada hoy",
+        "addedYesterday": "Creada ayer",
+        "addedOn": "Creada el {date}",
         "shortDateFormat": "d MMM",
         "longDateFormat": "d MMM yyyy",
         "onTime": "A tiempo",
@@ -2928,6 +2930,15 @@
         "markActive": "Marcar tarea como pendiente",
         "markComplete": "Marcar tarea como completada",
         "inProgress": "En curso",
+        "notStarted": "Sin empezar",
+        "start": "Empezar",
+        "resetProgress": "Marcar como sin empezar",
+        "moveToday": "Cambiar la fecha límite a hoy",
+        "focus": "Enfocarse",
+        "actions": "Acciones para “{title}”",
+        "details": "Detalles de “{title}”",
+        "finished": "Completaste “{title}”",
+        "movedToday": "“{title}” ahora vence hoy",
         "edit": "Editar tarea",
         "delete": "Eliminar tarea",
         "confirmDelete": "¿Eliminar \"{title}\"?",
@@ -2944,11 +2955,21 @@
         "create": "Crear",
         "close": "Cerrar",
         "addTodo": "Agregar tarea",
-        "emptyTitle": "No hay tareas acá",
-        "emptyBody": "Agregá una arriba para que la lista avance.",
-        "completedCount": "Completadas ({count})",
+        "viewLabel": "Vistas de tareas",
+        "views": {
+          "current": "Actuales",
+          "older": "Antiguas",
+          "completed": "Hechas"
+        },
+        "emptyViews": {
+          "current": "No hay tareas actuales.",
+          "older": "No hay tareas antiguas para revisar.",
+          "completed": "Todavía no hay tareas completadas."
+        },
+        "olderHint": "Vencieron hace {overdue} días o más, o se crearon hace al menos {undated} días y no tienen fecha límite. Elegí Hoy para cambiar la fecha y volver a Actuales.",
+        "moreCompleted": "Ver más tareas completadas",
         "quickAddLabel": "Título de la nueva tarea",
-        "quickAddPlaceholder": "Agregá una tarea… (Enter para guardar)",
+        "quickAddPlaceholder": "Agregá una tarea…",
         "searchLabel": "Buscar tareas",
         "searchPlaceholder": "Buscar",
         "clearSearch": "Borrar búsqueda",
@@ -2958,8 +2979,6 @@
           "priority": "Prioridad",
           "created": "Más recientes"
         },
-        "datedGroup": "Con fecha",
-        "noDateGroup": "Algún día",
         "noMatches": "Ninguna tarea coincide con “{query}”.",
         "topolino": "Topolino",
         "schedule": "Agendar “{title}”",
@@ -2992,7 +3011,7 @@
         "close": "Cerrar",
         "confirmDelete": "¿Seguro que querés eliminar esta tarea?",
         "status": {
-          "incomplete": "Pendiente",
+          "incomplete": "Sin empezar",
           "in_progress": "En curso",
           "completed": "Completada"
         },
@@ -3181,16 +3200,25 @@
         "afternoon": "Tarde",
         "evening": "Noche",
         "title": "Estadísticas detalladas",
-        "pillarBalance": "Equilibrio de pilares",
-        "strongest": "Más fuerte:",
-        "needsWork": "a reforzar:",
+        "anytime": "Cualquier hora",
+        "sections": { "byHabit": "Por hábito", "overview": "Resumen", "history": "Historial" },
+        "accountTotals": "Totales de la cuenta",
+        "habitRates": "Cumplimiento por hábito",
+        "searchHabits": "Buscar hábitos",
+        "noMatches": "No hay hábitos que coincidan",
+        "noScheduledDays": "No hay días programados en este período.",
+        "checkIns": "Registros",
+        "rateChange": "{change} pts vs. los {days} d anteriores",
+        "pillarBalance": "Cumplimiento por pilar",
+        "strongest": "Mayor:",
+        "needsWork": "Menor:",
         "habitCount": {
           "one": "{count} hábito",
           "other": "{count} hábitos"
         },
         "totalCompletions": "Cumplimientos totales",
         "vsPrevious": "vs. {days} d anteriores",
-        "averageRate": "Tasa promedio",
+        "averageRate": "Cumplimiento promedio",
         "bestActiveStreak": "Mejor racha activa",
         "streakWeeksShort": "{count} sem",
         "streakDays": {
@@ -3202,7 +3230,7 @@
           "other": "{count} semanas seguidas cumpliendo la meta"
         },
         "activeHabits": "Hábitos activos",
-        "completionTrend": "Evolución del cumplimiento",
+        "completionTrend": "Registros diarios",
         "completions": "Cumplimientos",
         "habitBalance": "Equilibrio de hábitos",
         "completionPercent": "% de cumplimiento",
@@ -3217,6 +3245,9 @@
         "weeklyConsistency": "Constancia semanal (12 semanas)",
         "consistencyPercent": "% de constancia",
         "perfectWeek": "Semana perfecta",
+        "weeklyHigh": "80–99 %",
+        "weeklyMedium": "50–79 %",
+        "weeklyLow": "Menos del 50 %",
         "timeOfDayPerformance": "Rendimiento por momento del día",
         "completedOf": "{completed}/{scheduled} cumplidos",
         "selectHabit": "Elegí un hábito",
@@ -3224,18 +3255,30 @@
         "declining": "Empeorando",
         "stable": "Estable",
         "successRate": "Tasa de cumplimiento",
-        "withData": "Con datos",
-        "numericDataTrend": "Evolución de datos numéricos",
-        "value": "Valor",
+        "withData": "Días con datos",
+        "dailyValues": "Valores diarios",
+        "averageCalculation": "{total} ÷ {days} = {average} por día",
+        "dailyAverage": "Promedio diario",
+        "averageLine": "Prom. {value}",
+        "goalLine": "Meta {value}",
+        "zeroDays": "Días en cero",
+        "zeroHint": {
+          "one": "{count} día sin registro cuenta como cero.",
+          "other": "{count} días sin registro cuentan como cero."
+        },
+        "mixedZeros": {
+          "one": "{count} de los {total} días en cero no tiene registro.",
+          "other": "{count} de los {total} días en cero no tienen registro."
+        },
+        "noValue": "Sin valor registrado",
         "goal": "Meta: {goal}",
-        "averageCompletedAt": "Hora promedio de cumplimiento",
+        "averageCompletedAt": "Hora promedio de registro",
         "vsScheduledTime": "Vs. hora programada",
-        "numericData": "Datos numéricos",
         "average": "Promedio",
         "total": "Total",
         "minimum": "Mínimo",
         "maximum": "Máximo",
-        "dayOfWeekPerformance": "Rendimiento por día de la semana",
+        "dayOfWeekPerformance": "Cumplimiento por día de la semana",
         "textEntries": {
           "one": "{count} nota",
           "other": "{count} notas"
@@ -3337,6 +3380,7 @@
         "toMilestone": "para {milestone}"
       },
       "dateRangeFilter": {
+        "shortPresets": { "7d": "7 d", "30d": "30 d", "90d": "90 d", "month": "Mes", "year": "Año" },
         "presets": {
           "7d": "7 días",
           "30d": "30 días",

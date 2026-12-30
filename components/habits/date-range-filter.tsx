@@ -1,13 +1,10 @@
 "use client"
 
 import { HelpTooltip } from "@/components/ui/tooltip"
-import { useMemo, useState } from "react"
+import { useState } from "react"
 import { Calendar } from "@/components/habits/ui/calendar"
 import {
   differenceInCalendarDays,
-  endOfMonth,
-  endOfYear,
-  format,
   isSameDay,
   startOfDay,
   startOfMonth,
@@ -19,7 +16,7 @@ import { CalendarRange, ChevronLeft, ChevronRight, RotateCcw } from "lucide-reac
 import { Button } from "@/components/habits/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/habits/ui/popover"
 import { cn } from "@/lib/utils"
-import { useDateLocale, useTranslations } from "@/components/i18n/locale-provider"
+import { useLocale, useTranslations } from "@/components/i18n/locale-provider"
 import { plural } from "@/lib/i18n-format"
 
 /**
@@ -32,6 +29,8 @@ import { plural } from "@/lib/i18n-format"
 export interface DateRange {
   start: Date
   end: Date
+  /** Disambiguates e.g. This month and Last 7 days on the seventh. */
+  preset?: PresetKey
 }
 
 export type PresetKey = "7d" | "30d" | "90d" | "month" | "year"
@@ -41,8 +40,8 @@ const PRESETS: Array<{ key: PresetKey; resolve: (today: Date) => DateRange }> = 
   { key: "7d", resolve: (t) => ({ start: subDays(t, 6), end: t }) },
   { key: "30d", resolve: (t) => ({ start: subDays(t, 29), end: t }) },
   { key: "90d", resolve: (t) => ({ start: subDays(t, 89), end: t }) },
-  { key: "month", resolve: (t) => ({ start: startOfMonth(t), end: endOfMonth(t) }) },
-  { key: "year", resolve: (t) => ({ start: startOfYear(t), end: endOfYear(t) }) },
+  { key: "month", resolve: (t) => ({ start: startOfMonth(t), end: t }) },
+  { key: "year", resolve: (t) => ({ start: startOfYear(t), end: t }) },
 ]
 
 /** The default period, used on first load and by the reset button. */
@@ -53,13 +52,15 @@ export function defaultRange(today: Date = new Date()): DateRange {
 
 /** Which preset, if any, the given range currently matches. */
 function matchingPreset(range: DateRange, today: Date): PresetKey | null {
+  let match: PresetKey | null = null
   for (const preset of PRESETS) {
     const candidate = preset.resolve(today)
     if (isSameDay(candidate.start, range.start) && isSameDay(candidate.end, range.end)) {
-      return preset.key
+      if (range.preset === preset.key) return preset.key
+      match ??= preset.key
     }
   }
-  return null
+  return match
 }
 
 export function rangeLength(range: DateRange): number {
@@ -78,9 +79,10 @@ interface DateRangeFilterProps {
 
 export function DateRangeFilter({ value, onChange, label, className, weekStartsOn = 1 }: DateRangeFilterProps) {
   const t = useTranslations().habits.app.dateRangeFilter
-  const dateLocale = useDateLocale()
+  const locale = useLocale()
   const [open, setOpen] = useState(false)
-  const today = useMemo(() => startOfDay(new Date()), [])
+  const [anchor, setAnchor] = useState<Date>()
+  const today = startOfDay(new Date())
 
   const active = matchingPreset(value, today)
   const length = rangeLength(value)
@@ -94,63 +96,64 @@ export function DateRangeFilter({ value, onChange, label, className, weekStartsO
     onChange({ start: subDays(value.start, -delta), end: nextEnd })
   }
 
-  const sameYear = value.start.getFullYear() === value.end.getFullYear()
-  const rangeLabel = `${format(value.start, sameYear ? "d MMM" : "d MMM yyyy", { locale: dateLocale })} – ${format(value.end, "d MMM yyyy", { locale: dateLocale })}`
+  const rangeLabel = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" })
+    .formatRange(value.start, value.end)
 
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card/60 px-4 py-2.5 shadow-sm backdrop-blur-sm",
+        "flex flex-wrap items-center gap-1 rounded-xl border bg-card/60 p-2 sm:gap-2 sm:px-3",
         className
       )}
     >
       {label}
 
-      <div className="flex items-center gap-1 rounded-xl bg-muted/50 p-1">
+      <div className="flex w-full items-center gap-1 rounded-lg bg-muted/50 p-0.5 lg:mr-auto lg:w-auto">
         {PRESETS.map((preset) => (
           <button
             key={preset.key}
             type="button"
-            onClick={() => onChange(preset.resolve(today))}
+            onClick={() => onChange({ ...preset.resolve(today), preset: preset.key })}
+            aria-label={t.presets[preset.key]}
             aria-pressed={active === preset.key}
             className={cn(
-              "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+              "min-h-9 flex-1 whitespace-nowrap rounded-md px-1 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm",
               active === preset.key
                 ? "bg-primary text-primary-foreground shadow-sm"
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground"
             )}
           >
-            {t.presets[preset.key]}
+            <span className="sm:hidden">{t.shortPresets[preset.key]}</span>
+            <span className="hidden sm:inline">{t.presets[preset.key]}</span>
           </button>
         ))}
       </div>
 
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>
-          <HelpTooltip label={t.pickPeriod}><Button
-            size="sm"
-            variant={active === null ? "default" : "outline"}
-            className="h-8 gap-2 text-xs"
-          >
-            <CalendarRange className="h-3.5 w-3.5" />
-            {active === null ? rangeLabel : t.custom}
-          </Button></HelpTooltip>
-        </PopoverTrigger>
+      <Popover open={open} onOpenChange={next => { setAnchor(undefined); setOpen(next) }}>
+        <HelpTooltip label={t.pickPeriod}>
+          <PopoverTrigger asChild>
+            <Button size="sm" aria-label={`${t.pickPeriod}: ${rangeLabel}`} variant={active === null ? "default" : "outline"}
+              className="h-9 min-w-0 flex-1 justify-start gap-1.5 px-2 text-xs sm:text-sm lg:flex-none">
+              <CalendarRange className="h-3.5 w-3.5" />
+              <span className="whitespace-normal text-balance text-left leading-4">{rangeLabel}</span>
+            </Button>
+          </PopoverTrigger>
+        </HelpTooltip>
         <PopoverContent align="end" className="w-auto p-3">
           <p className="mb-2 text-xs text-muted-foreground">
             {t.pickHint}
           </p>
           <Calendar
             mode="range"
-            selected={{ from: value.start, to: value.end }}
-            onSelect={(next) => {
-              if (!next?.from) return
-              // While only one end is picked, hold the range as a single day so
-              // the charts stay valid mid-selection.
-              const start = startOfDay(next.from)
-              const end = startOfDay(next.to ?? next.from)
-              onChange({ start, end })
-              if (next.to) setOpen(false)
+            selected={anchor ? { from: anchor } : { from: value.start, to: value.end }}
+            onSelect={(_, date) => {
+              const day = startOfDay(date)
+              if (!anchor) {
+                setAnchor(day)
+                return
+              }
+              onChange(day < anchor ? { start: day, end: anchor } : { start: anchor, end: day })
+              setOpen(false)
             }}
             defaultMonth={value.start}
             disabled={{ after: today }}
@@ -162,6 +165,7 @@ export function DateRangeFilter({ value, onChange, label, className, weekStartsO
       <div className="flex items-center gap-0.5">
         <HelpTooltip label={plural(t.previousDays, length)}><Button
           onClick={() => shift(-1)}
+          aria-label={plural(t.previousDays, length)}
           size="sm"
           variant="ghost"
           className="h-8 w-8 p-0"
@@ -170,15 +174,17 @@ export function DateRangeFilter({ value, onChange, label, className, weekStartsO
         </Button></HelpTooltip>
         <HelpTooltip label={plural(t.nextDays, length)}><Button
           onClick={() => shift(1)}
+          aria-label={plural(t.nextDays, length)}
           size="sm"
           variant="ghost"
           className="h-8 w-8 p-0"
-          disabled={isSameDay(value.end, today) || value.end > today}
+          disabled={subDays(today, length) < value.end}
         >
           <ChevronRight className="h-3.5 w-3.5" />
         </Button></HelpTooltip>
         <HelpTooltip label={t.backToDefault}><Button
           onClick={() => onChange(defaultRange(today))}
+          aria-label={t.backToDefault}
           size="sm"
           variant="ghost"
           className="h-8 w-8 p-0"
@@ -187,10 +193,6 @@ export function DateRangeFilter({ value, onChange, label, className, weekStartsO
           <RotateCcw className="h-3 w-3" />
         </Button></HelpTooltip>
       </div>
-
-      <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">
-        {rangeLabel} <span aria-hidden>·</span> {plural(t.days, length)}
-      </span>
     </div>
   )
 }

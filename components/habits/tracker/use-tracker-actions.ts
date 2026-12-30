@@ -306,26 +306,6 @@ export function useTrackerActions(data: TrackerData) {
     return newTodo
   }
 
-  const addTodo = (
-    title: string,
-    dueDate?: string,
-    dueTime?: string,
-    priority: Todo["priority"] = 3,
-    description?: string,
-    status?: Todo["status"],
-    canTopolinoHelp?: boolean,
-    projectId?: string,
-    estimatedMinutes?: number,
-    energyLevel?: Todo["energyLevel"],
-    tags?: string[],
-    notes?: string,
-  ) => {
-    return createTodo({
-      title, dueDate, dueTime, priority, description, status, canTopolinoHelp,
-      projectId, estimatedMinutes, energyLevel, tags, notes,
-    })
-  }
-
   /** The calendar's and todo list's dialogs hand back a whole `Partial<Todo>`. */
   const createTodoFromCalendar = createTodo
 
@@ -381,23 +361,6 @@ export function useTrackerActions(data: TrackerData) {
     )
     markDirty()
   }, [recordProjectTombstone, setProjects, setTodos, markDirty])
-
-  const toggleTodoComplete = (id: string) => {
-    const now = new Date().toISOString()
-    setTodos(
-      todos.map((item) =>
-        item.id === id
-          ? {
-              ...item,
-              status: item.status === "completed" ? "incomplete" : "completed",
-              completedAt: item.status !== "completed" ? now : undefined,
-              updatedAt: now,
-            }
-          : item,
-      ),
-    )
-    markDirty()
-  }
 
   const recordTodoTombstone = (id: string, deletedAt: string) => {
     setStorageData((prev) =>
@@ -534,7 +497,7 @@ export function useTrackerActions(data: TrackerData) {
   const updateTodo = (id: string, updates: Partial<Todo>) => {
     const now = new Date().toISOString()
     setTodos(
-      todos.map((item) => {
+      current => current.map((item) => {
         if (item.id !== id) return item
         const next = { ...item, ...updates, updatedAt: now }
         if (next.status === "completed" && !next.completedAt) next.completedAt = now
@@ -680,13 +643,11 @@ export function useTrackerActions(data: TrackerData) {
     saveHabitData,
     toggleCompletion,
     toggleCompletionForDay,
-    addTodo,
     createTodo,
     createTodoFromCalendar,
     addProject,
     updateProject,
     deleteProject,
-    toggleTodoComplete,
     removeTodo,
     addCalendarEvent,
     scheduleTodo,

@@ -5,7 +5,7 @@ type TodoListCopy = ReturnType<typeof useTranslations>["habits"]["app"]["todoLis
 
 export const PRIORITIES: Todo["priority"][] = [1, 2, 3, 4, 5]
 
-/** Same named scale the list badges and the edit dialog pills use. */
+/** Shared by list flags and the priority picker. */
 export function priorityLabel(priority: Todo["priority"], t: TodoListCopy) {
   switch (priority) {
     case 1:
@@ -26,15 +26,15 @@ export function priorityLabel(priority: Todo["priority"], t: TodoListCopy) {
 export function priorityColor(priority: Todo["priority"]) {
   switch (priority) {
     case 1:
+      return "text-muted-foreground"
     case 2:
-      return "border-nutrition/30 bg-nutrition/10 text-nutrition"
-    case 3:
+      return "text-nutrition"
     case 4:
-      return "border-exercise/30 bg-exercise/10 text-exercise"
+      return "text-exercise"
     case 5:
-      return "border-destructive/30 bg-destructive/10 text-destructive"
+      return "text-rose-400"
     default:
-      return "border-border bg-muted/20 text-muted-foreground"
+      return "text-muted-foreground"
   }
 }
 

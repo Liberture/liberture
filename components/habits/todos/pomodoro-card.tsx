@@ -2,6 +2,8 @@
 
 import { createContext, useContext, type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
+import { ChevronDown, Timer } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { AppDialog } from "@/components/habits/ui/app-dialog"
 import { Button } from "@/components/habits/ui/button"
 import { notify } from "@/components/habits/ui/toast"
@@ -48,6 +50,7 @@ export function TimerProvider({ children, authHeaders, alertsEnabled = true, tod
 }) {
   const p = useTranslations("planner")
   const [preset, setPreset] = useState(25)
+  const [expanded, setExpanded] = useState(false)
   const [invalidTags, setInvalidTags] = useState(false)
   const t = useTranslations("pomodoro")
   const locale = useLocale()
@@ -198,7 +201,12 @@ export function TimerProvider({ children, authHeaders, alertsEnabled = true, tod
     if (running || pending) return notify.info(p("busy"))
     void command(timer ? "start" : "create", { todoId, focusMinutes: preset })
   }
-  const card = <aside className="min-w-0 rounded-xl border bg-card p-4 text-center shadow-sm md:col-span-2 md:row-start-1 lg:col-span-1 lg:col-start-3">
+  const card = <>
+    <Button variant="outline" className={cn("h-10 gap-1.5 bg-card px-2 tabular-nums lg:hidden", running && "border-work/40 text-work")}
+      aria-expanded={expanded} aria-label={`${t("title")}: ${phase} ${clock}`} onClick={() => setExpanded(value => !value)}>
+      <Timer aria-hidden />{clock}<ChevronDown aria-hidden className={cn("size-3", expanded && "rotate-180")} />
+    </Button>
+    <aside className={cn("col-span-full min-w-0 rounded-xl border bg-card p-4 text-center shadow-sm lg:sticky lg:top-0 lg:col-span-1 lg:col-start-3 lg:row-start-1", !expanded && "hidden lg:block")}>
     <h3 className="font-semibold">{t("title")}</h3>
     {linked && <p className="truncate text-sm">{linked.title}</p>}
     <div className="mx-auto my-3 size-36 rounded-full p-1.5"
@@ -224,7 +232,8 @@ export function TimerProvider({ children, authHeaders, alertsEnabled = true, tod
       <Button size="sm" variant="ghost" disabled={pending} onClick={() => { setDialog("history"); setTag(""); void loadHistory("") }}>{t("history")}</Button>
     </div>
     {error && !dialog && <Button variant="ghost" onClick={() => void refresh()}>{t("retry")}</Button>}
-  </aside>
+    </aside>
+  </>
 
   return <StartFocus.Provider value={focus}>
     <TimerCard.Provider value={card}>{children}</TimerCard.Provider>
