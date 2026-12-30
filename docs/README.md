@@ -8,6 +8,12 @@ For local setup, start with the [repository README](../README.md). For the publi
 - [Production operations](operations/production.md) covers deployment, sign-in, third-party services, database backups and restore checks.
 - [Reminders](operations/reminders.md) covers Web Push configuration, delivery and troubleshooting.
 
+## Google Calendar
+
+- [Technical specification](design/google-calendar.md) defines what syncs, whose credentials are used and how concurrent edits are handled.
+- [Setup and recovery](operations/google-calendar.md) covers Google Cloud, OAuth scopes, server configuration and rollback.
+- [Developer audit checklist](operations/google-calendar-audit.md) includes automated tests and the live acceptance checks required before enabling sync.
+
 ## Assistants
 
 - [Connector updates](assistants/connector-updates.md) explains when ChatGPT and Claude need to refresh their tool lists.

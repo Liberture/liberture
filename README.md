@@ -22,7 +22,7 @@ Liberture runs in a browser and can be installed on a phone. The interface is av
 | Compare completion rates across sleep, nutrition, exercise, work, mind and finance. Select a day to log it or a habit to edit it. | Record expenses, transfers and recurring bills. See totals in USD, ARS, BTC or sats. The chart values past balances at **current** exchange rates. |
 | **Learn · Practice a question** | **Calendar · Plan the week** |
 | [![Learn flashcard asking why a bond can lose value](docs/images/learn.png)](docs/images/learn.png) | [![Calendar with scheduled tasks, habits and events](public/screenshots/en/calendar.webp)](public/screenshots/en/calendar.webp) |
-| Reveal the answer and example, save a card or queue it for review. A daily batch ends after 12 cards. | Schedule tasks and projects alongside habits. Optionally [connect Google Calendar](docs/operations/google-calendar.md) to avoid busy times. |
+| Reveal the answer and example, save a card or queue it for review. A daily batch ends after 12 cards. | Schedule tasks and projects alongside habits. [Connect Google Calendar](docs/operations/google-calendar.md) to avoid busy times or manage events on one selected calendar when two-way sync is enabled. |
 
 Find **Learn** and **Ledger** on either side of the view selector in Habits. Screenshots use example accounts and transactions.
 
@@ -95,6 +95,7 @@ Directory records and article bodies live in PostgreSQL. Use the Directory secti
 | `RESEND_API_KEY` | Optional. Transactional email |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional. Web Push for reminders and coach check-ins with the app closed (`node scripts/generate-vapid-keys.mjs`). See [push reminders](docs/operations/reminders.md) |
 | `REMINDER_SCHEDULER` | Optional. `off` disables the server reminder scheduler |
+| `GOOGLE_CALENDAR_ID`, `GOOGLE_CALENDAR_SECRET`, `GOOGLE_CALENDAR_CALLBACK`, `GOOGLE_CALENDAR_KEY`, `GOOGLE_CALENDAR_SYNC` | Optional. [Google Calendar setup](docs/operations/google-calendar.md). Two-way sync requires explicit opt-in on the server and by each user. |
 
 Repository guides for operators, contributors and integration maintainers are in the [documentation index](docs/README.md).
 

@@ -75,7 +75,13 @@ services:
     depends_on:
       database:
         condition: service_healthy
-    environment: *app-env
+    environment:
+      <<: *app-env
+      GOOGLE_CALENDAR_ID: ${GOOGLE_CALENDAR_ID:-}
+      GOOGLE_CALENDAR_SECRET: ${GOOGLE_CALENDAR_SECRET:-}
+      GOOGLE_CALENDAR_CALLBACK: ${GOOGLE_CALENDAR_CALLBACK:-}
+      GOOGLE_CALENDAR_KEY: ${GOOGLE_CALENDAR_KEY:-}
+      GOOGLE_CALENDAR_SYNC: ${GOOGLE_CALENDAR_SYNC:-off}
     volumes:
       - /run/habit-agent:/run/habit-agent
     ports:
