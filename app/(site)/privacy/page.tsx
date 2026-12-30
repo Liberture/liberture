@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           </div>
 
           <h1 className="text-5xl font-bold mb-4">{uiCopy("privacyPolicy")}</h1>
-          <p className="text-slate-400 mb-8">{uiCopy("lastUpdatedFebruary82026")}</p>
+          <p className="text-slate-400 mb-8">{uiCopy("lastUpdated")}</p>
 
           <div className="prose prose-invert prose-purple max-w-none">
             <div className="space-y-8">
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
               </section>
 
               <section>
-                <h2 className="text-3xl font-bold mb-4">5. Google Analytics</h2>
+                <h2 className="text-3xl font-bold mb-4">{uiCopy("googleAnalyticsTitle")}</h2>
                 <p className="text-slate-300 leading-relaxed mb-4">{uiCopy("weUseGoogleAnalyticsToAnalyzePlatformUsage")}</p>
                 <ul className="list-disc pl-6 space-y-2 text-slate-300">
                   <li>{uiCopy("howOftenUsersVisitThePlatform")}</li>
@@ -87,6 +87,20 @@ export default function PrivacyPage() {
                 <p className="text-slate-300 leading-relaxed mt-4">{uiCopy("learnMoreAboutGoogleSPrivacyPractices")}{" "}
                   <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:text-purple-300">{uiCopy("googlePrivacyPolicy")}</a>
                 </p>
+              </section>
+
+              <section id="google-calendar">
+                <h2 className="text-3xl font-bold mb-4">{uiCopy("googleCalendarTitle")}</h2>
+                <div className="space-y-4 leading-relaxed text-slate-300">
+                  <p>{uiCopy("googleCalendarAccess")}</p>
+                  <p>{uiCopy("googleCalendarUse")}</p>
+                  <p>{uiCopy("googleCalendarRetention")}{" "}
+                    <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:text-purple-300">{uiCopy("googleConnections")}</a>
+                  </p>
+                  <p>{uiCopy("googleCalendarPolicy")}{" "}
+                    <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" className="text-purple-400 hover:text-purple-300">{uiCopy("googleDataPolicy")}</a>
+                  </p>
+                </div>
               </section>
 
               <section>

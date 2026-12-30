@@ -21,10 +21,12 @@ afterEach(() => {
 })
 
 it("binds Google credentials to the owner, subtracts busy time, and degrades on refresh failure", async () => {
-  for (const field of ["ID", "SECRET", "CALLBACK"]) vi.stubEnv("GOOGLE_CALENDAR_" + field, "test")
+  for (const field of ["ID", "SECRET"]) vi.stubEnv("GOOGLE_CALENDAR_" + field, "test")
+  vi.stubEnv("GOOGLE_CALENDAR_CALLBACK", "https://example.org/api/google-calendar/callback")
   vi.stubEnv("GOOGLE_CALENDAR_KEY", Buffer.alloc(32, 11).toString("base64"))
-  const { connect, callback, availability, disconnect } = await import("../google-availability")
-  const { cookie, url } = connect(1)
+  const { connect, callback, finishLink, disconnect, googleAccount } = await import("../google-connection")
+  const { availability } = await import("../google-availability")
+  const { cookie, url } = await connect(1)
   const params = new URL(url).searchParams
   expect(params.get("scope")).toBe("https://www.googleapis.com/auth/calendar.freebusy")
   const json = (body: unknown) => new Response(JSON.stringify(body))
@@ -40,10 +42,15 @@ it("binds Google credentials to the owner, subtracts busy time, and degrades on 
     .mockRejectedValueOnce(Error())
     .mockResolvedValueOnce(new Response())
   vi.stubGlobal("fetch", fetch)
-  await expect(callback(cookie, "other", "code")).rejects.toThrow()
-  await callback(cookie, params.get("state")!, "code")
+  expect(() => callback(cookie, "other", "code")).toThrow()
+  const grant = callback(cookie, params.get("state")!, "code")
+  await expect(finishLink(2, grant)).rejects.toThrow()
+  await finishLink(1, grant)
+  await expect(finishLink(1, grant)).rejects.toThrow()
   expect(tokens.get(1)?.token).not.toContain("secret-token")
   expect((await availability(2, "2030-05-01", "UTC")).status).toBe("disconnected")
+  tokens.set(2, { token: tokens.get(1)!.token })
+  expect((await availability(2, "2030-05-01", "UTC")).status).toBe("unavailable")
   const { busy } = await availability(1, "2030-05-01", "UTC")
   expect(JSON.parse(fetch.mock.calls.at(-1)?.[1].body).timeMax).toBe("2030-05-02T00:00:00.000Z")
   expect(planDay("2030-05-01", [], busy, { timeZone: "UTC" }, 0).slots[0].startsAt).toBe(
@@ -57,7 +64,7 @@ it("binds Google credentials to the owner, subtracts busy time, and degrades on 
     items: [{ id: "primary" }],
   })
   expect((await availability(1, "2030-05-01", "UTC")).status).toBe("unavailable")
-  await disconnect(1)
+  await disconnect(1, (await googleAccount(1)).connectionId)
   expect(fetch.mock.calls.at(-1)?.[0]).toBe("https://oauth2.googleapis.com/revoke")
   expect(tokens.get(1)?.token).toBe("")
 })

@@ -558,6 +558,7 @@ export function HabitTracker({ children }: { children: React.ReactNode }) {
     if (view === "calendar") {
       return (
         <CalendarView
+          active={activeView === "calendar"}
           hours={preferences}
           saveHours={updatePreferences}
           schedule={actions.scheduleTodo}

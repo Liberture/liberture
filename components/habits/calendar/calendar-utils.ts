@@ -2,6 +2,7 @@ import { endOfDay, format, isAfter, isToday, isTomorrow, isValid, parseISO, star
 import type { Locale as DateLocale } from "date-fns"
 import { isHabitActiveOnDate, isHabitScheduledOnDate } from "@/lib/habits/habit-utils"
 import type { CalendarEvent, Habit, Todo } from "@/lib/habits/types"
+import type { GoogleEvent, GoogleTarget } from "@/lib/habits/google-calendar"
 import type { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
 
@@ -9,6 +10,25 @@ export type CalendarViewCopy = ReturnType<typeof useTranslations>["habits"]["app
 export type TimeFormat = "24h" | "12h"
 export type WeekStart = 0 | 1
 export type BusyTime = Pick<CalendarEvent, "startsAt" | "endsAt">
+// Google items exist only in the calendar view. They never enter the tracker save path.
+export type CalendarItem = CalendarEvent & { google?: GoogleEvent & { target: GoogleTarget } }
+
+export function calendarItems(local: CalendarEvent[], remote: GoogleEvent[], target: GoogleTarget | undefined, untitled: string): CalendarItem[] {
+  const items: CalendarItem[] = local.map(item => ({ ...item, google: undefined }))
+  if (target) for (const event of remote) {
+    items.push({
+      id: `google:${target.connectionId}:${event.id}`, title: event.title || untitled,
+      location: event.location, startsAt: event.startsAt, endsAt: event.endsAt,
+      createdAt: event.startsAt, updatedAt: event.startsAt, google: { ...event, target },
+    })
+  }
+  return items.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
+}
+
+export function googleDraft(event: BusyTime & { title: string; location?: string }, allDay: boolean) {
+  const stamp = (value: string) => allDay ? dateKey(new Date(value)) : new Date(value).toISOString()
+  return { title: event.title, location: event.location ?? "", start: stamp(event.startsAt), end: stamp(event.endsAt) }
+}
 
 export const timePattern = (timeFormat: TimeFormat) => (timeFormat === "12h" ? "h:mm a" : "HH:mm")
 
@@ -47,7 +67,8 @@ export function toTimeInputValue(date: Date) {
 
 export function parseLocalDateTime(date: string, time: string) {
   const parsed = new Date(date + "T" + time)
-  return Number.isNaN(parsed.getTime()) ? null : parsed
+  // A nonexistent wall time during the spring DST change silently rolls forward.
+  return isValid(parsed) && toDateInputValue(parsed) === date && toTimeInputValue(parsed) === time ? parsed : null
 }
 
 export function parseDay(value?: string) {
@@ -96,7 +117,7 @@ export function eventIntersectsDay(event: BusyTime, day: Date) {
 }
 
 /** Mix deadlines and appointments in local time, with date-only todos first. */
-export function dayAgenda(events: CalendarEvent[], todos: Todo[], busy: BusyTime[]) {
+export function dayAgenda(events: CalendarItem[], todos: Todo[], busy: BusyTime[]) {
   return [
     ...events.map(event => ({ at: Date.parse(event.startsAt), event })),
     ...busy.map(block => ({ at: Date.parse(block.startsAt), block })),

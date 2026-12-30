@@ -6,7 +6,7 @@ import { Tabs, TabsList, TabsContent, TabsTrigger } from "@/components/ui/tabs"
 import { addDays, format } from "date-fns"
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Clock, Link2, MapPin, Tag } from "lucide-react"
 import { Button } from "@/components/habits/ui/button"
-import type { CalendarEvent, Habit, HabitCompletion, Todo } from "@/lib/habits/types"
+import type { Habit, HabitCompletion, Todo } from "@/lib/habits/types"
 import { cn } from "@/lib/utils"
 import { useDateLocale, useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
@@ -16,6 +16,7 @@ import {
   formatClock,
   formatEventRange,
   type BusyTime,
+  type CalendarItem,
   type TimeFormat,
 } from "@/components/habits/calendar/calendar-utils"
 
@@ -51,13 +52,13 @@ export function DayPanel({
   backlog: ReactNode
   day: Date
   onSelectDay: (day: Date) => void
-  events: CalendarEvent[]
+  events: CalendarItem[]
   todos: Todo[]
   habits: DayHabit[]
-  upcoming: CalendarEvent[]
+  upcoming: CalendarItem[]
   todoById: Map<string, Todo>
   timeFormat: TimeFormat
-  onEditEvent: (event: CalendarEvent) => void
+  onEditEvent: (event: CalendarItem) => void
   onEditTodo: (todo: Todo) => void
   onToggleTodo: (todo: Todo) => void
   onToggleHabit?: (habitId: string, date: string) => void
@@ -74,22 +75,24 @@ export function DayPanel({
   const agenda = dayAgenda(events, todos, busy)
   const empty = (text: string) => <p className="py-3 text-center text-sm text-muted-foreground">{text}</p>
 
-  const renderEvent = (event: CalendarEvent) => {
+  const renderEvent = (event: CalendarItem) => {
     const linkedTodo = event.todoId ? todoById.get(event.todoId) : undefined
     return (
       <li key={event.id}>
         <button
           type="button"
           onClick={() => onEditEvent(event)}
-          aria-label={formatMessage(t.editEvent, { title: event.title })}
-          className="w-full rounded-lg border border-border border-l-4 border-l-work bg-background p-3 text-left transition-colors hover:bg-muted/40"
+          aria-label={event.google?.readOnly ? event.title : formatMessage(t.editEvent, { title: event.title })}
+          className={cn("w-full rounded-lg border border-border border-l-4 bg-background p-3 text-left transition-colors hover:bg-muted/40",
+            event.google ? "border-l-sleep" : "border-l-work")}
         >
           <p className="break-words text-sm font-semibold text-foreground">{event.title}</p>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5 shrink-0" />
-            {formatEventRange(event, t, timeFormat, dateLocale)}
+            {event.google?.allDay ? t.allDay : formatEventRange(event, t, timeFormat, dateLocale)}
           </p>
-          {(event.location || linkedTodo || event.tags?.length) && (
+          {event.google && <p className="mt-1 truncate text-xs text-muted-foreground">{planner("googleSource", { name: event.google.target.name })}</p>}
+          {(event.location || linkedTodo || Boolean(event.tags?.length)) && (
             <span className="mt-2 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
               {event.location && (
                 <span className="inline-flex items-center gap-1 rounded-md border border-border px-1.5 py-0.5">

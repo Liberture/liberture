@@ -6,7 +6,9 @@ import { ScheduleTodoDialog } from "./todos/schedule-todo-dialog"
 import { useFocusTimer } from "./todos/pomodoro-card"
 import { memo, useMemo, useRef, useState } from "react"
 import type { View } from "react-big-calendar"
-import { GoogleCalendarControl, useGoogleCalendar } from "./calendar/google-calendar"
+import { EventDestination, GoogleCalendarControl } from "./calendar/google-calendar"
+import { useGoogleCalendar } from "./calendar/use-google-calendar"
+import type { GoogleTarget } from "@/lib/habits/google-calendar"
 import dynamic from "next/dynamic"
 import { Check, Plus, WandSparkles } from "lucide-react"
 import { isSameDay, isValid, parseISO, startOfDay, startOfMonth, startOfWeek } from "date-fns"
@@ -21,14 +23,17 @@ import { EventDialog, type EventDraft } from "@/components/habits/calendar/event
 import { QuickCreateDialog, type QuickCreateKind } from "@/components/habits/calendar/quick-create-dialog"
 import {
   addMinutes,
+  calendarItems,
   dateKey,
   eventIntersectsDay,
+  googleDraft,
   habitRunsOnDate,
   isUntimed,
   nextHourDate,
   parseDay,
   toTimeInputValue,
   type BusyTime,
+  type CalendarItem,
   type TimeFormat,
   type WeekStart,
 } from "@/components/habits/calendar/calendar-utils"
@@ -54,6 +59,7 @@ const CalendarBoard = dynamic(() => import("@/components/habits/calendar-board")
 })
 
 interface CalendarViewProps {
+  active: boolean
   hours: Hours
   saveHours: (hours: Hours) => void
   schedule: (id: string, start: string, minutes: number) => void
@@ -97,7 +103,7 @@ function draftTodo(day: Date, time?: string, title = ""): Todo {
   }
 }
 
-type EventDialogState = { event?: CalendarEvent; start: Date; end: Date; title?: string }
+type EventDialogState = { event?: CalendarItem; start: Date; end: Date; title?: string }
 const noBusyTimes: BusyTime[] = []
 
 /**
@@ -106,10 +112,11 @@ const noBusyTimes: BusyTime[] = []
  * waste — this component is one of the expensive ones to rebuild.
  */
 export const CalendarView = memo(function CalendarView({
+  active,
   hours,
   saveHours,
   schedule,
-  events,
+  events: localEvents,
   todos,
   habits,
   accountCreatedAt,
@@ -137,6 +144,7 @@ export const CalendarView = memo(function CalendarView({
   const [showTodos, setShowTodos] = useState(true)
   const [showHabits, setShowHabits] = useState(true)
   const [quickCreate, setQuickCreate] = useState<{ start: Date; end: Date } | null>(null)
+  const [creation, setCreation] = useState<{ target?: GoogleTarget; requestId: string; synced: boolean }>()
   const [eventDialog, setEventDialog] = useState<EventDialogState | null>(null)
   const [todoDialog, setTodoDialog] = useState<{ todo: Todo; isNew: boolean } | null>(null)
 
@@ -152,24 +160,26 @@ export const CalendarView = memo(function CalendarView({
   const [adjust, setAdjust] = useState<Todo | null>(null)
   const [planning, setPlanning] = useState(false)
   const [dismissed, setDismissed] = useState<string[]>([])
-  const sortedEvents = useMemo(() => [...events].sort((a, b) => a.startsAt.localeCompare(b.startsAt)), [events])
-
-  const now = Date.now()
-  const upcomingEvents = sortedEvents.filter(
-    (event) => Date.parse(event.startsAt) > now && !eventIntersectsDay(event, selectedDay)
-  )
   const accountStart = accountCreatedAt ? startOfDay(new Date(accountCreatedAt)).getTime() : undefined
   const selectedKey = dateKey(selectedDay)
   const month = view === "month"
   const range = startOfWeek(month ? startOfMonth(selectedDay) : selectedDay, { weekStartsOn })
   const google = useGoogleCalendar(
+    active,
     dateKey(range),
     month ? 42 : 7,
-    hours.timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone
+    Intl.DateTimeFormat().resolvedOptions().timeZone
+  )
+  const events = useMemo(() => calendarItems(localEvents, google.current?.events ?? [], google.current?.target,
+    planner("untitled")), [localEvents, google.current, planner])
+  const blocking = events.filter(event => !event.google?.free)
+  const now = Date.now()
+  const upcomingEvents = events.filter(
+    (event) => Date.parse(event.startsAt) > now && !eventIntersectsDay(event, selectedDay)
   )
   const busy = google.current?.busy ?? noBusyTimes
   const selectedBusy = busy.filter((block) => eventIntersectsDay(block, selectedDay))
-  const selectedEvents = sortedEvents.filter((event) => eventIntersectsDay(event, selectedDay))
+  const selectedEvents = events.filter((event) => eventIntersectsDay(event, selectedDay))
   const selectedTodos = todos
     .filter((todo) => {
       const due = parseDay(todo.dueDate)
@@ -199,13 +209,13 @@ export const CalendarView = memo(function CalendarView({
   const { unscheduled, suggestions } = planDay(
     selectedKey,
     todos.filter((todo) => !dismissed.includes(todo.id)),
-    [...events, ...busy],
+    [...blocking, ...busy],
     hours
   )
   const suggestion = suggestions[0]
   const backlog = dismissed.length ? planDay(selectedKey, todos, events, hours).unscheduled : unscheduled
   const confirmSlot = (start: number, end: number, except?: string) =>
-    (!overlaps(events, start, end, except) &&
+    (!overlaps(blocking, start, end, except) &&
       !busy.some((block) => Date.parse(block.startsAt) < end && Date.parse(block.endsAt) > start)) ||
     window.confirm(planner("conflict"))
   function book(id: string, start: string, minutes: number) {
@@ -213,6 +223,18 @@ export const CalendarView = memo(function CalendarView({
     schedule(id, start, minutes)
     selectDay(new Date(start))
   }
+
+  // Bind the destination and retry ID when opening the draft. A reconnect in
+  // another tab must never silently redirect a save to a different calendar.
+  function startDraft(start: Date, end: Date) {
+    const target = google.current?.status === "connected" ? google.current.target : undefined
+    const explainLocal = !google.current || google.current.status === "unavailable"
+    setCreation(target || explainLocal ? { target, requestId: crypto.randomUUID(), synced: Boolean(target) } : undefined)
+    setQuickCreate({ start, end })
+  }
+  const destination = creation && (creation.target ? (
+    <EventDestination target={creation.target} synced={creation.synced} onChange={synced => setCreation({ ...creation, synced })} />
+  ) : <p className="text-sm text-muted-foreground">{planner("savingLocally")}</p>)
 
   /**
    * A plain click on a month cell only selects that day (the agenda panel
@@ -223,7 +245,7 @@ export const CalendarView = memo(function CalendarView({
     selectDay(start)
     const singleDay = end.getTime() - start.getTime() <= 24 * 60 * 60_000
     if (view === "month" && (action === "click" || singleDay)) return openTab("agenda")
-    setQuickCreate({ start, end })
+    startDraft(start, end)
   }
 
   const handleSelectEntry = (entry: BoardEntry) => {
@@ -248,24 +270,40 @@ export const CalendarView = memo(function CalendarView({
 
   const openAdd = () => {
     const start = nextHourDate(selectedDay)
-    setQuickCreate({ start, end: addMinutes(start, 60) })
+    startDraft(start, addMinutes(start, 60))
   }
 
-  const updateEvent = (event: CalendarEvent, updates: Partial<EventDraft>) => {
+  const createEvent = async (draft: EventDraft) => {
+    if (creation?.synced && creation.target) {
+      const allDay = isUntimed(new Date(draft.startsAt), new Date(draft.endsAt))
+      return google.change({ action: "create", connectionId: creation.target.connectionId, requestId: creation.requestId,
+        draft: googleDraft(draft, allDay) })
+    }
+    onAddEvent(draft)
+    return true
+  }
+
+  const updateEvent = async (event: CalendarItem, updates: Partial<EventDraft>) => {
+    if (event.google) {
+      const { id, etag, target, allDay, readOnly } = event.google
+      return !readOnly && google.change({ action: "update", connectionId: target.connectionId, id, etag,
+        draft: googleDraft({ ...event, ...updates }, allDay) })
+    }
     if (onUpdateEvent) {
       onUpdateEvent(event.id, updates)
-      return
+      return true
     }
     const { id, createdAt: _createdAt, updatedAt: _updatedAt, ...rest } = event
     onRemoveEvent(id)
     onAddEvent({ ...rest, ...updates })
+    return true
   }
 
-  const createFromQuick = (kind: QuickCreateKind, title: string, start: Date, end: Date) => {
+  const createFromQuick = async (kind: QuickCreateKind, title: string, start: Date, end: Date) => {
     const untimed = isUntimed(start, end)
     if (kind === "event") {
       if (!confirmSlot(+start, +end)) return false
-      onAddEvent({ title, startsAt: start.toISOString(), endsAt: end.toISOString(), tags: [] })
+      if (!await createEvent({ title, startsAt: start.toISOString(), endsAt: end.toISOString(), tags: [] })) return false
       notify.success(formatMessage(t.eventAdded, { title }))
     } else {
       onCreateTodo({
@@ -277,6 +315,7 @@ export const CalendarView = memo(function CalendarView({
       })
       notify.success(formatMessage(t.todoAdded, { title }))
     }
+    return true
   }
 
   const filterButton = (active: boolean, toggle: () => void, dot: string, label: string) => (
@@ -327,9 +366,11 @@ export const CalendarView = memo(function CalendarView({
         </div>
       </div>
 
+      {google.current?.status === "unavailable" && (
+        <p role="status" className="text-sm text-muted-foreground">{planner("unavailable")}</p>
+      )}
       {planning && (
         <section className="flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
-          {google.current?.status === "unavailable" && <p role="status">{planner("unavailable")}</p>}
           {!google.current ? (
             <p>{planner("checking")}</p>
           ) : (
@@ -401,9 +442,9 @@ export const CalendarView = memo(function CalendarView({
             setDragging(null)
             if (todo) book(todo.id, start.toISOString(), todo.estimatedMinutes || 25)
           }}
-          onMoveEvent={(event, start, end) => {
+          onMoveEvent={async (event, start, end) => {
             if (!confirmSlot(+start, +end, event.id)) return
-            updateEvent(event, { startsAt: start.toISOString(), endsAt: end.toISOString() })
+            if (!await updateEvent(event, { startsAt: start.toISOString(), endsAt: end.toISOString() })) return
             notify.success(formatMessage(t.eventMoved, { title: event.title }))
           }}
         />
@@ -445,6 +486,7 @@ export const CalendarView = memo(function CalendarView({
 
       {quickCreate && (
         <QuickCreateDialog
+          destination={destination}
           start={quickCreate.start}
           end={quickCreate.end}
           timeFormat={timeFormat}
@@ -467,6 +509,8 @@ export const CalendarView = memo(function CalendarView({
 
       {eventDialog && (
         <EventDialog
+          destination={eventDialog.event ? undefined : destination}
+          synced={eventDialog.event ? Boolean(eventDialog.event.google) : Boolean(creation?.synced)}
           onFocus={
             eventDialog.event?.todoId && todoById.has(eventDialog.event.todoId)
               ? () => {
@@ -483,18 +527,23 @@ export const CalendarView = memo(function CalendarView({
           initialTitle={eventDialog.title}
           todos={todos}
           onClose={() => setEventDialog(null)}
-          onSave={(draft) => {
+          onSave={async (draft) => {
             if (eventDialog.event) {
-              updateEvent(eventDialog.event, draft)
+              if (!await updateEvent(eventDialog.event, draft)) return false
               notify.success(formatMessage(t.eventSaved, { title: draft.title }))
             } else {
-              onAddEvent(draft)
+              if (!await createEvent(draft)) return false
               notify.success(formatMessage(t.eventAdded, { title: draft.title }))
             }
+            return true
           }}
-          onDelete={(event) => {
-            onRemoveEvent(event.id)
+          onDelete={async (event) => {
+            if (event.google) {
+              const { id, etag, target } = event.google
+              if (!await google.change({ action: "delete", connectionId: target.connectionId, id, etag })) return false
+            } else onRemoveEvent(event.id)
             notify.success(formatMessage(t.eventDeleted, { title: event.title }))
+            return true
           }}
         />
       )}

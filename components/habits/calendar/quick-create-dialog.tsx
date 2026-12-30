@@ -1,6 +1,6 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useId, useState, type ReactNode } from "react"
 import { format } from "date-fns"
 import { CalendarDays, CheckSquare } from "lucide-react"
 import { AppDialog } from "@/components/habits/ui/app-dialog"
@@ -18,6 +18,7 @@ export type QuickCreateKind = "event" | "todo"
  * created in one step. "More options" hands over to the full dialog.
  */
 export function QuickCreateDialog({
+  destination,
   start,
   end,
   timeFormat,
@@ -28,7 +29,8 @@ export function QuickCreateDialog({
   start: Date
   end: Date
   timeFormat: TimeFormat
-  onCreate: (kind: QuickCreateKind, title: string) => false | void
+  destination?: ReactNode
+  onCreate: (kind: QuickCreateKind, title: string) => Promise<boolean>
   onMoreOptions: (kind: QuickCreateKind, title: string) => void
   onClose: () => void
 }) {
@@ -38,37 +40,41 @@ export function QuickCreateDialog({
   const [kind, setKind] = useState<QuickCreateKind>("event")
   const [title, setTitle] = useState("")
   const [error, setError] = useState(false)
+  const [saving, setSaving] = useState(false)
   const untimed = isUntimed(start, end)
   const when =
     format(start, "EEEE, MMM d", { locale: dateLocale }) +
     (untimed ? ` · ${t.allDay}` : ` · ${formatTime(start, timeFormat)} – ${formatTime(end, timeFormat)}`)
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return
     const value = title.trim()
     if (!value) {
       setError(true)
       return
     }
-    if (onCreate(kind, value) !== false) onClose()
+    setSaving(true)
+    if (await onCreate(kind, value)) onClose()
+    else setSaving(false)
   }
 
   return (
     <AppDialog
       open
-      onClose={onClose}
+      onClose={() => { if (!saving) onClose() }}
       title={t.quickCreateTitle}
       description={when}
       size="sm"
       dirty={Boolean(title.trim())}
       footer={
         <>
-          <Button type="button" variant="ghost" className="mr-auto" onClick={() => onMoreOptions(kind, title.trim())}>
+          <Button type="button" disabled={saving} variant="ghost" className="mr-auto" onClick={() => onMoreOptions(kind, title.trim())}>
             {t.moreOptions}
           </Button>
-          <Button type="button" variant="ghost" onClick={onClose}>
+          <Button type="button" disabled={saving} variant="ghost" onClick={onClose}>
             {t.cancel}
           </Button>
-          <Button type="submit" form={`${id}-form`}>
+          <Button type="submit" disabled={saving} form={`${id}-form`}>
             {t.create}
           </Button>
         </>
@@ -82,6 +88,7 @@ export function QuickCreateDialog({
           submit()
         }}
         className="space-y-3"
+        inert={saving}
       >
         <div className="space-y-1.5">
           <span id={`${id}-kind`} className="block text-sm font-medium">
@@ -125,6 +132,7 @@ export function QuickCreateDialog({
             </p>
           )}
         </div>
+        {kind === "event" && destination}
       </form>
     </AppDialog>
   )

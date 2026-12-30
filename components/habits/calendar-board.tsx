@@ -15,14 +15,14 @@ import { addDays, addMinutes, format, getDay, isSameDay, parse, startOfDay, star
 import { enUS, es } from "date-fns/locale"
 
 import { useLocale, useTranslations } from "@/components/i18n/locale-provider"
-import { habitGroups, habitRunsOnDate, isUntimed, type BusyTime } from "./calendar/calendar-utils"
+import { habitGroups, habitRunsOnDate, isUntimed, type BusyTime, type CalendarItem } from "./calendar/calendar-utils"
 import { CalendarCheck, ChevronLeft, ChevronRight, ListChecks } from "lucide-react"
 import { Button } from "./ui/button"
 import { cn } from "@/lib/utils"
 import { useTranslations as useIntl } from "next-intl"
 import { formatMessage } from "@/lib/i18n-format"
 
-import type { CalendarEvent, Habit, HabitCompletion, Todo } from "@/lib/habits/types"
+import type { Habit, HabitCompletion, Todo } from "@/lib/habits/types"
 import { PILLAR_HEX, pillarForHabit } from "@/lib/habits/pillars"
 
 import "react-big-calendar/lib/css/react-big-calendar.css"
@@ -33,7 +33,7 @@ import "react-big-calendar/lib/addons/dragAndDrop/styles.css"
  * handles the hard parts — overlap layout, all-day rows, drag-select, view
  * switching — that the previous hand-rolled agenda list did not.
  *
- * Only Liberture events can be dragged or resized. Google busy intervals,
+ * Only editable events can be dragged or resized. Google busy intervals,
  * todo deadlines and habit reminders are read-only markers on the board.
  */
 
@@ -49,7 +49,7 @@ export type BoardEntry = {
   habitIds?: string[]
   color: string
   done?: boolean
-  source?: CalendarEvent
+  source?: CalendarItem
 }
 
 export type BoardSlotAction = { action: SlotInfo["action"]; view: View }
@@ -62,7 +62,7 @@ interface CalendarBoardProps {
   busy: BusyTime[]
   workStart: string
   workEnd: string
-  events: CalendarEvent[]
+  events: CalendarItem[]
   todos: Todo[]
   habits: Habit[]
   accountStart?: number
@@ -79,7 +79,7 @@ interface CalendarBoardProps {
   onSelectEvent: (entry: BoardEntry) => void
   onSelectSlot: (start: Date, end: Date, info: BoardSlotAction) => void
   /** Enables drag/resize of real events. */
-  onMoveEvent?: (event: CalendarEvent, start: Date, end: Date) => void
+  onMoveEvent?: (event: CalendarItem, start: Date, end: Date) => void
 }
 
 /** Apply a clock value to a local day. */
@@ -154,7 +154,7 @@ function EntryLabel({ event }: { event: BoardEntry }) {
   return (
     <span className="flex min-w-0 items-center gap-1">
       {event.kind === "habit" && <ListChecks className="size-3.5 shrink-0" aria-hidden />}
-      {event.kind === "busy" && <CalendarCheck className="size-3.5 shrink-0" aria-hidden />}
+      {(event.kind === "busy" || event.source?.google) && <CalendarCheck className="size-3.5 shrink-0" aria-hidden />}
       <span className="truncate">{event.title}</span>
     </span>
   )
@@ -240,9 +240,9 @@ export function CalendarBoard({
         title: event.title,
         start,
         end: Number.isNaN(end.getTime()) ? addMinutes(start, 60) : end,
-        allDay: isUntimed(start, end),
+        allDay: event.google?.allDay ?? isUntimed(start, end),
         kind: "event",
-        color: PILLAR_HEX.work,
+        color: event.google ? PILLAR_HEX.sleep : PILLAR_HEX.work,
         source: event,
       })
     }
@@ -362,7 +362,8 @@ export function CalendarBoard({
 
   const dayPropGetter = useCallback((day: Date) => (isSameDay(day, date) ? { className: "lb-selected-day" } : {}), [date])
 
-  const isMovable = useCallback((entry: BoardEntry) => Boolean(onMoveEvent) && entry.kind === "event", [onMoveEvent])
+  const isMovable = useCallback((entry: BoardEntry) => Boolean(onMoveEvent) && entry.kind === "event" &&
+    !entry.source?.google?.readOnly && !entry.source?.google?.allDay, [onMoveEvent])
   const handleMove = useCallback(
     ({ event, start, end }: EventInteractionArgs<BoardEntry>) => {
       if (!onMoveEvent || !event.source) return
