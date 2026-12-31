@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.18.0
+
+Released 2026-12-31.
+
+- Organize todos in Current, Older and Completed views. Open tasks move to Older when they are seven days overdue, or 30 days old if they have no deadline. In-progress tasks appear first in each open list.
+- Search todos by title, notes, tag, subtask or project. Filter by project, sort by creation date, priority or deadline, and undo a completion.
+- Statistics shows individual habit charts, goals and the daily values behind each average. Scheduled days with no recorded amount count as zero. Partial amounts still count, and check-in history stays unchanged.
+- The calendar groups habits, shows a daily agenda and lets you search unscheduled todos by task or project. Filters and actions fit on one row on phones.
+- Marketplace filters use colored icons for pillar, cost and effort.
+- No database migration or new server configuration is required.
+
 ## 0.17.0
 
 Released 2026-12-19.
