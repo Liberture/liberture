@@ -13,6 +13,7 @@ For local setup, start with the [repository README](../README.md). For the publi
 - [Technical specification](design/google-calendar.md) defines what syncs, whose credentials are used and how concurrent edits are handled.
 - [Setup and recovery](operations/google-calendar.md) covers Google Cloud, OAuth scopes, server configuration and rollback.
 - [Developer audit checklist](operations/google-calendar-audit.md) includes automated tests and the live acceptance checks required before enabling sync.
+- [Full two-way sync proposal](design/google-calendar-full-sync.md) covers background updates, webhooks, conflict recovery, offline editing and optional todo and assistant scheduling. These features are planned.
 
 ## Assistants
 

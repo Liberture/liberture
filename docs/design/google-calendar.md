@@ -8,6 +8,8 @@ One signed-in Liberture user can connect one Google account and select one calen
 
 Google holds the authoritative copy of each Google appointment. Creating, editing, moving or deleting an eligible event in Liberture calls Google immediately. Creating, changing or deleting it in Google changes the next calendar view returned to Liberture. The visible board refreshes approximately every minute. There is no background replication, offline write queue, import of history or automatic upload of existing tracker events.
 
+See the [full two-way sync proposal](google-calendar-full-sync.md) for the planned background worker, persistent event links, Google notifications and optional todo and assistant scheduling. Those changes require separate consent and review.
+
 | User choice | Google operations | Planning |
 |---|---|---|
 | Create a Liberture calendar | After confirmation, create a secondary calendar in the user's Google account. Read and write its events. | Check the primary calendar's busy times and the new calendar. |

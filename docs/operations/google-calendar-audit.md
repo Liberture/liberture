@@ -4,6 +4,8 @@
 
 Use this as a sign-off sheet for a specific commit. The automated suite uses simulated Google responses. Real Google consent, token renewal, calendar writes, quota behavior and production approval require separate evidence. Keep the production switch off until the checks below pass and activation is approved.
 
+This review covers direct access while the calendar is open. The proposed worker, offline queue and Google webhook have a [separate acceptance checklist](../design/google-calendar-full-sync.md#acceptance-checklist-for-background-sync) for use after implementation.
+
 **Branch verification, December 30, 2026:** implementation `69d5e92`, based on `master` at `3386bcb`. On the development server, TypeScript and the production build passed, including the three Calendar routes. Vitest passed 386 tests across 56 files with four disposable PostgreSQL databases; the external Cashu mint test was skipped. Next.js reported the repository's TypeScript 5.0.2 version below its recommended 5.1.0. Google Cloud setup and live acceptance remain open.
 
 The browser check passed against that build in English (320 and 1,430 px) and Spanish (360 and 1,350 px). Both privacy pages rendered. Without credentials, the built app returned `401` for unauthenticated tracker operations and `404` for the disabled callback. Compose validation confirmed that the Google settings reach the app service only and sync defaults to `off`.

@@ -4,6 +4,8 @@
 
 **Start in development or staging.** The main developer owns the OAuth project, secret installation, live acceptance tests and verification submission. This branch ships with two-way sync off. Publishing a release and enabling the integration are separate decisions.
 
+This guide covers direct event access. The [background sync proposal](../design/google-calendar-full-sync.md#webhook-and-renewal) describes future webhook and worker requirements. Only register the OAuth callback for the current implementation.
+
 ## 1. Prepare an isolated environment
 
 - Follow the [development instructions](../../README.md#development) with Node.js 24, pnpm 10 and a separate PostgreSQL database. Confirm `habit_users` and `tracker_private` exist. The feature reuses the current schema; no new migration, worker, scheduler or webhook is required. File-only tracker storage cannot persist this connection.
