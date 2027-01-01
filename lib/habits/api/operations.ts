@@ -1,4 +1,6 @@
 import { POMODORO_OPERATIONS } from "./pomodoro-operations"
+import { DASHBOARD_OPERATIONS } from "./dashboard-operations"
+import { BALANCE_OPERATIONS } from "./balance-operations"
 import { PILLAR_IDS as PILLARS } from "@/lib/constants/pillars"
 import { createHash } from "node:crypto"
 import type { ApiScope } from "@/lib/habits/api-scopes"
@@ -28,6 +30,7 @@ export interface JsonSchema {
   properties?: Record<string, JsonSchema>
   required?: readonly string[]
   items?: JsonSchema
+  maxItems?: number
   minimum?: number
   maximum?: number
   additionalProperties?: boolean | JsonSchema
@@ -66,7 +69,7 @@ export interface ApiOperation {
   /** MCP only: left out of the OpenAPI document to stay within the Custom GPT limit. */
   mcpOnly?: boolean
   /** Results render as a ChatGPT component (lib/habits/api/mcp-widget.ts). */
-  widget?: "catalog"
+  widget?: "catalog" | "dashboard"
   annotations?: ApiAnnotations
   /** MCP outputSchema of a successful result (structuredContent). A JSON array result is wrapped as { items }. */
   output?: JsonSchema
@@ -174,6 +177,8 @@ const IMAGE_NOTE =
 
 export const API_OPERATIONS: readonly ApiOperation[] = [
   ...POMODORO_OPERATIONS,
+  ...BALANCE_OPERATIONS,
+  ...DASHBOARD_OPERATIONS,
   {
     id:'publish_learning_batch',method:'POST',path:'/learn',scope:'publish_cards',mcpOnly:true,annotations:{idempotent:true},
     summary:'Publish a daily Learn batch',description:'Publish exactly 12 cards for this account, local YYYY-MM-DD date and language. Identical retries succeed. A different batch for the same day conflicts. Optional HTTPS source.',
@@ -235,6 +240,8 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
         markdown: { type: "string" },
         date: { type: "string" },
         habits: { type: "array", items: { type: "object", additionalProperties: true } },
+        dashboard: { type: "object", additionalProperties: true },
+        balance: { type: "array", items: { type: "object", additionalProperties: true } },
         done: { type: "integer" },
         total: { type: "integer" },
         openTodos: { type: "integer" },
@@ -903,7 +910,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
         timeFormat: { type: "string", enum: ["24h", "12h"], description: "Clock format." },
         timeZone: { type: "string", description: "IANA zone, e.g. Europe/Madrid. Decides what 'today' is for assistants." },
         morningDashboard: { type: "boolean", description: "Show the morning dashboard." },
-        habitsLayout: { type: "string", enum: ["day", "week", "matrix"], description: "Default habits view." },
+        habitsLayout: { type: "string", enum: ["day", "week", "matrix", "balance", "dashboard"], description: "Default habits view." },
         defaultReminderTime: { type: "string", description: "HH:MM pre-filled for new habits, or \"\" for none." },
         notifications: { type: "boolean", description: "Habit reminders on or off." },
         language: { type: "string", enum: ["en", "es"], description: "Language of the messages Liberture sends (check-ins)." },

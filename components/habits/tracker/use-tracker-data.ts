@@ -20,7 +20,8 @@ import { withProjectEmoji } from "@/lib/habits/project-emoji"
 import { mergeTodoTombstones } from "@/lib/habits/todo-sync"
 import { mergeCalendarEventTombstones } from "@/lib/habits/calendar-sync"
 import { notify } from "@/components/habits/ui/toast"
-import { stampChangedFields } from "@/lib/habits/habit-sync"
+import { mergeBalance } from "@/lib/habits/balance"
+import { mergeFieldStamped, stampChangedFields } from "@/lib/habits/habit-sync"
 
 /**
  * The tracker's data layer: everything that is loaded from, kept in sync with,
@@ -580,7 +581,8 @@ export function useTrackerData({ apiKey, draftOwner, authHeaders, staleCopyMessa
                 todos: prev.todos,
                 projects: prev.projects,
                 calendarEvents: prev.calendarEvents,
-                preferences: prev.preferences,
+                balance: prev.balance ? mergeBalance(prev.balance, result.data.balance) : result.data.balance,
+                preferences: mergeFieldStamped(prev.preferences, result.data.preferences, prev.lastUpdated),
                 profile: prev.profile,
                 coachRecommendations: prev.coachRecommendations,
                 lastBackupAt: prev.lastBackupAt,

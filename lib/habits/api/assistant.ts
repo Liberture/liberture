@@ -5,6 +5,8 @@ import { CATALOG_PROTOCOLS as PUBLIC_PROTOCOLS } from "@/lib/tracker/catalog"
 import type { StorageData } from "@/lib/habits/types"
 import { protocolImage, standaloneHabitImage } from "@/lib/habits/protocols/images"
 import { TOOL_COUNT, TOOLS_VERSION } from "@/lib/habits/api/operations"
+import { dashboardDigest } from "./dashboard-summary"
+import { balanceDigest } from "./balance-summary"
 
 /**
  * Helpers shared by the assistant-facing endpoints (/api/v1 and /api/mcp):
@@ -164,6 +166,10 @@ export function buildSpokenSummary(data: StorageData, today: string, context?: S
       lines.push("")
     }
   }
+
+  lines.push(...dashboardDigest(data, today))
+  const balance = balanceDigest(data, today)
+  if (balance.length) lines.push("", ...balance, "")
 
   // Week streaks are worth mentioning sooner: 2 weeks is 2 targets met.
   const streaks = habits

@@ -1,9 +1,9 @@
 "use client"
 
 import { AssistantSetup, type AssistantPlatform } from "@/components/habits/assistant/assistant-setup"
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useId, useState } from "react"
 import Link from "@/components/i18n/localized-link"
-import { BookOpen, Check, Copy, Download, ExternalLink, FileCode2, Key, RefreshCw, Trash2, Unplug } from "lucide-react"
+import { BookOpen, Check, ChevronDown, Copy, Download, ExternalLink, FileCode2, Key, Plus, RefreshCw, Trash2, Unplug } from "lucide-react"
 
 import { useHabitsSession } from "@/components/habits/session-provider"
 import { Switch } from "@/components/habits/ui/switch"
@@ -13,7 +13,7 @@ import { SettingRow, SettingsCard, SettingsDivider, settingsButtonClass } from "
 import { cn } from "@/lib/utils"
 import { useTranslations } from "@/components/i18n/locale-provider"
 import { formatMessage } from "@/lib/i18n-format"
-import { AssistantStartButtons } from "@/components/habits/assistant/assistant-start"
+import { AssistantStartLink } from "@/components/habits/assistant/assistant-start"
 import { assistantKind } from "@/components/habits/assistant/use-assistant-connections"
 
 type AssistantAccessCopy = ReturnType<typeof useTranslations>["habits"]["app"]["assistantAccessSection"]
@@ -106,29 +106,14 @@ function CopyBox({ value, field, copiedField, onCopy, tone = "default" }: {
   )
 }
 
-/**
- * Settings → Assistants. Connecting is one URL plus sign-in-and-approve
- * (OAuth, app/oauth): it lasts until disconnected here. Each connected app has
- * its own credential, so disconnecting one never touches the others.
- * Permissions are saved to /api/v1/auth/permissions, never via the blob save.
- */
-export function AssistantConnectSection({ apiKey, isNostrAuth }: AssistantAccessSectionProps) {
+// Load the integration details only when someone needs the setup instructions.
+function AssistantSetupPanel({ connected }: { connected: AssistantPlatform[] }) {
   const t = useTranslations().habits.app.assistantAccessSection
-  const SCOPE_COPY = t.scopes
-  const { ownerRequest } = useHabitsSession()
-  const [platform, setPlatform] = useState<AssistantPlatform>("claude")
+  const [platform, setPlatform] = useState<AssistantPlatform>(
+    connected.includes("claude") && !connected.includes("chatgpt") ? "chatgpt" : "claude"
+  )
   const [gptUrl, setGptUrl] = useState<string | null>(null)
   const [tools, setTools] = useState<{ count: number; version: string } | null>(null)
-  const [connections, setConnections] = useState<Connection[] | null>(null)
-  const [permissions, setPermissions] = useState<Record<ApiScope, boolean> | null>(null)
-  const [savingScope, setSavingScope] = useState<ApiScope | null>(null)
-
-  const loadConnections = useCallback(() => {
-    ownerRequest("/api/v1/connections")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => setConnections(d?.connections ?? []))
-      .catch(() => setConnections([]))
-  }, [ownerRequest])
 
   useEffect(() => {
     fetch("/api/v1/integrations")
@@ -139,6 +124,81 @@ export function AssistantConnectSection({ apiKey, isNostrAuth }: AssistantAccess
       })
       .catch(() => {})
   }, [])
+
+  return (
+    <div className="space-y-3">
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        {t.connectDescription}{" "}
+        <Link href="/docs" target="_blank" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
+          <BookOpen className="h-3.5 w-3.5" />
+          {t.guide}
+        </Link>
+      </p>
+      <AssistantSetup
+        platform={platform}
+        onSelect={setPlatform}
+        connected={connected}
+        chatgptAlternative={gptUrl && (
+          <>
+            <a href={gptUrl} target="_blank" rel="noopener noreferrer" className={cn(settingsButtonClass("primary"), "w-full")}>
+              <ExternalLink className="h-4 w-4" />
+              {t.openInChatGpt}
+            </a>
+            <p className="text-xs text-muted-foreground">{t.chatGptHint}</p>
+          </>
+        )}
+      />
+      {tools ? (
+        <p className="text-xs text-muted-foreground">{formatMessage(t.toolsLine, { count: tools.count, version: tools.version })}</p>
+      ) : null}
+    </div>
+  )
+}
+
+function ConnectAnother({ connected }: { connected: AssistantPlatform[] }) {
+  const t = useTranslations().habits.app.assistantAccessSection
+  const [open, setOpen] = useState(false)
+  const panelId = useId()
+  return (
+    <div className="border-t border-border pt-2">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen(value => !value)}
+        className="flex min-h-10 w-full items-center gap-2 rounded-lg text-left text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <Plus className="size-4" aria-hidden />
+        {t.connectAnother}
+        <ChevronDown className={cn("ml-auto size-4 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <div id={panelId} hidden={!open} className="pb-2 pt-1">
+        {open && <AssistantSetupPanel connected={connected} />}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Settings → Assistants. Connecting is one URL plus sign-in-and-approve
+ * (OAuth, app/oauth): it lasts until disconnected here. Each connected app has
+ * its own credential, so disconnecting one never touches the others.
+ * Permissions are saved to /api/v1/auth/permissions, never via the blob save.
+ */
+export function AssistantConnectSection({ apiKey, isNostrAuth }: AssistantAccessSectionProps) {
+  const t = useTranslations().habits.app.assistantAccessSection
+  const SCOPE_COPY = t.scopes
+  const { ownerRequest } = useHabitsSession()
+  const [connections, setConnections] = useState<Connection[] | null>(null)
+  const [permissions, setPermissions] = useState<Record<ApiScope, boolean> | null>(null)
+  const [savingScope, setSavingScope] = useState<ApiScope | null>(null)
+
+  const loadConnections = useCallback(() => {
+    ownerRequest("/api/v1/connections")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setConnections(current => d?.connections ?? current ?? []))
+      .catch(() => setConnections(current => current ?? []))
+  }, [ownerRequest])
 
   useEffect(() => {
     if (!apiKey && !isNostrAuth) return
@@ -194,115 +254,95 @@ export function AssistantConnectSection({ apiKey, isNostrAuth }: AssistantAccess
     }
   }
 
+  if (connections === null && (apiKey || isNostrAuth)) {
+    return (
+      <SettingsCard>
+        <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
+          <RefreshCw className="h-3 w-3 animate-spin" aria-hidden /> {t.loading}
+        </p>
+      </SettingsCard>
+    )
+  }
+
+  if (!connections?.length) {
+    return (
+      <SettingsCard title={t.connectTitle}>
+        <AssistantSetupPanel connected={[]} />
+      </SettingsCard>
+    )
+  }
+
+  const connected = connections.map(c => assistantKind(c.name)).filter((kind): kind is AssistantPlatform => kind !== null)
+  const actionSize = "max-sm:gap-1.5 max-sm:px-2.5 max-sm:text-xs max-[360px]:grow"
   return (
     <>
-      <SettingsCard
-        title={t.connectTitle}
-        description={
-          <>
-            {t.connectDescription}{" "}
-            <Link href="/docs" target="_blank" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              <BookOpen className="h-3.5 w-3.5" />
-              {t.guide}
-            </Link>
-          </>
-        }
-      >
-        <AssistantSetup
-          platform={platform}
-          onSelect={setPlatform}
-          connected={(connections ?? []).map(c => assistantKind(c.name)).filter((kind): kind is AssistantPlatform => kind !== null)}
-          chatgptAlternative={gptUrl && (
-            <>
-              <a href={gptUrl} target="_blank" rel="noopener noreferrer" className={cn(settingsButtonClass("primary"), "w-full")}>
-                <ExternalLink className="h-4 w-4" />
-                {t.openInChatGpt}
-              </a>
-              <p className="text-xs text-muted-foreground">{t.chatGptHint}</p>
-            </>
-          )}
-        />
-        {tools ? (
-          <p className="text-xs text-muted-foreground">{formatMessage(t.toolsLine, { count: tools.count, version: tools.version })}</p>
-        ) : null}
-      </SettingsCard>
-
-      <SettingsCard title={t.connectedTitle} description={t.connectedDescription}>
-        {connections && connections.length > 0 && (
-          // Jump into a new chat that starts with Liberture's welcome tour.
-          <AssistantStartButtons
-            connected={connections.map((c) => assistantKind(c.name)).filter((k): k is "chatgpt" | "claude" => k !== null)}
-            className="mb-3"
-          />
-        )}
-        {connections === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <RefreshCw className="h-3 w-3 animate-spin" /> {t.loading}
-          </p>
-        ) : connections.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t.noConnections}</p>
-        ) : (
-          <ul className="space-y-2">
-            {connections.map((c) => (
-              <li key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">{c.name}</p>
+      <SettingsCard title={t.connectedTitle} description={connections.length > 1 ? t.connectedDescription : undefined} className="pb-2 sm:pb-2">
+        <ul className="divide-y divide-border">
+          {connections.map(c => {
+            const kind = assistantKind(c.name)
+            return (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="min-w-0 flex-[1_1_14rem]">
+                  <p className="break-words text-sm font-medium text-foreground">{c.name}</p>
                   <p className="text-xs text-muted-foreground">{ago(c.lastUsedAt, t)}</p>
                   <ToolsLine tools={c.tools ?? null} t={t} />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => disconnect(c)}
-                  aria-label={formatMessage(t.disconnectLabel, { name: c.name })}
-                  className={settingsButtonClass("danger")}
-                >
-                  <Unplug className="h-3.5 w-3.5" />
-                  {t.disconnect}
-                </button>
+                <div className="flex max-w-full flex-wrap items-center gap-2">
+                  {kind && <AssistantStartLink kind={kind} className={cn(settingsButtonClass("primary"), actionSize)} />}
+                  <button
+                    type="button"
+                    onClick={() => disconnect(c)}
+                    aria-label={formatMessage(t.disconnectLabel, { name: c.name })}
+                    className={cn(settingsButtonClass("danger"), actionSize)}
+                  >
+                    <Unplug className="h-3.5 w-3.5" aria-hidden />
+                    {t.disconnect}
+                  </button>
+                </div>
               </li>
-            ))}
-          </ul>
-        )}
+            )
+          })}
+        </ul>
+        {/* Close setup when a new connection is approved in another tab. */}
+        <ConnectAnother key={connections.length} connected={connected} />
       </SettingsCard>
 
-      {connections && connections.length > 0 && (
-        <SettingsCard title={t.permissionsTitle} description={t.permissionsDescription}>
-          {permissions ? (
-            API_SCOPES.map((scope) => (
-              <SettingRow
-                key={scope}
-                htmlFor={`scope-${scope}`}
-                title={
-                  <span className="flex items-center gap-2">
-                    {SCOPE_COPY[scope].label}
-                    {DEFAULT_OFF.has(scope) ? (
-                      <span className="rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-destructive">
-                        {t.offByDefault}
-                      </span>
-                    ) : null}
-                  </span>
-                }
-                description={SCOPE_COPY[scope].hint}
-                action={
-                  <Switch
-                    id={`scope-${scope}`}
-                    checked={permissions[scope]}
-                    disabled={savingScope !== null}
-                    onCheckedChange={(checked) => {
-                      if (checked && DEFAULT_OFF.has(scope) && !confirm(formatMessage(t.enableDestructiveConfirm, { action: SCOPE_COPY[scope].label.toLowerCase() }))) return
-                      toggleScope(scope, checked)
-                    }}
-                  />
-                }
-              />
-            ))
-          ) : (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <RefreshCw className="h-3 w-3 animate-spin" /> {t.loadingPermissions}
-            </p>
-          )}
-        </SettingsCard>
-      )}
+      <SettingsCard title={t.permissionsTitle} description={t.permissionsDescription}>
+        {permissions ? (
+          API_SCOPES.map((scope) => (
+            <SettingRow
+              key={scope}
+              htmlFor={`scope-${scope}`}
+              title={
+                <span className="flex items-center gap-2">
+                  {SCOPE_COPY[scope].label}
+                  {DEFAULT_OFF.has(scope) ? (
+                    <span className="rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-destructive">
+                      {t.offByDefault}
+                    </span>
+                  ) : null}
+                </span>
+              }
+              description={SCOPE_COPY[scope].hint}
+              action={
+                <Switch
+                  id={`scope-${scope}`}
+                  checked={permissions[scope]}
+                  disabled={savingScope !== null}
+                  onCheckedChange={(checked) => {
+                    if (checked && DEFAULT_OFF.has(scope) && !confirm(formatMessage(t.enableDestructiveConfirm, { action: SCOPE_COPY[scope].label.toLowerCase() }))) return
+                    toggleScope(scope, checked)
+                  }}
+                />
+              }
+            />
+          ))
+        ) : (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <RefreshCw className="h-3 w-3 animate-spin" /> {t.loadingPermissions}
+          </p>
+        )}
+      </SettingsCard>
     </>
   )
 }

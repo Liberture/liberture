@@ -3,6 +3,9 @@ import { ledgerTool } from './ledger'
 import { ledgerRatesTool } from './ledger-rates'
 import { plannerRead, rescheduleTodo } from "./planner-mcp"
 import { POMODORO_HANDLERS } from "./pomodoro-mcp"
+import { DASHBOARD_HANDLERS } from "./dashboard-mcp"
+import { DASHBOARD_WIDGET_URI } from "./dashboard-widget"
+import { BALANCE_HANDLERS } from "./balance-mcp"
 import { API_OPERATIONS, inputSchemaFor, type ApiOperation, type JsonSchema } from "@/lib/habits/api/operations"
 import { OAUTH_SCOPE } from "@/lib/habits/oauth/metadata"
 import { catalogWidgetToolMeta } from "@/lib/habits/api/mcp-widget"
@@ -53,6 +56,8 @@ export type Handler = (request: Request, context: { params: Promise<Record<strin
 
 export const HANDLERS: Record<string, Handler> = {
   ...POMODORO_HANDLERS,
+  ...BALANCE_HANDLERS,
+  ...DASHBOARD_HANDLERS,
   get_ledger: ledgerTool,
   get_ledger_rates: ledgerRatesTool,
   publish_learning_batch:publishCards,
@@ -124,7 +129,7 @@ export interface McpTool {
    * needs, which the server checks on every call (lib/habits/api-scopes.ts).
    */
   securitySchemes: { type: "oauth2"; scopes: string[] }[]
-  /** ChatGPT Apps SDK: the component that renders this tool's results (catalog cards). */
+  /** ChatGPT Apps SDK: the component that renders this tool's results. */
   _meta?: Record<string, unknown>
 }
 
@@ -149,6 +154,8 @@ export const MCP_TOOLS: McpTool[] = API_OPERATIONS.map((op) => ({
   outputSchema: op.output ?? DEFAULT_OUTPUT,
   annotations: annotationsFor(op),
   securitySchemes: [{ type: "oauth2", scopes: [OAUTH_SCOPE, op.scope] }],
+  ...(op.widget === "dashboard" ? { _meta: { "openai/outputTemplate": DASHBOARD_WIDGET_URI, "openai/widgetAccessible": true } } : {}),
+  ...(op.id === "check_in_widget" ? { _meta: { "openai/widgetAccessible": true } } : {}),
   ...(op.widget === "catalog" ? { _meta: catalogWidgetToolMeta() } : {}),
 }))
 

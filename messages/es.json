@@ -2449,9 +2449,11 @@
           "defaultLayout": "Vista de hábitos predeterminada",
           "defaultLayoutHint": "Con qué vista se abre la pestaña Hábitos.",
           "layouts": {
+            "dashboard": "Panel",
             "day": "Día",
             "week": "Semana",
-            "matrix": "Matriz"
+            "matrix": "Matriz",
+            "balance": "Equilibrio"
           },
           "morningDashboard": "Panel de la mañana",
           "morningDashboardHint": "Mostrá un resumen en Hábitos de 5 a 11 de la mañana. Abrilo para ver los detalles.",
@@ -2470,7 +2472,9 @@
             "completions": "Registros",
             "todos": "Tareas",
             "projects": "Proyectos",
-            "events": "Eventos del calendario"
+            "events": "Eventos del calendario",
+            "balance": "Planes de Equilibrio",
+            "widgets": "Widgets"
           },
           "importReplaceTitle": "Reemplaza todo",
           "importReplaceDescription": "Todo lo que hay ahora en tu cuenta se reemplaza por este archivo. Exportá antes si quizás lo querés recuperar.",
@@ -2580,7 +2584,8 @@
         "copied": "Copiado",
         "copy": "Copiar",
         "connectTitle": "Conectá un asistente",
-        "connectDescription": "Hablá con tus hábitos desde Claude o ChatGPT, por chat o por voz. Conectalo una vez; queda conectado hasta que lo desconectes abajo.",
+        "connectAnother": "Conectar otro asistente",
+        "connectDescription": "Usá Claude o ChatGPT para gestionar tus hábitos por chat o voz. Podés desconectarlos cuando quieras.",
         "guide": "Guía",
         "claudeStep1Before": "En Claude: ",
         "claudeStep1Path": "Settings → Connectors → Add custom connector",
@@ -3490,6 +3495,225 @@
           "other": "{count} semanas seguidas cumpliendo la meta"
         }
       },
+      "dashboard": {
+        "customize": "Personalizar",
+        "settings": "Personalizar panel",
+        "description": "Elegí hasta seis widgets. Si quitás uno, conservás el hábito y su historial.",
+        "kinds": {
+          "habit": "Rutina",
+          "without": "Días sin",
+          "reduce": "Reducir",
+          "replace": "Reemplazar"
+        },
+        "hints": {
+          "habit": "Marcar una rutina",
+          "without": "Contar días en cero",
+          "reduce": "Seguir una meta semanal",
+          "replace": "Registrar la alternativa"
+        },
+        "empty": "¿En qué querés enfocarte?",
+        "intro": "Empezá con un hábito o un plan de Equilibrio. Sumá más cuando quieras.",
+        "add": "Agregar widget",
+        "back": "Volver",
+        "automatic": "Usar sugerencias",
+        "automaticHint": "Sugerencias según tus hábitos y planes",
+        "full": "Quitá un widget para hacer lugar para otro.",
+        "up": "Subir {name}",
+        "down": "Bajar {name}",
+        "remove": "Quitar {name} del panel",
+        "choose": "Elegí un hábito existente o creá uno.",
+        "choosePlan": "Elegí un plan de Equilibrio o creá uno.",
+        "setGoal": "Definir meta",
+        "setSwap": "Agregar reemplazo",
+        "replacement": "Hábito de reemplazo",
+        "requireSwap": "Elegí un hábito o escribí qué querés hacer en su lugar.",
+        "addValue": "Sumar {unit}",
+        "unavailable": "Widget no disponible",
+        "reselect": "Elegí otro en Personalizar.",
+        "checked": "{count} de {total} registrados",
+        "rest": "Nada programado",
+        "off": "Día de descanso",
+        "completed": {
+          "one": "Completado una vez en 7 días",
+          "other": "Completado {count} veces en 7 días"
+        },
+        "met": "Meta lograda · {days} sin pasar de {limit}",
+        "possible": "Posible próximo límite {limit}",
+        "week": "≤ {limit} · {within} de {target} días esta semana",
+        "without": {
+          "one": "{count} día seguido",
+          "other": "{count} días seguidos"
+        },
+        "zeroes": {
+          "one": "{count} día en cero en 7 días",
+          "other": "{count} días en cero en 7 días"
+        },
+        "swaps": {
+          "one": "{swapped} de {count} día con antojo",
+          "other": "{swapped} de {count} días con antojo"
+        },
+        "noUrges": "Sin antojos registrados en 7 días",
+        "history": "Últimos 7 días",
+        "complete": "Marcar hecho",
+        "done": "Hecho",
+        "amount": "Anotar cantidad",
+        "useApp": "Abrí Liberture para este registro",
+        "saveError": "No se pudo confirmar el registro. Actualizá antes de volver a intentar.",
+        "refresh": "Actualizar",
+        "saved": "Panel guardado",
+        "data": "Registrar avance",
+        "read": "Leer",
+        "ask": "¿Hiciste el reemplazo?",
+        "pending": "Pendiente",
+        "next": "Próximo límite {limit}",
+        "inApp": "Pedile al asistente que personalice tu panel."
+      },
+      "balance": {
+        "intro": "¿Qué te gustaría cambiar?",
+        "description": "Contá días sin consumo o elegí una meta semanal flexible. Registrá cuánto consumís y qué probás en su lugar.",
+        "voice": {
+          "plans": {
+            "one": "Un plan de Equilibrio.",
+            "other": "{count} planes de Equilibrio."
+          },
+          "progress": "{name} · Esta semana llevás {days} dentro de tu límite de {limit}. Meta semanal · {target}/7.",
+          "measured": "{name} · {logged} de {days} días medidos.",
+          "create": "Creaste un plan de Equilibrio para {name}.",
+          "update": "Actualizaste el plan de Equilibrio para {name}.",
+          "log": "Guardaste el registro de {name} del {date}.",
+          "unmeasured": "Sin cantidad registrada",
+          "summary": "{days} dentro del límite de {limit} esta semana (meta {target}/7)",
+          "run": "Racha de {days} sin consumo"
+        },
+        "goal": {
+          "mode": "Objetivo",
+          "track": "Días sin consumo",
+          "reduce": "Reducir",
+          "limit": "Límite diario",
+          "days": "Días por semana",
+          "ofSeven": "{count} de 7",
+          "hint": "Cada día dentro del límite suma. Si un día te pasás, los demás siguen contando.",
+          "gradual": "Bajar el límite de a poco",
+          "by": "Bajar de a",
+          "until": "Hasta llegar a",
+          "rule": "El límite baja solo si registrás los siete días y cumplís el objetivo semanal. Si no, se mantiene.",
+          "invalid": "Usá hasta dos decimales. La reducción debe ser mayor que cero y el límite final menor que el inicial.",
+          "edit": "Si cambiás el objetivo, hoy empieza una semana nueva.",
+          "progress": "Progreso",
+          "count": "{count}/{target} días",
+          "met": "Meta lograda",
+          "week": {
+            "one": "{count} día con {limit} o menos · Meta {target}/7",
+            "other": "{count} días con {limit} o menos · Meta {target}/7"
+          },
+          "next": "La semana que viene el límite baja a {next}. La meta final es {until}.",
+          "possible": "Si registrás los siete días y cumplís la meta, el límite baja a {next} la semana que viene. Meta final · {until}.",
+          "hold": "La semana que viene mantenés el límite de {limit}.",
+          "reached": "Llegaste al límite final. Seguí a tu ritmo.",
+          "cap": "Límite diario · {limit}",
+          "within": "Dentro del límite de {limit}",
+          "above": "Por encima de {limit}. Los demás días siguen contando.",
+          "repeat": "Ayer · {amount}"
+        },
+        "presets": {
+          "sugar": {
+            "name": "Azúcar",
+            "unit": "g",
+            "swap": "Comer una fruta"
+          },
+          "alcohol": {
+            "name": "Alcohol",
+            "unit": "copas",
+            "swap": "Tomar agua con gas"
+          },
+          "smoking": {
+            "name": "Tabaco",
+            "unit": "cigarrillos",
+            "swap": "Salir a caminar"
+          },
+          "custom": {
+            "name": "Crear mi propio plan",
+            "unit": "",
+            "swap": ""
+          }
+        },
+        "add": "Agregar plan",
+        "start": "Empezar",
+        "edit": "Editar plan",
+        "editNamed": "Editar {name}",
+        "name": "Qué registrar",
+        "nameHint": "Ej. Café",
+        "unit": "Unidad",
+        "unitHint": "Ej. tazas",
+        "unitLocked": "La unidad se mantiene para que puedas comparar los registros a lo largo del tiempo.",
+        "duplicate": "Ya registrás {name}. Elegí otro nombre.",
+        "replacement": "Hábito de reemplazo (opcional)",
+        "replaceHint": "Elegí uno de tus hábitos o escribí qué querés hacer en su lugar. Dejá el campo vacío si solo querés registrar cantidades.",
+        "chooseHabit": "Elegí un hábito de reemplazo",
+        "writeOwn": "Escribir otra opción o dejar en blanco",
+        "swapHint": "Ej. Prepararme un té",
+        "different": "Elegí un hábito distinto para el reemplazo.",
+        "deleteTitle": "¿Eliminar {name}?",
+        "deleteBody": "Se eliminarán el plan y todo su historial. Tus otros hábitos se conservarán.",
+        "logDay": "Registrar · {date}",
+        "editDay": "Editar · {date}",
+        "dailyTotal": "Total del día ({unit})",
+        "amount": "Cantidad",
+        "none": "Nada",
+        "invalid": "Ingresá un número entre 0 y 999.999 con hasta dos decimales.",
+        "unknownHint": "Elegí Nada para registrar cero. Si solo querés registrar el reemplazo, dejá la cantidad en blanco.",
+        "didSwap": "¿Pudiste hacer esto en su lugar?",
+        "swapHelp": "El reemplazo cuenta aunque también hayas registrado consumo.",
+        "alreadyDone": "Ya marcaste este hábito ese día. Elegí Sí solo si lo hiciste como reemplazo.",
+        "answers": {
+          "yes": "Sí",
+          "no": "No",
+          "unneeded": "Sin antojo"
+        },
+        "clear": "Borrar día",
+        "clearTitle": "¿Eliminar el registro de este día?",
+        "streak": {
+          "one": "{count} día sin {name}",
+          "other": "{count} días sin {name}"
+        },
+        "throughYesterday": "hasta ayer",
+        "best": {
+          "one": "Mejor racha de {count} día",
+          "other": "Mejor racha de {count} días"
+        },
+        "zeroDays": {
+          "one": "{count} día sin consumo",
+          "other": "{count} días sin consumo"
+        },
+        "coverage": "{logged}/{length} días medidos",
+        "columns": {
+          "habit": "Hábito",
+          "streak": "Racha",
+          "trend": "Tendencia",
+          "total": "Total",
+          "swaps": "Reemplazos"
+        },
+        "days": {
+          "one": "{count} día",
+          "other": "{count} días"
+        },
+        "log": "Registrar",
+        "editEntry": "Editar",
+        "history": "Historial diario",
+        "chart": "Cantidades diarias de {name} en {unit}",
+        "unknown": "Sin cantidad registrada",
+        "swaps": "Reemplazos en días con antojo · {swapped} de {count}",
+        "less": "{amount} menos que en los {length} días anteriores.",
+        "more": "{amount} más que en los {length} días anteriores.",
+        "same": "El mismo total que en los {length} días anteriores.",
+        "startRun": "Días sin consumo hasta ahora (opcional)",
+        "runHint": "Incluí hoy. Se registrará un consumo de cero en cada uno de esos días seguidos.",
+        "invalidRun": "Ingresá un número entero entre 0 y {max}.",
+        "noneHint": "Elegí Nada para registrar cero en el día.",
+        "averages": "En los días con antojo, consumiste en promedio {yes} con reemplazo y {no} sin él.",
+        "drink": "copa",
+        "cigarette": "cigarrillo"
+      },
       "habitTracker": {
         "welcomeMessage": "Un día a la vez. Un hábito a la vez.",
         "showTutorial": "Ver tutorial",
@@ -3514,9 +3738,11 @@
           "catalog": "Catálogo"
         },
         "layouts": {
+          "dashboard": "Panel",
           "day": "Día",
           "week": "Semana",
-          "matrix": "Matriz"
+          "matrix": "Matriz",
+          "balance": "Equilibrio"
         },
         "saving": "Guardando...",
         "saved": "Guardado",

@@ -161,12 +161,12 @@ export function PreferencesTab({ preferences, onPreferencesChange }: Preferences
               title={t.defaultLayout}
               description={t.defaultLayoutHint}
               action={
-                <SettingsSegmented
-                  label={t.defaultLayout}
-                  value={prefs.habitsLayout}
-                  options={(["day", "week", "matrix"] as const).map((value) => ({ value, label: t.layouts[value] }))}
-                  onChange={(habitsLayout) => onPreferencesChange({ habitsLayout })}
-                />
+                <FieldSelect aria-label={t.defaultLayout} value={prefs.habitsLayout}
+                  onValueChange={value => onPreferencesChange({ habitsLayout: value as UserPreferences["habitsLayout"] })}>
+                  {(["dashboard", "day", "week", "matrix", "balance"] as const).map(value => (
+                    <FieldOption value={value} key={value}>{t.layouts[value]}</FieldOption>
+                  ))}
+                </FieldSelect>
               }
             />
             <SettingsDivider />

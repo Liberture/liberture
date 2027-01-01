@@ -148,7 +148,7 @@ export function applyProfileUpdate(state: ProfileState, input: ProfileUpdateInpu
     prefChanges.push(on ? "morning dashboard on" : "morning dashboard off")
   }
   if (input.habitsLayout !== undefined) {
-    if (!["day", "week", "matrix"].includes(String(input.habitsLayout))) return { error: "habitsLayout must be day, week or matrix" }
+    if (!["day", "week", "matrix", "balance", "dashboard"].includes(String(input.habitsLayout))) return { error: "habitsLayout must be day, week, matrix, balance or dashboard" }
     preferences.habitsLayout = input.habitsLayout as UserPreferences["habitsLayout"]
     prefChanges.push(`${input.habitsLayout} layout`)
   }
